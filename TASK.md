@@ -1,0 +1,240 @@
+# TASK.md — Rencana Kerja Terfase: IsyaratKu
+
+> **Untuk agent:** kerjakan **satu batch** dalam satu waktu, berurutan. Centang kotak saat selesai. Di akhir batch jalankan `pnpm lint && pnpm typecheck && pnpm test && pnpm build`, laporkan hasilnya, lalu **berhenti dan tunggu persetujuan**. **Jangan commit.** Commit dilakukan manual oleh pemilik (lihat `AGENTS.md` bagian 7).
+>
+> Bila syarat batch belum terpenuhi (mis. aset belum disediakan), **berhenti dan minta**. Jangan mengarang.
+
+**Branch:** `feature/isyaratku-mvp` · **Urutan otoritas dokumen:** `AGENTS.md` > `PRD.md` > `UIUX.md` > `CONTENT.md` > `TASK.md`.
+
+---
+
+## Batch 0: Discovery dan Kelayakan
+
+**Syarat:** pemilik menjawab keputusan 1–3 di `PRD.md` bagian 14.
+
+- [ ] Rangkum jawaban keputusan ke `docs/progress.md` (BISINDO/SIBI, sumber dataset, sumber aset referensi)
+- [ ] Prototipe sekali pakai (di luar `src/`): kamera + `HandLandmarker` berjalan di browser dengan 2 tangan, FPS terukur di laptop dan ponsel
+- [ ] Uji kelayakan ekspor model: latih MLP kecil dengan data acak di `ml/`, ekspor ke TF.js, muat di browser, bandingkan keluaran dengan Python (golden vector)
+- [ ] Putuskan: TF.js atau cadangan MLP TS murni. Catat alasan di `docs/progress.md`
+- [ ] Tulis `docs/ml-notes.md`: spesifikasi vektor fitur final (PRD 4.2), daftar kelas, kelas `dynamic`
+- [ ] Verifikasi dokumentasi MediaPipe terbaru: nama paket, cara hosting WASM dan model sendiri
+
+**Selesai bila:** prototipe jalan, keputusan terdokumentasi, spesifikasi fitur dibekukan.
+
+---
+
+## Batch 1: Fondasi
+
+- [ ] `pnpm create next-app@latest` (TypeScript, Tailwind, ESLint, App Router, alias `@/*`, pnpm)
+- [ ] Pasang dependency inti dan catat alasannya di `docs/progress.md`: `motion`, `lucide-react`, `next-themes`, `zustand`, `zod`, `clsx`, `tailwind-merge`, `canvas-confetti`; dev: `vitest`, `@testing-library/react`, `@playwright/test`, `prettier`, `prettier-plugin-tailwindcss`
+- [ ] Init shadcn/ui (hanya primitive yang dipakai)
+- [ ] `tsconfig` strict + `noUncheckedIndexedAccess`; ESLint melarang `any`
+- [ ] Skrip: `dev`, `build`, `lint`, `typecheck`, `test`, `format`, `e2e`
+- [ ] Struktur folder sesuai `PRD.md` bagian 5
+- [ ] `src/config/site.ts`, `src/config/translator.config.ts` (PRD Lampiran A)
+- [ ] `next/font`: Bricolage Grotesque, Geist Sans, Geist Mono
+- [ ] Header keamanan di `next.config` (`Permissions-Policy: camera=(self)`, CSP termasuk `wasm-unsafe-eval`)
+- [ ] `.gitignore` aman, `.env.example`, `README.md` ringkas
+- [ ] Workflow CI: lint, typecheck, test, build
+- [ ] Pindahkan dokumen ke `/docs`, `AGENTS.md` di root
+
+**Selesai bila:** semua skrip hijau pada project kosong.
+
+---
+
+## Batch 2: Design System dan Motion Primitives
+
+**Acuan:** `UIUX.md`.
+
+- [ ] Token warna, radius, spasi di `globals.css` (`@theme`), terang dan gelap, tanpa hex di komponen
+- [ ] ThemeProvider + ThemeToggle (tanpa kedipan)
+- [ ] `MotionConfig reducedMotion="user"` di root
+- [ ] Komponen dasar: `Button` (varian + magnetis), `Card` (static/tilt/spotlight), `LetterTile`, `Badge`, `Chip`, `Container`, `SectionHeading`
+- [ ] Primitif motion: `Reveal` (rise/mask/scale/draw), `SplitText`, `Counter`, `Marquee`, `ScrollProgress`
+- [ ] Komponen berbasis Radix yang di-restyle: `Dialog`, `Sheet`, `Tabs`, `Accordion`, `Tooltip`, `Toast`
+- [ ] SVG `HandConstellation` (21 titik, 20 garis) dengan props pose dan `draw` progress
+- [ ] Efek butiran (noise) sebagai utilitas
+- [ ] Halaman uji internal `/dev/design` (hanya development) menampilkan seluruh token dan komponen di kedua tema
+- [ ] Gaya global `data-camera-active` yang menjeda animasi hias
+
+**Selesai bila:** halaman uji benar di terang/gelap dan reduced motion; tidak ada elemen dari daftar "Dilarang" (`UIUX.md` 1.2).
+
+---
+
+## Batch 3: Landing Page
+
+**Acuan:** `UIUX.md` bagian 6, `CONTENT.md` bagian C.
+
+- [ ] Layout marketing: navbar (sembunyi saat turun, muncul saat naik, tautan aktif `layoutId`), footer, skip link, bilah progres scroll
+- [ ] Lenis hanya di halaman marketing (dimatikan saat reduced motion)
+- [ ] Hero: judul per kata, konstelasi interaktif yang berganti bentuk, tombol magnetis
+- [ ] Marquee huruf yang mengikuti kecepatan scroll
+- [ ] "Cara kerja" sticky dengan gambar garis konstelasi terkait scroll
+- [ ] Bento fitur (6 sel, hover berbeda tiap sel)
+- [ ] Preview belajar (jalur tergambar, counter)
+- [ ] Janji privasi (diagram dengan panah tergambar)
+- [ ] Teaser kartu darurat (flip 3D)
+- [ ] FAQ accordion
+- [ ] CTA akhir dengan parallax konstelasi
+- [ ] Metadata, OG image dinamis (`next/og`)
+- [ ] Uji: 360/768/1024/1440, terang/gelap, reduced motion
+- [ ] Ukur Lighthouse dan LCP, catat di `docs/progress.md`
+
+**Selesai bila:** sesuai `UIUX.md`, target performa landing tercapai, kode ML tidak ada di bundle awal.
+
+---
+
+## Batch 4: Kamera dan Landmark
+
+- [ ] Hook `useCamera`: izin, daftar perangkat, pilih kamera, mirror, penghentian track pada unmount dan saat tab tersembunyi
+- [ ] Semua state kamera dari `CONTENT.md` D.3 (ditolak, tidak ada, dipakai lain, tidak aman, error)
+- [ ] `lib/ml/landmarker.ts`: inisialisasi `HandLandmarker` dari aset yang di-host sendiri, 2 tangan, delegasi GPU dengan cadangan CPU, dynamic import
+- [ ] Salin WASM dan model ke `/public/mediapipe` lewat skrip yang bisa diulang
+- [ ] Hook `useHandTracking`: loop `requestVideoFrameCallback` (cadangan rAF), pembatasan FPS, pembersihan penuh
+- [ ] `LandmarkCanvas`: resolusi mengikuti DPR, gambar sesuai `UIUX.md` 2.1
+- [ ] `CameraFrame`: siku sudut, garis pindai, jeda saat tangan terdeteksi
+- [ ] Dialog pra-izin, `ModelLoader` dengan persentase
+- [ ] Deteksi cahaya kurang (luminans rata-rata di bawah ambang)
+- [ ] Uji unit untuk logika murni (luminans, pemetaan state). Uji manual kamera di perangkat nyata
+- [ ] Verifikasi tidak ada kebocoran: buka-tutup halaman 20 kali, memori stabil
+
+**Selesai bila:** overlay stabil di desktop dan ponsel, kamera selalu mati dengan benar, semua state error tampil.
+
+---
+
+## Batch 5: Classifier dan Translator
+
+**Syarat:** aset dataset dan model awal tersedia (atau model awal dari alat `/dev/collect`). Bila belum, kerjakan track ML (bawah) lebih dulu.
+
+**Domain (TS murni, 100% unit test):**
+
+- [ ] `extractFeatures(landmarks, handedness)` sesuai `docs/ml-notes.md`
+- [ ] Golden-vector test TS vs Python
+- [ ] `createCommitEngine(config)`: penghalusan, ambang, stabil, cooldown, spasi otomatis, `repeatHoldMs`
+- [ ] Preset sensitivitas
+
+**Integrasi:**
+
+- [ ] `lib/ml/classifier.ts`: muat model, `predict(features)` dengan `tf.tidy`/dispose, dynamic import
+- [ ] Hook `useTranslator` yang merangkai kamera, landmark, fitur, classifier, commit engine
+- [ ] `ConfidenceMeter`, `ResultPanel` (huruf jatuh dengan spring, kursor berkedip)
+- [ ] Toolbar: Spasi, Hapus, Bersihkan, Salin, Baca (TTS dengan deteksi dukungan dan cadangan visual)
+- [ ] Pintasan keyboard dan `aria-live`
+- [ ] Layout dua kolom desktop dan tumpuk mobile, mode layar penuh
+- [ ] Pengaturan cepat: sensitivitas, mirror
+- [ ] Catatan tetap "bukan pengganti juru bahasa isyarat"
+- [ ] Evaluasi awal tercatat di `ml/reports/` dan ringkasannya di `docs/progress.md`
+
+**Selesai bila:** semua unit test lolos, FPS memenuhi target, alur "H-A-L-O" menghasilkan "HALO" dalam uji manual dengan penanda isyarat berbeda.
+
+### Track ML (paralel, folder `ml/`)
+
+- [ ] Halaman `/dev/collect`: rekam vektor landmark + label (tanpa gambar), ekspor JSON, hitung sampel per kelas, hanya di development
+- [ ] Formulir persetujuan relawan dan protokol pengumpulan (variasi cahaya, jarak, latar)
+- [ ] Skrip latih (MLP kecil), pembagian data berdasarkan penanda isyarat
+- [ ] Skrip evaluasi: akurasi top-1, presisi/recall per huruf, confusion matrix
+- [ ] Skrip ekspor ke TF.js + `meta.json` (versi model, daftar kelas)
+- [ ] Hitung `reference-poses.json` (untuk hint P1)
+- [ ] `ml/README.md`: cara mereproduksi dari nol
+
+---
+
+## Batch 6: Learn Mode
+
+- [ ] Domain: struktur unit/pelajaran dari `labels.json`, aturan buka unit, XP, streak harian (zona waktu perangkat), level, badge (semua unit test)
+- [ ] Zustand store dengan `persist`, skema Zod, migrasi versi
+- [ ] Halaman `/learn`: peta jalur (`ProgressPath`), header XP/streak/level
+- [ ] Halaman pelajaran: langkah Kenali (kartu referensi), Latih (kamera + validasi memakai commit engine), Kuis (3 soal)
+- [ ] Umpan balik: konfeti, centang, bunyi opsional, getar; salah: getar bingkai + panel referensi
+- [ ] Huruf `needs_owner_content` ditampilkan jujur (tanpa karangan)
+- [ ] Layar selesai pelajaran dan unit, banner badge
+- [ ] Reset progres dari Pengaturan
+
+**Selesai bila:** alur lengkap berjalan, progres bertahan setelah muat ulang, aturan XP/streak lolos unit test.
+
+---
+
+## Batch 7: Kamus dan Kartu Darurat
+
+- [ ] `/dictionary`: grid A–Z, pencarian, filter, penanda dipelajari
+- [ ] `/dictionary/[slug]`: detail, referensi, "Latih huruf ini"
+- [ ] `generateStaticParams`, metadata per huruf
+- [ ] `/emergency`: daftar kartu, tampilan layar penuh, TTS, "Balik layar" (rotasi 180°)
+- [ ] Frasa kustom tersimpan lokal (validasi Zod, batas panjang)
+- [ ] Pastikan keduanya terbuka tanpa kamera dan tanpa model
+
+**Selesai bila:** keduanya berjalan tanpa internet setelah kunjungan pertama (verifikasi manual, PWA penuh di Batch 10).
+
+---
+
+## Batch 8: Pengaturan, Panduan, Tentang, Privasi, SEO
+
+- [ ] `/settings` (atau panel) sesuai `CONTENT.md` bagian H, semua tersimpan lokal
+- [ ] "Hapus semua data saya" dengan konfirmasi
+- [ ] `/guide`, `/about`, `/privacy` sesuai `CONTENT.md`
+- [ ] Sitemap, robots, 404 kustom, `lang="id"`
+- [ ] Vercel Analytics tanpa cookie
+- [ ] Audit: tidak ada pelacak pihak ketiga, tidak ada permintaan jaringan berisi data kamera (periksa tab Network)
+
+**Selesai bila:** checklist F6–F8 hijau.
+
+---
+
+## Batch 9: Polish
+
+- [ ] Sapu motion: tiap section punya karakter berbeda, reduced motion lengkap, jeda animasi saat kamera aktif
+- [ ] Audit aksesibilitas: axe, keyboard penuh, pembaca layar, kontras, fokus
+- [ ] Uji perangkat nyata: Android Chrome, iOS Safari, laptop; catat FPS dan waktu muat model
+- [ ] Optimasi: ukuran bundle, gambar, cache model dan aset
+- [ ] Verifikasi Definition of Done (di bawah)
+- [ ] Update `docs/progress.md`, README, dan `ml/README.md`
+- [ ] Isi bagian Hasil di `CONTENT.md` J.1 dengan hasil evaluasi nyata (dengan persetujuan pemilik)
+
+---
+
+## Batch 10: P1 Terpilih (urut prioritas)
+
+- [ ] F11 Mesin petunjuk isyarat (berbasis aturan, kalimat dari `CONTENT.md` E.4)
+- [ ] F9 Teks ke Abjad Jari
+- [ ] F10 Mode Percakapan
+- [ ] F14 PWA (manifest, service worker, cache model/aset, indikator offline)
+- [ ] F16 E2E Playwright dengan kamera palsu (`--use-fake-device-for-media-stream`), Lighthouse CI
+- [ ] F13 Game kuis
+- [ ] F12 Angka 0–9 (bila dataset siap)
+- [ ] F15 Kata sehari-hari (bila sumber terverifikasi)
+
+---
+
+## Definition of Done (seluruh proyek)
+
+```bash
+pnpm lint && pnpm typecheck && pnpm test && pnpm build
+grep -rnE ":\s*any\b|as any" src/                      # harus kosong
+grep -rnP "#[0-9a-fA-F]{3,8}\b" src/components src/features   # harus kosong (warna lewat token)
+grep -rn "console\.log" src/                           # harus kosong
+grep -rniE "TODO|FIXME" src/                           # harus kosong
+```
+
+- [ ] Tidak ada video, frame, atau landmark yang dikirim ke jaringan (diperiksa di tab Network)
+- [ ] Kamera selalu berhenti saat keluar halaman, saat tab tersembunyi, dan saat dimatikan
+- [ ] Tidak ada informasi yang hanya lewat bunyi atau hanya lewat warna
+- [ ] Tidak ada klaim terlarang (`PRD.md` 1.4)
+- [ ] Tidak ada elemen "Dilarang" (`UIUX.md` 1.2)
+- [ ] Benar di terang/gelap dan di 360/768/1024/1440 px, reduced motion diuji
+- [ ] Target performa dan Lighthouse (`PRD.md` bagian 8) tercapai atau selisihnya dilaporkan
+- [ ] Unit test domain: ekstraksi fitur, commit engine, XP/streak, aturan buka unit
+- [ ] Semua teks dari `src/content`, tidak ada teks di komponen
+- [ ] Aset isyarat hanya yang disediakan pemilik, dengan sumber dan lisensi tercatat
+- [ ] `docs/progress.md` lengkap, tidak ada rahasia di repo
+
+---
+
+## Prompt Pembuka untuk opencode (salin per batch)
+
+**Batch 0:**
+
+> Baca `AGENTS.md` dan seluruh `docs/*.md` sampai habis. Kerjakan **Batch 0 (Discovery)** dari `docs/TASK.md`. Jangan membuat project final dulu. Buat prototipe sekali pakai di folder `prototype/` untuk menguji kamera + HandLandmarker dua tangan dan ekspor model ke TF.js. Laporkan FPS, ukuran model, dan temuan. Jangan melakukan git commit atau push. Berhenti setelah selesai.
+
+**Batch 1 dan seterusnya:**
+
+> Baca `AGENTS.md` dan dokumen terkait. Kerjakan **Batch N** dari `docs/TASK.md` saja. Ikuti aturan di `AGENTS.md`. Jangan commit. Setelah selesai jalankan verifikasi, laporkan hasilnya beserta saran pesan commit per kategori (siap salin), lalu berhenti.

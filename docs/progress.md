@@ -9,7 +9,8 @@
   `main` tidak disentuh. Semua perubahan belum di-commit dan dilakukan manual oleh pemilik.
 - **Yang sudah selesai di Batch 0:** prototipe kamera + `HandLandmarker` dua tangan,
   uji ekspor MLP sintetis ke TF.js + golden vector Python vs browser, verifikasi
-  dokumentasi resmi MediaPipe, keputusan TF.js, `docs/ml-notes.md` (draf Batch 0), dan
+  dokumentasi resmi MediaPipe, keputusan TF.js, `docs/ml-notes.md` (draf Batch 0),
+  investigasi awal laporan 7,5 fps di laptop nyata (metrik diagnostik baru, §4.1), dan
   laporan ini.
 - **Yang belum bisa diselesaikan:** keputusan sistem isyarat/dataset/aset referensi,
   kelas final dan flag `dynamic`, pengukuran FPS di perangkat fisik (laptop pengguna dan
@@ -148,10 +149,10 @@ kamera palsu fixture `woman_hands.y4m` 480×720@30fps, model full float16, dua t
 `@mediapipe/tasks-vision@1.5.0`, GPU laptop NVIDIA GeForce RTX 2050 (ANGLE Direct3D11).
 Ini **bukan** pengukuran webcam fisik atau ponsel.
 
-| Skenario | Delegate | Tangan / landmark | Handedness | FPS loop | Inferensi p50 | Inferensi p95 | Frame / durasi | Muat model | Track berhenti | Request eksternal |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Default (GPU → cadangan CPU) | `GPU` | 2 / 42 | Left 95%, Right 97% | **30,00** | **9,9 ms** | **10,6 ms** | 180 frame / 5,97 dtk | 724,4 ms | Ya | 0 |
-| `?delegate=CPU` | `CPU` | 2 / 42 | Left 96%, Right 95% | **23,32** | **41,7 ms** | **43,0 ms** | 140 frame / 5,96 dtk | 728,1 ms | Ya | 0 |
+| Skenario | Delegate | Tangan / landmark | Handedness | FPS loop | FPS sumber video | Inferensi p50 | Inferensi p95 | Render p50 | Jeda tunggu p50 | Bottleneck | Frame / durasi | Muat model | Track berhenti | Request eksternal |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Default (GPU → cadangan CPU) | `GPU` | 2 / 42 | Left 95%, Right 97% | **29,98** | 29,97 | **9,8 ms** | **10,9 ms** | 0,3 ms | 21,4 ms | Sumber kamera | 180 frame / 5,97 dtk | 734,9 ms | Ya | 0 |
+| `?delegate=CPU` | `CPU` | 2 / 42 | Left 96%, Right 95% | **22,58** | 29,90 | **42,1 ms** | **43,8 ms** | 0,2 ms | 0,4 ms | Inferensi | 137 frame / 6,02 dtk | 725,0 ms | Ya | 0 |
 
 Bukti JSON: `prototype/test-results/camera-default-gpu-with-cpu-fallback.json` dan
 `prototype/test-results/camera-cpu.json`.
@@ -161,24 +162,154 @@ Cara ukur dan catatan:
 - FPS loop dihitung dari timestamp `performance.now()` sebelum `detectForVideo`:
   `(jumlah frame - 1) / (timestamp terakhir - timestamp pertama)`, sampel 6 detik setelah
   tombol "Reset ukur FPS". Latensi inferensi adalah durasi panggilan `detectForVideo`
-  (p50/p95).
-- FPS GPU 30,00 adalah **batas laju fixture 30fps**, bukan batas kemampuan model. Dengan
-  p50 9,9 ms, jalur GPU masih menyisakan ruang; batas atas sebenarnya belum diukur.
+  (p50/p95). Render p50 adalah durasi `handleResult` (overlay + pembaruan DOM).
+- Sejak investigasi 7.5 fps (§4.1), prototipe mengukur pemisahan bottleneck:
+  `FPS sumber video` dari `presentedFrames` metadata `requestVideoFrameCallback` (laju
+  presentasi video, terlepas dari berapa frame yang diproses), `FPS callback rVFC` (laju
+  callback loop), `Jeda tunggu p50` (waktu menganggur antara selesai render dan callback
+  berikutnya), `Frame rate track` dari `MediaStreamTrack.getSettings()`, dan label
+  `Bottleneck` (`Sumber kamera` bila FPS loop ≥ 90% FPS sumber; selain itu `Inferensi`).
+- FPS GPU 29,98 adalah **batas laju fixture 30fps**, bukan batas kemampuan model. Dengan
+  p50 9,8 ms dan jeda tunggu 21,4 ms, jalur GPU masih menyisakan ruang; batas atas
+  sebenarnya belum diukur.
 - Delegate CPU juga lolos dua tangan dan 42 landmark, tetapi lebih lambat. Angka CPU
   bervariasi antar-run: pada run mesin sibuk (unduh/ekstrak paket Python bersamaan) terukur
-  14,45 fps (p50 66,5 ms), pada run lebih tenang 22,7–23,3 fps (p50 41,7–42,0 ms). Jadi
-  angka CPU sensitif terhadap beban mesin dan harus diukur ulang di perangkat tenang.
+  14,45 fps (p50 66,5 ms), pada run lain 15,75–23,32 fps (p50 42–60 ms). Jadi angka CPU
+  sensitif terhadap beban mesin dan harus diukur ulang di perangkat tenang. Perhatikan juga
+  `trackFrameRate`/`trackFrameRateRange` (di Chrome uji: `30`, tanpa rentang capabilities).
 - Model load diukur dari server preview lokal (`127.0.0.1`), bukan jaringan 4G; angka ini
   tidak boleh dipakai untuk mengklaim target waktu muat jaringan.
-- Overlay menggambar 21 titik dan koneksi untuk dua tangan (6.025–6.051 piksel tidak
+- Overlay menggambar 21 titik dan koneksi untuk dua tangan (6.025–6.056 piksel tidak
   transparan pada kanvas overlay lintas run).
 - Uji lifecycle tambahan lulus: saat `visibilitychange` menjadi `hidden`, state kembali
   `idle`, jumlah tangan 0, dan semua `MediaStreamTrack` berstatus `ended`. Tombol "Matikan
   kamera" juga menghentikan semua track. Handler `pagehide` memanggil pembersihan (menutup
   landmarker dan menghentikan kamera), tetapi belum diuji khusus oleh e2e.
 - E2E memastikan tidak ada request ke host pihak ketiga selama halaman berjalan.
-- **Belum diuji:** webcam fisik, ponsel, Safari/Firefox, dan kegagalan GPU yang dipaksa
-  untuk memverifikasi fallback otomatis (jalur CPU diuji lewat `?delegate=CPU`).
+- **Belum diuji:** ponsel, Safari/Firefox, dan kegagalan GPU yang dipaksa untuk
+  memverifikasi fallback otomatis (jalur CPU diuji lewat `?delegate=CPU`). Pengujian awal
+  webcam fisik oleh pemilik di laptop dicatat di §4.1.
+
+### 4.1 Investigasi laporan 7.5 fps di laptop nyata
+
+**Laporan pemilik (webcam fisik, Chrome, laptop RTX 2050):** kamera berjalan, 2 tangan
+= 42 landmark, handedness Left/Right benar saat cermin/non-cermin, landmark tetap stabil
+di pencahayaan rendah; tetapi FPS loop tampil **7,5 konstan** (tidak naik-turun). Belum ada
+angka Inferensi p50 saat laporan itu dibuat.
+
+**Hipotesis yang diuji secara lokal (Chrome 159, Playwright, fixture kamera palsu):**
+loop macet karena kode, resolusi kamera, layar headless, Vite dev, atau interaksi
+inferensi yang lebih lambat dari sumber. Matriks berikut dijalankan 27 Desember 2026
+dengan prototipe berinstrumen (skrip dan fixture diagnostik sementara di folder
+`test-assets/generated/` yang di-ignore, sudah dihapus setelah pengukuran):
+
+| Skenario (fixture sumber) | Mode Chrome | Delegate | Resolusi ditangkap | FPS loop | FPS sumber | Inferensi p50 | Jeda tunggu p50 | Renderer | Bottleneck |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 480×720@30 | headless | GPU | 480×720 | 30,04 | 30,04 | 11,7 ms | 20,5 ms | ANGLE NVIDIA RTX 2050 D3D11 | Sumber kamera |
+| 640×480@30 | headless | GPU | 640×480 | 29,96 | 29,97 | 11,8 ms | 19,8 ms | ANGLE NVIDIA RTX 2050 D3D11 | Sumber kamera |
+| 1280×720@30 | headless | GPU | 1280×720 | 30,00 | 30,00 | 11,8 ms | 19,5 ms | ANGLE NVIDIA RTX 2050 D3D11 | Sumber kamera |
+| 1920×1080@30 | headless | GPU | 1280×720* | 30,03 | 30,01 | 11,8 ms | 19,9 ms | ANGLE NVIDIA RTX 2050 D3D11 | Sumber kamera |
+| 1280×720@15 | headless | GPU | 1280×720 | 14,99 | 15,01 | 12,3 ms | 49,3 ms | ANGLE NVIDIA RTX 2050 D3D11 | Sumber kamera |
+| 1280×720@7,5 (file 15:2) | headless | GPU | 1280×720 | 7,00 | 7,00 | 12,5 ms | 126,5 ms | ANGLE NVIDIA RTX 2050 D3D11 | Sumber kamera |
+| 1280×720@30 | headless, `--disable-gpu` | GPU (SwiftShader) | 1280×720 | 1,88 | 30,00 | 528,2 ms | 17,7 ms | SwiftShader (software) | Inferensi |
+| 1280×720@30 | headless | CPU | 1280×720 | 15,36–22,27 | 29,9–30 | 42,8–60,6 ms | 0,6–0,9 ms | ANGLE NVIDIA RTX 2050 D3D11 | Inferensi |
+| 1280×720@30 | **headed** (preview & Vite dev) | GPU | 1280×720 | 30,00–30,02 | 30,00–30,04 | 11,7–11,8 ms | 19,3–21,2 ms | ANGLE NVIDIA RTX 2050 D3D11 | Sumber kamera |
+| 1280×720@7,5 | **headed** (preview & Vite dev) | GPU | 1280×720 | 7,00–7,01 | 7,00–7,01 | 12,4–12,5 ms | 126,4–127,4 ms | ANGLE NVIDIA RTX 2050 D3D11 | Sumber kamera |
+
+\*Fixture 1920×1080 tetap ditangkap 1280×720 karena constraint `getUserMedia` meminta
+`width ideal 1280`, `height ideal 720`, `frameRate ideal 30`.
+
+**Temuan:**
+
+1. **Loop tidak di-cap di 7,5 fps.** Pada Chrome headed (bukan headless) dengan input
+   1280×720@30, loop mencapai 30 fps baik di `vite preview` maupun server Vite dev
+   (`http://127.0.0.1:5173` milik pengguna). Resolusi 640×480 sampai 1280×720 tidak
+   mengubah p50 inferensi GPU (sekitar 10–12 ms) karena model bekerja pada input internal
+   yang tetap.
+2. **Bila sumber video 7,5 fps, loop mengikuti tepat 7 fps konstan** dengan inferensi p50
+   hanya 10–12 ms dan jeda tunggu 126–128 ms. Fixture 7,5 fps menghasilkan pola yang sama
+   dengan gejala pemilik: FPS konstan, tidak naik-turun, karena laju sumbernya yang
+   konstan. Webcam umum menurunkan laju capture bertahap 30 → 15 → 7,5 fps saat
+   auto-exposure memperpanjang waktu eksposur di cahaya rendah; ini sejalan dengan catatan
+   pemilik bahwa pengujian dilakukan di pencahayaan rendah.
+3. **Bukan karena inferensi lambat/CPU** pada mesin ini: CPU 42–60 ms menghasilkan
+   15–22 fps (bervariasi, bukan 7,5); SwiftShader software WebGL (hardware acceleration
+   mati) menghasilkan 1,88 fps dengan p50 528 ms. Jika di laptop pemilik inferensi p50
+   sekitar 130 ms, itu jalur inferensi yang membatasi (kemungkinan delegate CPU/software
+   WebGL), bukan loop kamera.
+4. **Bukan karena fixture atau layar headless:** fixture hanya dipakai Playwright; run
+   laptop pemilik memakai webcam asli. Chrome headed lokal memberi hasil sama dengan
+   headless.
+5. **Screen recording** tidak memiliki jalur kode di loop ini. Bila perekam layar hanya
+   menambah beban GPU/CPU, gejalanya akan muncul sebagai Inferensi p50 naik (dan bottleneck
+   `Inferensi`); bila perekam mengambil alih kamera atau driver menurunkan fps, gejalanya
+   `FPS sumber video` turun. Belum ada perekam layar nyata yang diuji di sini. Hasil
+   diagnostik pemilik (§4.1) menunjukkan inferensi tetap ~9,8 ms, jadi tidak ada indikasi
+   beban GPU/CPU dari screen recording; kamera sumber tetap pengirim 7,5 fps.
+6. **Constraint baru:** prototipe meminta `frameRate: { ideal: 30 }` di `getUserMedia`.
+   Pada fixture 7,5 fps constraint ini tidak memaksa naik (tetap 7 fps, `Frame rate track`
+   = 7). Pada webcam nyata pemilik, `Frame rate track` tetap melaporkan **30,0 fps**
+   nominal meski frame yang benar-benar dipresentasikan hanya **7,5 fps** — jadi
+   `getSettings().frameRate` bisa berisi nilai nominal/negosiasi, bukan laju aktual.
+   Patokan laju aktual adalah `FPS sumber video` (dari `presentedFrames` rVFC).
+
+**Cara memastikan di laptop pemilik (setelah `pnpm build` / `pnpm dev` ulang):** nyalakan
+kamera, tunggu beberapa detik, tekan "Reset ukur FPS", lalu baca metrik baru:
+
+| Yang terlihat di UI | Artinya | Tindakan |
+| --- | --- | --- |
+| `Bottleneck: Sumber kamera`, `FPS sumber video` ≈ 7,5, `Inferensi p50` ≈ 10–25 ms, `Jeda tunggu p50` ≈ 100+ ms, `Renderer WebGL` NVIDIA | Loop menunggu kamera; kamera mengirim ~7,5 fps (kemungkinan auto-exposure cahaya rendah, efek kamera Windows, atau virtual camera) | Nyalakan lampu lebih terang / coba siang hari lalu lihat apakah FPS sumber naik ke 15/30. Matikan efek kamera Windows atau aplikasi lain yang memakai kamera. Bandingkan dengan/tanpa screen recording. |
+| `Bottleneck: Inferensi`, `Inferensi p50` ≈ 120–140 ms, `Jeda tunggu p50` ≈ 0 ms, `FPS sumber video` ≈ 30, `Renderer WebGL` berisi SwiftShader/software atau `Delegate: CPU` | Inferensi yang membatasi | Pastikan hardware acceleration Chrome aktif (`chrome://gpu`), driver GPU terpasang, dan Delegate `GPU`. Jika memakai CPU, wajar lambat; ukur ulang tanpa beban screen recording. |
+| `Delegate: GPU` tetapi `Renderer WebGL` SwiftShader | GPU delegate berjalan di atas WebGL software | Aktifkan ulang akselerasi grafis Chrome / perbarui driver GPU. |
+| `FPS sumber video` ≈ 30 tetapi `FPS loop` ≈ 7,5 dan `Jeda tunggu p50` kecil | Indikasi lain (mis. loop tersendat) | Laporkan screenshot metrik lengkap untuk diselidiki lanjut. |
+
+**Hasil diagnostik di laptop pemilik (27 Desember 2026, Chrome, webcam fisik 1280×720,
+RTX 2050):**
+
+| Pengujian | Tangan / landmark | Handedness | FPS loop | FPS sumber | Callback rVFC | Inferensi p50 / p95 | Render p50 | Jeda tunggu p50 | Frame dilewati | Frame rate track | Frame / durasi | Bottleneck |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Tangan kanan | 1 / 21 | Right 98% | 7,1 | 7,5 | 7,1 | 9,9 / 14,3 ms | 0,2 ms | 116,0 ms | 0 | 30,0 fps | 119 / 16,5 dtk | Sumber kamera |
+| Tangan kiri | 1 / 21 | Left 99% | 7,5 | 7,5 | 7,5 | 9,8 / 14,3 ms | 0,3 ms | 116,1 ms | 0 | 30,0 fps | 183 / 24,3 dtk | Sumber kamera |
+| Dua tangan | 2 / 42 | Left 98%, Right 98% | 7,5 | 7,5 | 7,5 | 9,7 / 13,2 ms | 0,2 ms | 117,2 ms | 0 | 30,0 fps | 166 / 22,0 dtk | Sumber kamera |
+
+Semua pengujian memakai `Delegate: GPU`, `Renderer WebGL: ANGLE (NVIDIA GeForce RTX 2050,
+Direct3D11)`, resolusi 1280×720, muat model 99 ms (server lokal). Tangan kanan saja, kiri
+saja, dan dua tangan semuanya terdeteksi dengan handedness benar.
+
+**Interpretasi hasil nyata:**
+
+- **Bottleneck terbukti di sumber kamera, bukan loop atau inferensi.** Inferensi p50 hanya
+  9,7–9,9 ms (p95 13,2–14,3 ms) dan render 0,2–0,3 ms, tetapi loop menunggu rata-rata
+  116–117 ms per frame. `FPS sumber video` = 7,5 fps dan `FPS callback rVFC` = `FPS loop`
+  (7,5; satu run 7,1) dengan 0 frame dilewati: kamera hanya mempresentasikan ~7,5 frame
+  per detik, dan loop memproses setiap frame yang tersedia. Memaksa loop menggambar ulang
+  frame lama lebih sering tidak menambah informasi baru dan hanya akan memalsukan metrik.
+- **Konsisten dengan hipotesis kamera menurunkan laju capture di cahaya rendah.** Pola
+  7,5 fps konstan dengan inferensi cepat dan `Frame rate track` nominal 30 fps adalah
+  perilaku khas webcam yang memperpanjang eksposur (33 ms → 66 ms → 133 ms ≈ 30 → 15 →
+  7,5 fps) saat auto-exposure di ruang redup; webcam konsumen sering mengunci 7,5 fps di
+  cahaya sangat rendah. Namun metrik ini **membuktikan batasnya ada di kamera sumber, bukan
+  membuktikan pemicunya cahaya rendah** — pemicu lain yang mungkin: efek kamera Windows
+  (mis. Windows Studio Effects/low-light compensation), aplikasi lain/virtual camera yang
+  memakai kamera bersamaan, pengaturan driver, atau daya/bandwidth. Uji pembeda: ukur
+  ulang di cahaya terang/siang hari; bila `FPS sumber video` naik ke 15/30, pemicu cahaya
+  rendah terkonfirmasi. Bila tetap 7,5 di cahaya terang, periksa efek kamera Windows,
+  aplikasi pemakai kamera, dan driver.
+- **`Frame rate track` 30,0 fps tidak membantah batas kamera:** nilai itu nominal dari
+  constraint/negosiasi; `FPS sumber video` (metadata rVFC) adalah laju presentasi aktual.
+  Permintaan `frameRate: { ideal: 30 }` tidak memaksa webcam naik dari 7,5 fps.
+- Run tangan kanan tercatat 7,1 fps vs sumber 7,5 fps (selisih ~5%) pada 16,5 detik
+  pertama; run lain 7,5 = 7,5. Ini variasi kecil/transien, bukan cap lain di loop.
+- **Implikasi untuk aplikasi final:** pada kamera 7,5 fps hanya ada ~7–8 frame baru per
+  detik, sehingga parameter commit engine (`stableMs` di `translatorConfig`, dituning di
+  Batch 5) dan petunjuk pencahayaan harus memperhitungkan laju frame aktual, bukan
+  mengasumsikan 30 fps. Belum diuji di ponsel.
+
+Update di `docs/progress.md` ini dan metrik diagnostik di prototipe dibuat agar pemilik
+bisa membedakan penyebab tanpa menebak. **Tidak ada perubahan logika loop inti** selain
+penambahan diagnostik dan constraint `frameRate: { ideal: 30 }`, karena loop terbukti
+mencapai 30 fps pada input 1280×720@30 di Chrome headed dan hasil nyata menunjukkan loop
+mengikuti laju sumber kamera.
 
 ## 5. Hasil uji kelayakan ekspor TF.js
 
@@ -208,7 +339,7 @@ disalin ke `prototype/public/tfjs-smoke/` (di-ignore) bersama 5 golden vector.
 
 | Backend | Argmax cocok | Selisih absolut maksimum | Toleransi | Waktu muat model | Request eksternal |
 | --- | --- | --- | --- | --- | --- |
-| `webgl` (default) | 5/5 | `1,19209289550781e-7` | `1e-4` | 21,3 ms | 0 |
+| `webgl` (default) | 5/5 | `1,19209289550781e-7` | `1e-4` | 16,7 ms | 0 |
 | `cpu` (`?backend=cpu`) | 5/5 | `1,78813934326172e-7` | `1e-4` | 20,9 ms | 0 |
 
 Bukti JSON: `prototype/test-results/export-check-default.json` dan
@@ -250,9 +381,17 @@ Ditulis di [`docs/ml-notes.md`](ml-notes.md) dengan status **draf Batch 0
 
 ## 7. Keterbatasan dan pekerjaan pemilik
 
-1. **Ukur FPS dan waktu muat di perangkat fisik:** webcam laptop dan minimal satu ponsel
-   (Chrome Android; Safari iOS bila tersedia), catat jenis perangkat, backend, resolusi
-   kamera, dan kondisi jaringan. Angka di §4 hanya dari Chrome headless + kamera palsu.
+1. **Ukur FPS dan waktu muat di perangkat fisik:** laptop fisik sudah diukur pemilik
+   (§4.1): 2 tangan/42 landmark, handedness benar, GPU NVIDIA RTX 2050, inferensi p50
+   ~9,8 ms, tetapi `FPS sumber video` 7,5 fps sehingga loop 7,5 fps (bottleneck sumber
+   kamera). Tinggal konfirmasi pemicu cahaya rendah dengan uji terang vs redup, lalu ukur
+   ponsel dan waktu muat jaringan 4G (muat model 99 ms di laptop berasal dari server
+   lokal). Untuk membuka prototipe di ponsel: `pnpm dev --host` saja menyajikan HTTP di
+   LAN, sedangkan `getUserMedia` membutuhkan secure context (HTTPS atau localhost); pakai
+   deploy HTTPS (mis. Vercel) atau `adb reverse tcp:4173 tcp:4173` lalu buka
+   `http://localhost:4173` di ponsel Android, atau tunnel HTTPS. Saat deploy Vercel dari
+   Git, `prototype/public/mediapipe/` dan `public/tfjs-smoke/` di-ignore sehingga build
+   perlu menjalankan `node scripts/prepare-assets.mjs` dan artefak TF.js tersedia.
 2. **Jawab keputusan PRD §14 butir 1–3** (sistem isyarat, sumber dataset/relawan, aset
    referensi) sebelum Batch 5 dan sebelum konten isyarat dibuat.
 3. **Tinjau kebijakan dokumen privat:** tetap di root yang di-ignore atau dipindah ke
@@ -269,8 +408,9 @@ Ditulis di [`docs/ml-notes.md`](ml-notes.md) dengan status **draf Batch 0
 | Perintah | Hasil |
 | --- | --- |
 | `cd prototype && pnpm typecheck` | Lulus, tanpa error |
-| `cd prototype && pnpm build` | Lulus; chunk kamera 52,87 KB gzip, chunk export-check 220,74 KB gzip (hanya prototipe, bukan bundle landing) |
-| `cd prototype && pnpm test:e2e` | **5/5 lulus**: lifecycle tab tersembunyi, kamera GPU, kamera CPU, golden vector WebGL, golden vector CPU |
+| `cd prototype && pnpm build` | Lulus; chunk kamera 53,55 KB gzip, chunk export-check 220,74 KB gzip (hanya prototipe, bukan bundle landing) |
+| `cd prototype && pnpm test:e2e` | **5/5 lulus**: lifecycle tab tersembunyi, kamera GPU, kamera CPU, golden vector WebGL, golden vector CPU; e2e kini juga memeriksa `sourceFps` > 20 |
+| Matriks diagnostik 7,5 fps (§4.1) | 13 skenario fixture sementara (headless/headed, GPU/CPU/SwiftShader, 480×720–1280×720, sumber 30/15/7,5 fps); skrip dan fixture sementara sudah dihapus |
 | `ml/.venv/Scripts/python.exe ml/experiments/export-smoke/train_export.py` | Exit 0; artefak TF.js 45.545 byte; golden vector 5 vektor ditulis |
 | Pemeriksaan `console.log`, `TODO`/`FIXME`, `: any`/`as any` pada kode prototipe, skrip ML, dan `docs/` | 0 temuan untuk masing-masing pola |
 | Pemeriksaan request jaringan pada e2e kamera dan ekspor | 0 request ke host pihak ketiga |

@@ -54,6 +54,30 @@ Hasil pengukuran nyata ditulis ke `test-results/*.json` (di-ignore Git).
   e2e memeriksa tidak ada permintaan ke host pihak ketiga.
 - Semua berkas di `public/mediapipe/` dan `public/tfjs-smoke/` di-ignore Git.
 
+## Membaca metrik FPS (diagnostik)
+
+Halaman `/camera-landmark/` memisahkan penyebab FPS rendah:
+
+- **FPS loop** — frame yang benar-benar diproses per detik.
+- **FPS sumber video** — laju presentasi video dari `presentedFrames` metadata
+  `requestVideoFrameCallback`, terlepas dari berapa frame yang diproses loop.
+- **Inferensi p50/p95** — durasi `detectForVideo`; **Render overlay p50** — durasi
+  menggambar overlay + memperbarui metrik.
+- **Jeda tunggu p50** — waktu menganggur antara selesai render dan callback frame
+  berikutnya.
+- **Frame rate track** — `MediaStreamTrack.getSettings().frameRate` (bisa berupa nilai
+  nominal 30 fps meski frame aktual yang dipresentasikan 7,5 fps; patokan laju aktual
+  adalah **FPS sumber video**).
+- **Bottleneck** — `Sumber kamera` bila FPS loop ≥ 90% FPS sumber, selain itu `Inferensi`.
+
+`getUserMedia` meminta `width ideal 1280`, `height ideal 720`, `frameRate ideal 30`.
+Bila webcam menurunkan laju capture di cahaya rendah (mis. ke 7,5 fps), FPS loop akan
+konstan mengikuti FPS sumber, dengan Inferensi p50 tetap rendah dan Jeda tunggu p50 besar;
+itu batas kamera, bukan bug loop. /camera-landmark/ hanya bisa dipakai di **HTTPS atau
+localhost** — `pnpm dev --host` saja (HTTP LAN) akan ditolak browser untuk kamera. Untuk
+ponsel gunakan deploy HTTPS atau `adb reverse tcp:4173 tcp:4173` lalu buka
+`http://localhost:4173`.
+
 ## Kamera palsu Playwright
 
 Config Playwright memakai flag Chrome:

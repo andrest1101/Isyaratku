@@ -63,6 +63,8 @@ async function measureCamera(
   expect(metrics.landmarkCount).toBe(42);
   expect(metrics.frames).toBeGreaterThan(30);
   expect(metrics.fps).toBeGreaterThan(0);
+  expect(metrics.sourceFps).not.toBeNull();
+  expect(metrics.sourceFps ?? 0).toBeGreaterThan(20);
   expect(metrics.rawInputMirrored).toBe(false);
 
   const overlayPaintedPixels = await page.evaluate(() => {

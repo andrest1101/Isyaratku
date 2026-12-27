@@ -8,6 +8,7 @@ import {
 import "./style.css";
 
 type Delegate = "GPU" | "CPU";
+type Bottleneck = "belum-ada-data" | "sumber-kamera" | "inferensi";
 type CameraState =
   | "idle"
   | "memuat-model"
@@ -29,13 +30,28 @@ export interface SpikeMetrics {
   fps: number;
   p50Ms: number;
   p95Ms: number;
+  renderP50Ms: number;
+  renderP95Ms: number;
+  waitP50Ms: number;
+  waitP95Ms: number;
+  sourceFps: number | null;
+  callbackFps: number | null;
+  bottleneck: Bottleneck;
+  skippedFrames: number;
   frames: number;
   sampleSeconds: number;
   videoWidth: number;
   videoHeight: number;
+  trackFrameRate: number | null;
+  trackFrameRateRange: [number, number] | null;
   modelLoadMs: number | null;
   renderer: string;
   rawInputMirrored: false;
+}
+
+interface CallbackSample {
+  at: number;
+  presentedFrames: number | null;
 }
 
 declare global {
@@ -75,6 +91,13 @@ const metricEls = {
   fps: element<HTMLElement>("m-fps"),
   p50: element<HTMLElement>("m-p50"),
   p95: element<HTMLElement>("m-p95"),
+  renderP50: element<HTMLElement>("m-render-p50"),
+  waitP50: element<HTMLElement>("m-wait-p50"),
+  sourceFps: element<HTMLElement>("m-source-fps"),
+  callbackFps: element<HTMLElement>("m-callback-fps"),
+  bottleneck: element<HTMLElement>("m-bottleneck"),
+  skipped: element<HTMLElement>("m-skipped"),
+  trackFps: element<HTMLElement>("m-track-fps"),
   frames: element<HTMLElement>("m-frames"),
   window: element<HTMLElement>("m-window"),
   resolution: element<HTMLElement>("m-resolution"),
@@ -102,6 +125,11 @@ let currentHandedness: string[] = [];
 let renderer = "tidak diketahui";
 let inferenceStarts: number[] = [];
 let inferenceDurations: number[] = [];
+let renderDurations: number[] = [];
+let waitDurations: number[] = [];
+let callbackSamples: CallbackSample[] = [];
+let skippedFrames = 0;
+let lastProcessEndAt: number | null = null;
 
 const stateCopy: Record<CameraState, string> = {
   idle: "Kamera belum aktif.",
@@ -158,7 +186,84 @@ function computeFps(): number {
   return (inferenceStarts.length - 1) / seconds;
 }
 
+function computeCallbackFps(): number | null {
+  const first = callbackSamples[0];
+  const last = callbackSamples.at(-1);
+  if (!first || !last || callbackSamples.length < 2) {
+    return null;
+  }
+  const seconds = (last.at - first.at) / 1000;
+  if (seconds <= 0) {
+    return null;
+  }
+  return (callbackSamples.length - 1) / seconds;
+}
+
+// Laju presentasi video dari metadata rVFC (presentedFrames), terlepas dari
+// berapa frame yang sempat diproses loop inferensi.
+function computeSourceFps(): number | null {
+  const withFrames = callbackSamples.filter(
+    (sample): sample is { at: number; presentedFrames: number } =>
+      sample.presentedFrames !== null,
+  );
+  const first = withFrames[0];
+  const last = withFrames.at(-1);
+  if (!first || !last || withFrames.length < 2) {
+    return null;
+  }
+  const seconds = (last.at - first.at) / 1000;
+  if (seconds <= 0) {
+    return null;
+  }
+  return (last.presentedFrames - first.presentedFrames) / seconds;
+}
+
+function readTrackFrameRate(): { rate: number | null; range: [number, number] | null } {
+  const track = stream?.getVideoTracks()[0];
+  if (!track) {
+    return { rate: null, range: null };
+  }
+  const settings = track.getSettings();
+  const rate = typeof settings.frameRate === "number" ? settings.frameRate : null;
+  let range: [number, number] | null = null;
+  try {
+    const capabilities = track.getCapabilities();
+    const candidates = capabilities.frameRate;
+    if (Array.isArray(candidates) && candidates.length >= 2) {
+      range = [
+        Math.min(...candidates),
+        Math.max(...candidates),
+      ];
+    }
+  } catch {
+    range = null;
+  }
+  return { rate, range };
+}
+
+function detectBottleneck(
+  fpsValue: number,
+  sourceFps: number | null,
+  waitP50: number,
+  inferP50: number,
+): Bottleneck {
+  if (inferenceStarts.length < 2) {
+    return "belum-ada-data";
+  }
+  if (sourceFps !== null) {
+    return fpsValue >= sourceFps * 0.9 ? "sumber-kamera" : "inferensi";
+  }
+  return waitP50 >= Math.max(inferP50, 1) ? "sumber-kamera" : "inferensi";
+}
+
 function getMetrics(): SpikeMetrics {
+  const track = readTrackFrameRate();
+  const sourceFps = computeSourceFps();
+  const callbackFps = computeCallbackFps();
+  const fps = computeFps();
+  const p50Ms = percentile(inferenceDurations, 0.5);
+  const renderP50Ms = percentile(renderDurations, 0.5);
+  const waitP50Ms = percentile(waitDurations, 0.5);
   return {
     state,
     preferredDelegate,
@@ -166,13 +271,23 @@ function getMetrics(): SpikeMetrics {
     hands: currentHands,
     landmarkCount: currentLandmarkCount,
     handedness: [...currentHandedness],
-    fps: Number(computeFps().toFixed(2)),
-    p50Ms: Number(percentile(inferenceDurations, 0.5).toFixed(2)),
+    fps: Number(fps.toFixed(2)),
+    p50Ms: Number(p50Ms.toFixed(2)),
     p95Ms: Number(percentile(inferenceDurations, 0.95).toFixed(2)),
+    renderP50Ms: Number(renderP50Ms.toFixed(2)),
+    renderP95Ms: Number(percentile(renderDurations, 0.95).toFixed(2)),
+    waitP50Ms: Number(waitP50Ms.toFixed(2)),
+    waitP95Ms: Number(percentile(waitDurations, 0.95).toFixed(2)),
+    sourceFps: sourceFps === null ? null : Number(sourceFps.toFixed(2)),
+    callbackFps: callbackFps === null ? null : Number(callbackFps.toFixed(2)),
+    bottleneck: detectBottleneck(fps, sourceFps, waitP50Ms, p50Ms),
+    skippedFrames,
     frames: inferenceDurations.length,
     sampleSeconds: Number(sampleSeconds().toFixed(2)),
     videoWidth: video.videoWidth,
     videoHeight: video.videoHeight,
+    trackFrameRate: track.rate,
+    trackFrameRateRange: track.range,
     modelLoadMs: modelLoadMs === null ? null : Number(modelLoadMs.toFixed(1)),
     renderer,
     rawInputMirrored: false,
@@ -214,6 +329,27 @@ function updateMetricView(): void {
   metricEls.fps.textContent = metrics.fps.toFixed(1);
   metricEls.p50.textContent = `${metrics.p50Ms.toFixed(1)} ms`;
   metricEls.p95.textContent = `${metrics.p95Ms.toFixed(1)} ms`;
+  metricEls.renderP50.textContent = `${metrics.renderP50Ms.toFixed(1)} ms`;
+  metricEls.waitP50.textContent = `${metrics.waitP50Ms.toFixed(1)} ms`;
+  metricEls.sourceFps.textContent =
+    metrics.sourceFps === null ? "—" : metrics.sourceFps.toFixed(1);
+  metricEls.callbackFps.textContent =
+    metrics.callbackFps === null ? "—" : metrics.callbackFps.toFixed(1);
+  metricEls.bottleneck.textContent =
+    metrics.bottleneck === "belum-ada-data"
+      ? "—"
+      : metrics.bottleneck === "sumber-kamera"
+        ? "Sumber kamera"
+        : "Inferensi";
+  metricEls.skipped.textContent = String(metrics.skippedFrames);
+  metricEls.trackFps.textContent =
+    metrics.trackFrameRate === null
+      ? "—"
+      : `${metrics.trackFrameRate.toFixed(1)} fps${
+          metrics.trackFrameRateRange
+            ? ` (cap ${metrics.trackFrameRateRange[0]}–${metrics.trackFrameRateRange[1]})`
+            : ""
+        }`;
   metricEls.frames.textContent = String(metrics.frames);
   metricEls.window.textContent = `${metrics.sampleSeconds.toFixed(1)} dtk`;
   metricEls.resolution.textContent =
@@ -226,6 +362,11 @@ function updateMetricView(): void {
 function resetMetrics(): void {
   inferenceStarts = [];
   inferenceDurations = [];
+  renderDurations = [];
+  waitDurations = [];
+  callbackSamples = [];
+  skippedFrames = 0;
+  lastProcessEndAt = null;
   updateMetricView();
 }
 
@@ -365,26 +506,32 @@ function scheduleNextFrame(): void {
     return;
   }
   if (usingVideoFrameCallback) {
-    videoFrameHandle = video.requestVideoFrameCallback(() => {
-      processVideoFrame();
+    videoFrameHandle = video.requestVideoFrameCallback((now, metadata) => {
+      callbackSamples.push({ at: now, presentedFrames: metadata.presentedFrames });
+      processVideoFrame(now);
       scheduleNextFrame();
     });
   } else {
-    rafHandle = window.requestAnimationFrame(() => {
-      processVideoFrame();
+    rafHandle = window.requestAnimationFrame((now) => {
+      callbackSamples.push({ at: now, presentedFrames: null });
+      processVideoFrame(now);
       scheduleNextFrame();
     });
   }
 }
 
-function processVideoFrame(): void {
+function processVideoFrame(callbackAt: number): void {
   if (!running || !landmarker || video.readyState < 2) {
     return;
   }
   if (video.currentTime === lastVideoTime) {
+    skippedFrames += 1;
     return;
   }
   lastVideoTime = video.currentTime;
+  if (lastProcessEndAt !== null && callbackAt >= lastProcessEndAt) {
+    waitDurations.push(callbackAt - lastProcessEndAt);
+  }
 
   const startedAt = performance.now();
   const timestamp = Math.max(startedAt, lastTimestamp + 0.01);
@@ -394,7 +541,11 @@ function processVideoFrame(): void {
 
   inferenceStarts.push(startedAt);
   inferenceDurations.push(duration);
+  const renderStartedAt = performance.now();
   handleResult(result);
+  const renderEndedAt = performance.now();
+  renderDurations.push(renderEndedAt - renderStartedAt);
+  lastProcessEndAt = renderEndedAt;
 }
 
 function cameraErrorState(error: unknown): CameraState {
@@ -454,6 +605,7 @@ async function startCamera(): Promise<void> {
         facingMode: "user",
         width: { ideal: 1280 },
         height: { ideal: 720 },
+        frameRate: { ideal: 30 },
       },
     });
     stream = media;

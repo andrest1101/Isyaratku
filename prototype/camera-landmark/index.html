@@ -51,6 +51,13 @@
           <div><dt>FPS loop</dt><dd id="m-fps">0.0</dd></div>
           <div><dt>Inferensi p50</dt><dd id="m-p50">0.0 ms</dd></div>
           <div><dt>Inferensi p95</dt><dd id="m-p95">0.0 ms</dd></div>
+          <div><dt>Render overlay p50</dt><dd id="m-render-p50">0.0 ms</dd></div>
+          <div><dt>Jeda tunggu p50</dt><dd id="m-wait-p50">0.0 ms</dd></div>
+          <div><dt>FPS sumber video</dt><dd id="m-source-fps">—</dd></div>
+          <div><dt>FPS callback rVFC</dt><dd id="m-callback-fps">—</dd></div>
+          <div><dt>Bottleneck</dt><dd id="m-bottleneck">—</dd></div>
+          <div><dt>Frame dilewati</dt><dd id="m-skipped">0</dd></div>
+          <div><dt>Frame rate track</dt><dd id="m-track-fps">—</dd></div>
           <div><dt>Frame diukur</dt><dd id="m-frames">0</dd></div>
           <div><dt>Durasi sampel</dt><dd id="m-window">0.0 dtk</dd></div>
           <div><dt>Resolusi video</dt><dd id="m-resolution">—</dd></div>
@@ -58,8 +65,11 @@
           <div><dt>Renderer WebGL</dt><dd id="m-renderer">—</dd></div>
         </dl>
         <p class="hint">
-          FPS loop dibatasi oleh laju sumber video (30 fps pada fixture). Latensi inferensi
-          menunjukkan sisa ruang performa.
+          FPS loop dibatasi oleh salah satu: laju sumber video (FPS sumber video) atau
+          kecepatan inferensi + render. Bandingkan FPS loop dengan FPS sumber video dan
+          Inferensi p50. Jeda tunggu p50 adalah waktu menunggu frame berikutnya dari kamera.
+          Jika bottleneck "Sumber kamera" dan FPS rendah di ruang redup, webcam kemungkinan
+          menurunkan laju capture (auto-exposure).
         </p>
       </section>
     </main>

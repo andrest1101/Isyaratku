@@ -33,3 +33,17 @@ Thumbs.db
 
 # Local development
 *.local
+
+# Discovery spikes (Batch 0)
+/prototype/node_modules/
+/prototype/dist/
+/prototype/.vite/
+/prototype/public/mediapipe/
+/prototype/public/tfjs-smoke/
+/prototype/test-assets/generated/
+/prototype/test-results/
+/prototype/playwright-report/
+/ml/.venv/
+/ml/**/__pycache__/
+/ml/**/*.pyc
+/ml/experiments/export-smoke/artifacts/

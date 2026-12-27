@@ -12,12 +12,12 @@
 
 **Syarat:** pemilik menjawab keputusan 1–3 di `PRD.md` bagian 14.
 
-- [ ] Rangkum jawaban keputusan ke `docs/progress.md` (BISINDO/SIBI, sumber dataset, sumber aset referensi)
+- [x] Rangkum jawaban keputusan ke `docs/progress.md` (BISINDO/SIBI, sumber dataset, sumber aset referensi)
 - [ ] Prototipe sekali pakai (di luar `src/`): kamera + `HandLandmarker` berjalan di browser dengan 2 tangan, FPS terukur di laptop dan ponsel
-- [ ] Uji kelayakan ekspor model: latih MLP kecil dengan data acak di `ml/`, ekspor ke TF.js, muat di browser, bandingkan keluaran dengan Python (golden vector)
-- [ ] Putuskan: TF.js atau cadangan MLP TS murni. Catat alasan di `docs/progress.md`
-- [ ] Tulis `docs/ml-notes.md`: spesifikasi vektor fitur final (PRD 4.2), daftar kelas, kelas `dynamic`
-- [ ] Verifikasi dokumentasi MediaPipe terbaru: nama paket, cara hosting WASM dan model sendiri
+- [x] Uji kelayakan ekspor model: latih MLP kecil dengan data acak di `ml/`, ekspor ke TF.js, muat di browser, bandingkan keluaran dengan Python (golden vector)
+- [x] Putuskan: TF.js atau cadangan MLP TS murni. Catat alasan di `docs/progress.md`
+- [x] Tulis `docs/ml-notes.md`: spesifikasi vektor fitur final (PRD 4.2), daftar kelas, kelas `dynamic`
+- [x] Verifikasi dokumentasi MediaPipe terbaru: nama paket, cara hosting WASM dan model sendiri
 
 **Selesai bila:** prototipe jalan, keputusan terdokumentasi, spesifikasi fitur dibekukan.
 
@@ -25,18 +25,18 @@
 
 ## Batch 1: Fondasi
 
-- [ ] `pnpm create next-app@latest` (TypeScript, Tailwind, ESLint, App Router, alias `@/*`, pnpm)
-- [ ] Pasang dependency inti dan catat alasannya di `docs/progress.md`: `motion`, `lucide-react`, `next-themes`, `zustand`, `zod`, `clsx`, `tailwind-merge`, `canvas-confetti`; dev: `vitest`, `@testing-library/react`, `@playwright/test`, `prettier`, `prettier-plugin-tailwindcss`
-- [ ] Init shadcn/ui (hanya primitive yang dipakai)
-- [ ] `tsconfig` strict + `noUncheckedIndexedAccess`; ESLint melarang `any`
-- [ ] Skrip: `dev`, `build`, `lint`, `typecheck`, `test`, `format`, `e2e`
-- [ ] Struktur folder sesuai `PRD.md` bagian 5
-- [ ] `src/config/site.ts`, `src/config/translator.config.ts` (PRD Lampiran A)
-- [ ] `next/font`: Bricolage Grotesque, Geist Sans, Geist Mono
-- [ ] Header keamanan di `next.config` (`Permissions-Policy: camera=(self)`, CSP termasuk `wasm-unsafe-eval`)
-- [ ] `.gitignore` aman, `.env.example`, `README.md` ringkas
-- [ ] Workflow CI: lint, typecheck, test, build
-- [ ] Pindahkan dokumen ke `/docs`, `AGENTS.md` di root
+- [x] `pnpm create next-app@latest` (TypeScript, Tailwind, ESLint, App Router, alias `@/*`, pnpm)
+- [x] Pasang dependency inti dan catat alasannya di `docs/progress.md`: `motion`, `lucide-react`, `next-themes`, `zustand`, `zod`, `clsx`, `tailwind-merge`, `canvas-confetti`; dev: `vitest`, `@testing-library/react`, `@playwright/test`, `prettier`, `prettier-plugin-tailwindcss`
+- [x] Init shadcn/ui (hanya primitive yang dipakai)
+- [x] `tsconfig` strict + `noUncheckedIndexedAccess`; ESLint melarang `any`
+- [x] Skrip: `dev`, `build`, `lint`, `typecheck`, `test`, `format`, `e2e`
+- [x] Struktur folder sesuai `PRD.md` bagian 5
+- [x] `src/config/site.ts`, `src/config/translator.config.ts` (PRD Lampiran A)
+- [x] `next/font`: Bricolage Grotesque, Geist Sans, Geist Mono
+- [x] Header keamanan di `next.config` (`Permissions-Policy: camera=(self)`, CSP termasuk `wasm-unsafe-eval`)
+- [x] `.gitignore` aman, `.env.example`, `README.md` ringkas
+- [x] Workflow CI: lint, typecheck, test, build
+- [x] Dokumen privat tetap di root dan di-ignore (keputusan pemilik 27 Desember 2026; butir "pindahkan dokumen ke `/docs`" tidak dijalankan)
 
 **Selesai bila:** semua skrip hijau pada project kosong.
 

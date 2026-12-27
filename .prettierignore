@@ -1,0 +1,25 @@
+node_modules
+.next
+out
+build
+coverage
+playwright-report
+test-results
+blob-report
+pnpm-lock.yaml
+next-env.d.ts
+
+# Private documents and hand-written records
+docs
+AGENTS.md
+PRD.md
+UIUX.md
+CONTENT.md
+TASK.md
+
+# Batch 0 spikes and Python pipeline
+prototype
+ml
+
+# Assets
+public

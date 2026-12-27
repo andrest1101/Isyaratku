@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spike Ekspor TF.js — IsyaratKu</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">Prototipe sekali pakai · Batch 0</p>
+        <h1>Pemeriksaan Ekspor TF.js</h1>
+        <p class="lede">
+          Memuat model MLP sintetis dan membandingkan keluarannya dengan referensi Python.
+          Model ini dilatih dari data acak dan bukan model bahasa isyarat.
+        </p>
+      </header>
+
+      <section class="panel">
+        <p id="status" class="status" role="status" aria-live="polite">Memuat...</p>
+        <p id="detail" class="detail" role="alert"></p>
+      </section>
+
+      <section class="panel" aria-label="Hasil">
+        <dl class="metrics">
+          <div><dt>Status</dt><dd id="r-state">memuat</dd></div>
+          <div><dt>Backend</dt><dd id="r-backend">—</dd></div>
+          <div><dt>Versi model</dt><dd id="r-version">—</dd></div>
+          <div><dt>Vektor uji</dt><dd id="r-vectors">0</dd></div>
+          <div><dt>Selisih maksimum</dt><dd id="r-diff">—</dd></div>
+          <div><dt>Toleransi</dt><dd id="r-tolerance">—</dd></div>
+          <div><dt>Waktu muat model</dt><dd id="r-load">—</dd></div>
+          <div><dt>Argmax cocok</dt><dd id="r-argmax">—</dd></div>
+        </dl>
+        <pre id="output" class="output" aria-label="Keluaran mentah"></pre>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,96 @@
+:root {
+  color-scheme: dark;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: #0a1634;
+  color: #f3f1ea;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+main {
+  width: min(960px, 100%);
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+  display: grid;
+  gap: 20px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #ffc83d;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0 0 8px;
+  line-height: 1.1;
+}
+
+.lede {
+  margin: 0;
+  max-width: 62ch;
+  color: #c7d0e8;
+}
+
+.panel {
+  padding: 20px;
+  border: 1px solid #24345f;
+  border-radius: 16px;
+  background: #0d1733;
+}
+
+.status {
+  margin: 0;
+  font-weight: 700;
+}
+
+.detail {
+  margin: 8px 0 0;
+  color: #ff9d9d;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.metrics div {
+  padding: 12px;
+  border-radius: 10px;
+  background: #14214a;
+}
+
+.metrics dt {
+  color: #a5b0d0;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.metrics dd {
+  margin: 6px 0 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.output {
+  margin: 16px 0 0;
+  padding: 16px;
+  overflow: auto;
+  border-radius: 10px;
+  background: #050b1e;
+  color: #c7d0e8;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}

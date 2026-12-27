@@ -1,0 +1,6 @@
+# Hanya untuk eksperimen export-smoke di Python 3.11.
+# tensorflowjs 4.22.0 menarik tensorflow-decision-forests==1.8.1 (mengunci TF ~=2.15.0).
+tensorflow==2.15.0
+tensorflowjs==4.22.0
+# tensorflow-hub masih memakai pkg_resources; setuptools >=81 menghapusnya.
+setuptools<81

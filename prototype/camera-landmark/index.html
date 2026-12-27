@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spike Kamera dan Landmark — IsyaratKu</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">Prototipe sekali pakai · Batch 0</p>
+        <h1>Kamera + HandLandmarker</h1>
+        <p class="lede">
+          Menguji kamera, dua tangan, overlay landmark, dan FPS. Tidak ada pengenalan huruf
+          atau data yang dikirim ke jaringan.
+        </p>
+      </header>
+
+      <section class="panel controls" aria-label="Kontrol">
+        <button id="start" type="button">Nyalakan kamera</button>
+        <button id="stop" type="button" disabled>Matikan kamera</button>
+        <button id="reset-metrics" type="button">Reset ukur FPS</button>
+        <label class="check">
+          <input id="mirror" type="checkbox" checked />
+          Cerminkan tampilan
+        </label>
+        <p id="status" class="status" role="status" aria-live="polite">Kamera belum aktif.</p>
+        <p id="detail" class="detail" role="alert"></p>
+      </section>
+
+      <section class="panel">
+        <div id="camera-frame" class="camera-frame" data-mirror="true">
+          <video id="camera" muted playsinline></video>
+          <canvas id="overlay" aria-hidden="true"></canvas>
+        </div>
+        <p class="hint">
+          Cermin hanya mengubah tampilan. Frame mentah yang dikirim ke model tidak
+          dicerminkan, sehingga label handedness tetap mengikuti tangan subjek.
+        </p>
+      </section>
+
+      <section class="panel" aria-label="Metrik">
+        <h2>Metrik terukur</h2>
+        <dl class="metrics">
+          <div><dt>Status</dt><dd id="m-status">idle</dd></div>
+          <div><dt>Delegate</dt><dd id="m-delegate">—</dd></div>
+          <div><dt>Preferensi</dt><dd id="m-preferred">GPU → CPU</dd></div>
+          <div><dt>Tangan</dt><dd id="m-hands">0</dd></div>
+          <div><dt>Landmark</dt><dd id="m-landmarks">0</dd></div>
+          <div><dt>Handedness</dt><dd id="m-handedness">—</dd></div>
+          <div><dt>FPS loop</dt><dd id="m-fps">0.0</dd></div>
+          <div><dt>Inferensi p50</dt><dd id="m-p50">0.0 ms</dd></div>
+          <div><dt>Inferensi p95</dt><dd id="m-p95">0.0 ms</dd></div>
+          <div><dt>Frame diukur</dt><dd id="m-frames">0</dd></div>
+          <div><dt>Durasi sampel</dt><dd id="m-window">0.0 dtk</dd></div>
+          <div><dt>Resolusi video</dt><dd id="m-resolution">—</dd></div>
+          <div><dt>Muat model</dt><dd id="m-model-load">—</dd></div>
+          <div><dt>Renderer WebGL</dt><dd id="m-renderer">—</dd></div>
+        </dl>
+        <p class="hint">
+          FPS loop dibatasi oleh laju sumber video (30 fps pada fixture). Latensi inferensi
+          menunjukkan sisa ruang performa.
+        </p>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

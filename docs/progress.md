@@ -2,20 +2,22 @@
 
 ## Status saat ini — 27 Desember 2026
 
-- **Tahap:** Batch 0 (Discovery dan Kelayakan), ruang lingkup dipersempit atas persetujuan
-  pemilik: hanya spike netral sistem. **Belum ada aplikasi Next.js, landing page, model
-  isyarat, dataset, backend, atau basis data yang dibuat.**
+- **Tahap:** Batch 1 (Fondasi) selesai dikerjakan dan menunggu tinjauan pemilik. Batch 0
+  selesai untuk ruang lingkup yang disepakati: spike netral sistem dan keputusan pemilik.
+  **Belum ada classifier, dataset, aset isyarat, landing page lengkap, UI fitur, backend,
+  autentikasi, atau analitik.**
 - **Cabang kerja:** `dev` (menggantikan `feature/isyaratku-mvp` atas persetujuan pemilik).
-  `main` tidak disentuh. Semua perubahan belum di-commit dan dilakukan manual oleh pemilik.
-- **Yang sudah selesai di Batch 0:** prototipe kamera + `HandLandmarker` dua tangan,
-  uji ekspor MLP sintetis ke TF.js + golden vector Python vs browser, verifikasi
-  dokumentasi resmi MediaPipe, keputusan TF.js, `docs/ml-notes.md` (draf Batch 0),
-  investigasi awal laporan 7,5 fps di laptop nyata (metrik diagnostik baru, §4.1), dan
-  laporan ini.
-- **Yang belum bisa diselesaikan:** keputusan sistem isyarat/dataset/aset referensi,
-  kelas final dan flag `dynamic`, pengukuran FPS di perangkat fisik (laptop pengguna dan
-  ponsel), serta verifikasi proyek penuh (`pnpm lint` dkk. aplikasi final) karena aplikasi
-  final belum ada.
+  `main` tidak disentuh. Semua perubahan di-commit manual oleh pemilik; agen tidak
+  menjalankan `git commit`/`git push`.
+- **Yang sudah selesai:** Batch 0 (prototipe kamera + `HandLandmarker` dua tangan, uji
+  ekspor MLP sintetis ke TF.js + golden vector, verifikasi dokumentasi MediaPipe,
+  keputusan TF.js, `docs/ml-notes.md`, investigasi 7,5 fps, keputusan PRD §14 butir 1–3)
+  dan Batch 1 (scaffold Next.js, konfigurasi situs/translator/sistem isyarat, font,
+  header keamanan, shadcn/ui init, Vitest, Playwright, Prettier, CI).
+- **Yang masih terbuka:** pengumpulan dataset oleh pemilik (setelah protokol persetujuan
+  dan pengumpulan disiapkan), aset referensi huruf, kelas final dan flag `dynamic`, uji
+  terang vs redup untuk pemicu 7,5 fps, pengukuran ponsel dan muat 4G, serta keputusan
+  domain final sebelum Batch 3.
 
 ## 1. Keputusan pemilik, konflik, dan resolusi
 
@@ -34,25 +36,55 @@
 
 | # | Konflik | Resolusi yang dipakai |
 | --- | --- | --- |
-| 1 | Brief di `README.md` root menyebut platform berbasis AI dengan rencana pengenalan gerakan dinamis; `PRD.md`/`CONTENT.md` membatasi v1 pada pengenalan **abjad jari** dan menempatkan gerakan dinamis di luar v1 (P2), dengan daftar klaim terlarang di PRD §1.4 | `PRD.md`/`CONTENT.md` menang untuk kebenaran produk. `README.md` root tidak diubah pada Batch 0 dan perlu diperbarui di Batch 1. Semua materi Batch 0 memakai istilah abjad jari, tanpa klaim terlarang. |
-| 2 | `TASK.md` menyebut cabang `feature/isyaratku-mvp`; pemilik memakai `dev` | `dev` dipakai untuk seluruh kerja Batch 0; `main` tidak disentuh. |
+| 1 | Brief di `README.md` root menyebut platform berbasis AI dengan rencana pengenalan gerakan dinamis; `PRD.md`/`CONTENT.md` membatasi v1 pada pengenalan **abjad jari** dan menempatkan gerakan dinamis di luar v1 (P2), dengan daftar klaim terlarang di PRD §1.4 | `PRD.md`/`CONTENT.md` menang untuk kebenaran produk. Pemilik memutuskan `README.md` root diperbaiki pada Batch 1 agar konsisten dengan PRD (lihat §1.4); Batch 0 tidak mengubah README. |
+| 2 | `TASK.md` menyebut cabang `feature/isyaratku-mvp`; pemilik memakai `dev` | `dev` dipakai untuk seluruh kerja; `main` tidak disentuh. |
 | 3 | `TASK.md` menulis urutan otoritas dokumen berlapis; pemilik mengusulkan otoritas per domain | Urutan persetujuan pemilik §1.1 butir 3 dipakai; konflik dilaporkan, bukan diputuskan sendiri. |
-| 4 | Brief merencanakan pengenalan statis lalu dinamis; `PRD.md` §4.3 menetapkan huruf yang butuh gerakan ditandai `dynamic: true` dan dikeluarkan dari classifier statis | Mengikuti `PRD.md`. Tidak ada huruf yang ditandai `dynamic` oleh agen; verifikasi menunggu referensi komunitas. |
-| 5 | `TASK.md` mensyaratkan jawaban keputusan 1–3 PRD §14 sebelum Batch 0; jawaban belum ada | Pemilik mengizinkan hanya spike netral sistem. Batch 0 berstatus sebagian; tidak ada data/kelas/aset isyarat yang dikarang. |
-| 6 | `PRD.md`/`TASK.md` menempatkan dokumen privat di `docs/`, sedangkan `.gitignore` mengabaikan `PRD.md`, `UIUX.md`, `CONTENT.md`, `AGENTS.md` di root | Dokumen privat tetap di root dan tetap ter-ignore agar tidak masuk Git. `docs/` hanya berisi `progress.md` dan `ml-notes.md`. Pemindahan dokumen privat ditunda sampai pemilik memutuskan kebijakan pelacakannya. |
-| 7 | `TASK.md` menjadwalkan pemasangan dependensi aplikasi di Batch 1; spike membutuhkan dependensi lebih awal | Dependensi hanya dipasang terisolasi di `prototype/` dan `ml/.venv` (keduanya di-ignore). Tidak ada `package.json` root, Next.js, atau dependensi aplikasi final yang dipasang. |
+| 4 | Brief merencanakan pengenalan statis lalu dinamis; `PRD.md` §4.3 menetapkan huruf yang butuh gerakan ditandai `dynamic: true` dan dikeluarkan dari classifier statis | Mengikuti `PRD.md`. Tidak ada huruf yang ditandai `dynamic` oleh agen; verifikasi menunggu referensi komunitas. Pemilik menegaskan pengenalan dinamis tidak diimplementasikan di MVP. |
+| 5 | `TASK.md` mensyaratkan jawaban keputusan 1–3 PRD §14 sebelum Batch 0; jawaban belum ada saat Batch 0 dimulai | Pemilik mengizinkan hanya spike netral sistem pada Batch 0 dan menjawab keputusan 1–3 pada 27 Desember 2026 (lihat §1.4). Tidak ada data/kelas/aset isyarat yang dikarang. |
+| 6 | `PRD.md`/`TASK.md` menempatkan dokumen privat di `docs/`, sedangkan `.gitignore` mengabaikan `PRD.md`, `UIUX.md`, `CONTENT.md`, `AGENTS.md` di root | Pemilik memutuskan dokumen privat **tetap di root dan tetap di-ignore**. `docs/` hanya berisi dokumen yang memang dilacak (`progress.md`, `ml-notes.md`). Butir TASK Batch 1 "pindahkan dokumen ke `/docs`" tidak dijalankan atas keputusan pemilik. |
+| 7 | `TASK.md` menjadwalkan pemasangan dependensi aplikasi di Batch 1; spike membutuhkan dependensi lebih awal | Dependensi Batch 0 hanya dipasang terisolasi di `prototype/` dan `ml/.venv` (keduanya di-ignore). Pemilik menyetujui scaffold Next.js final dan dependensi Batch 1 dimulai tanpa menunggu dataset/aset (lihat §1.4). |
 | 8 | `PRD.md` memakai istilah "Fase" (Fase 0, Fase 5), `TASK.md` memakai "Batch" | Dianggap penomoran yang sama; dokumen Batch 0 memakai "Batch" untuk urutan kerja dan menyebut "Fase" hanya saat mengutip PRD. |
+| 9 | `PRD.md` §5 menulis classifier di `/public/models/classifier`; pemilik meminta dataset, model, aset, dan label dipisah per sistem isyarat | Mengikuti keputusan pemilik: path memakai sistem isyarat (`ml/datasets/{sistem}/`, `public/models/{sistem}/classifier`, `public/signs/{sistem}/`). `translatorConfig.signSystem` berasal dari konfigurasi, bukan string yang tersebar di kode. |
 
 ### 1.3 Keputusan PRD §14
 
 | # | Keputusan | Status |
 | --- | --- | --- |
-| 1 | Sistem isyarat: BISINDO saja atau SIBI juga | **Belum dijawab pemilik.** PRD merekomendasikan BISINDO; agen tidak menganggapnya final. |
-| 2 | Sumber dataset dan jumlah relawan penanda isyarat | **Belum dijawab pemilik.** Belum ada dataset yang dikumpulkan. |
-| 3 | Penyedia dan peninjau aset referensi huruf | **Belum dijawab pemilik.** Belum ada aset isyarat yang dibuat/diunduh. |
-| 4 | Domain final dan nama repo | Belum waktunya (sebelum Batch 3). |
+| 1 | Sistem isyarat: BISINDO saja atau SIBI juga | **Dijawab pemilik 27 Desember 2026:** BISINDO saja untuk v1; SIBI direncanakan sebagai fase berikutnya (P2), arsitektur disiapkan agar dapat diperluas atau dibatalkan. Lihat §1.4. |
+| 2 | Sumber dataset dan jumlah relawan penanda isyarat | **Dijawab pemilik 27 Desember 2026:** belum ada dataset; akan dikumpulkan sendiri lewat `/dev/collect` dengan target awal 5–10 relawan setelah protokol persetujuan dan pengumpulan disiapkan. Lihat §1.4. |
+| 3 | Penyedia dan peninjau aset referensi huruf | **Dijawab pemilik 27 Desember 2026:** belum ada aset; akan disediakan pemilik/komunitas dengan izin. Sementara memakai `needs_owner_content` dan "Peragaan menyusul". Lihat §1.4. |
+| 4 | Domain final dan nama repo | Belum dijawab; diperlukan sebelum Batch 3. |
 | 5 | Penguji keterpakaian dan akses ke Teman Tuli | Belum waktunya (sebelum Batch 9). |
 | 6 | Lembaga/komunitas peninjau konten | Belum waktunya (sebelum rilis). |
+
+### 1.4 Keputusan pemilik 27 Desember 2026 (PRD §14 dan tambahan)
+
+1. **Sistem isyarat:** BISINDO saja untuk v1. SIBI tidak termasuk v1, direncanakan
+   sebagai fase berikutnya (P2), dan dapat dibatalkan. Arsitektur harus siap diperluas:
+   `signSystem: "bisindo"` disimpan sebagai konfigurasi, bukan string yang tersebar di
+   kode; dataset, model, aset, dan label dipisah per sistem (`ml/datasets/bisindo/`,
+   `public/models/bisindo/`, `public/signs/bisindo/`); UI disiapkan untuk menampilkan
+   pemilih sistem hanya bila lebih dari satu sistem aktif; label BISINDO dan SIBI tidak
+   dicampur dalam satu classifier; tidak ada klaim dukungan SIBI sebelum diimplementasikan
+   dan diuji.
+2. **Dataset:** belum ada dataset. Pemilik akan mengumpulkan sendiri lewat `/dev/collect`
+   bersama relawan setelah protokol persetujuan dan protokol pengumpulan disiapkan. Target
+   awal 5–10 relawan. Tidak boleh membuat dataset palsu atau memakai dataset tanpa lisensi.
+3. **Aset referensi:** belum ada aset. Pemilik atau komunitas dengan izin akan
+   menyediakannya. Sampai saat itu entri memakai status `needs_owner_content` dan tampilan
+   huruf tipografis dengan "Peragaan menyusul". Tidak boleh mengarang gambar atau deskripsi
+   isyarat.
+4. **Cabang kerja:** `dev`.
+5. **Dokumen privat:** tetap di root dan di-ignore.
+6. **README root:** diperbaiki pada Batch 1 agar konsisten dengan PRD (abjad jari, bukan
+   penerjemah bahasa isyarat; tanpa klaim pengenalan dinamis).
+7. **Pengenalan dinamis:** tidak diimplementasikan di MVP.
+8. **Batch 1:** disetujui dimulai tanpa menunggu dataset/aset, terbatas pada fondasi
+   (Next.js App Router, TypeScript strict, Tailwind, ESLint, Prettier, Vitest, Playwright).
+   Tidak termasuk classifier, dataset, aset, UI lengkap, backend, autentikasi, atau
+   analitik. Tidak ada commit/push oleh agen.
+9. **Urutan pengumpulan:** dataset dan aset referensi dikumpulkan pemilik menjelang batch
+   yang membutuhkannya, bukan sebagai syarat scaffold Batch 1.
 
 ## 2. Verifikasi dokumentasi resmi MediaPipe
 
@@ -392,16 +424,19 @@ Ditulis di [`docs/ml-notes.md`](ml-notes.md) dengan status **draf Batch 0
    `http://localhost:4173` di ponsel Android, atau tunnel HTTPS. Saat deploy Vercel dari
    Git, `prototype/public/mediapipe/` dan `public/tfjs-smoke/` di-ignore sehingga build
    perlu menjalankan `node scripts/prepare-assets.mjs` dan artefak TF.js tersedia.
-2. **Jawab keputusan PRD §14 butir 1–3** (sistem isyarat, sumber dataset/relawan, aset
-   referensi) sebelum Batch 5 dan sebelum konten isyarat dibuat.
-3. **Tinjau kebijakan dokumen privat:** tetap di root yang di-ignore atau dipindah ke
-   `docs/` dengan konsekuensi ter-track.
-4. **Batch 0 belum boleh ditandai selesai penuh di `TASK.md`:** syarat "spesifikasi fitur
-   dibekukan" baru terpenuhi untuk bagian netral sistem; bagian kelas/dinamis/dataset
-   masih menunggu pemilik.
-5. **Verifikasi proyek penuh belum berlaku:** tidak ada `src/`, `package.json` root,
-   ESLint, Vitest, atau build Next.js pada Batch 0. Yang sudah diverifikasi hanya
-   prototipe dan eksperimen ML di bawah.
+2. **Keputusan PRD §14 butir 1–3 sudah dijawab** (lihat §1.4): BISINDO saja untuk v1,
+   dataset dikumpulkan sendiri lewat `/dev/collect` (target 5–10 relawan), aset referensi
+   menyusul dari pemilik/komunitas. Yang masih perlu dari pemilik: menyiapkan protokol
+   persetujuan/pengumpulan sebelum koleksi data, menyediakan aset referensi sebelum konten
+   huruf dibuat, dan menjawab domain final sebelum Batch 3.
+3. **Kebijakan dokumen privat sudah diputuskan:** tetap di root dan di-ignore; tidak
+   dipindahkan ke `docs/`.
+4. **Batch 0 ditandai selesai untuk ruang lingkup yang disepakati** pada `TASK.md`, kecuali
+   butir pengukuran FPS ponsel dan pembekuan bagian kelas/dinamis/dataset yang memang
+   menunggu dataset dan referensi komunitas.
+5. **Verifikasi proyek penuh belum berlaku pada Batch 0:** tidak ada `src/`,
+   `package.json` root, ESLint, Vitest, atau build Next.js saat Batch 0. Hal itu baru
+   berlaku setelah scaffold Batch 1 selesai (lihat bagian Batch 1 di bawah).
 
 ## 8. Verifikasi Batch 0 yang dijalankan
 
@@ -418,3 +453,152 @@ Ditulis di [`docs/ml-notes.md`](ml-notes.md) dengan status **draf Batch 0
 Catatan: `pnpm lint` dan `pnpm test` (Vitest) belum ada di prototipe karena bukan
 aplikasi final; keduanya baru relevan setelah scaffold Batch 1. Tidak ada commit, push,
 merge, rebase, reset, tag, stash, atau pembuatan/penghapusan branch yang dijalankan.
+
+## 9. Batch 1 — Fondasi (27 Desember 2026)
+
+**Status:** selesai dikerjakan, menunggu tinjauan pemilik. Ruang lingkup dibatasi sesuai
+keputusan pemilik: fondasi aplikasi saja, tanpa classifier, dataset, aset isyarat, UI
+lengkap, backend, autentikasi, atau analitik.
+
+### 9.1 Yang dibangun
+
+- **Scaffold Next.js:** `pnpm create next-app@latest` (`create-next-app 16.5.3`)
+  dijalankan di folder sementara lalu konfigurasi terpilih diadopsi ke root agar dokumen
+  privat, `prototype/`, `ml/`, dan riwayat Git tidak tertimpa. Hasil: Next.js `16.5.3`
+  (App Router, Turbopack), React `19.3.1`, alias `@/*`, `src/`, Tailwind CSS v4.
+- **TypeScript:** `strict: true` dan `noUncheckedIndexedAccess: true`; `prototype/` dan
+  `ml/` dikecualikan dari `tsconfig` root. TypeScript dipin ke `5.9.3` karena versi latest
+  di registry (`7.1.2`) belum memenuhi peer dependency `eslint-config-next@16.5.3`
+  (`>=4.8.4 <6.1.0`).
+- **ESLint:** flat config `eslint.config.mjs` memakai `eslint-config-next` core-web-vitals
+  dan TypeScript, melarang `@typescript-eslint/no-explicit-any` serta `no-console`, dan
+  mengabaikan `prototype/`, `ml/`, `.next/`, serta artefak uji. `pnpm install` melaporkan
+  peer warning dari `eslint-plugin-import`, `eslint-plugin-jsx-a11y`, dan
+  `eslint-plugin-react` yang belum menyatakan dukungan ESLint 10; `pnpm lint` tetap
+  lulus. Versi `10.17.0` dipertahankan karena merupakan latest stable dan pilihan template
+  `create-next-app` 16.5.3.
+- **shadcn/ui:** `shadcn init` dijalankan dengan basis Radix dan preset `nova`
+  (`components.json`, `rsc: true`, CSS variables, ikon Lucide, alias `@/lib/utils`).
+  `src/lib/utils.ts` memakai `clsx` + `tailwind-merge` sesuai PRD (paket `cn` yang
+  dipasang CLI dihapus). `globals.css` mengimpor `tw-animate-css` dan
+  `shadcn/tailwind.css`. Komponen `Button` bawaan yang otomatis dibuat CLI dihapus karena
+  belum ada primitive yang dipakai; komponen Batch 2 akan dibuat/direstyle sesuai
+  `UIUX.md`. Token netral bawaan shadcn masih ada di `globals.css` dan akan diganti token
+  `UIUX.md` pada Batch 2.
+- **Konfigurasi:** `src/config/site.ts`, `src/config/translator.config.ts` (nilai Lampiran
+  A PRD), dan `src/config/sign-systems.ts` (lihat §9.2). `src/content/id/site.ts`
+  menyimpan identitas dan metadata dari `CONTENT.md` §B, divalidasi Zod; halaman awal
+  membaca nama dari `siteConfig.name`.
+- **Font:** `next/font/google` untuk Bricolage Grotesque (`--font-bricolage`), Geist Sans
+  (`--font-geist-sans`), dan Geist Mono (`--font-geist-mono`), dipetakan ke token font
+  Tailwind di `globals.css`.
+- **Header keamanan** (`next.config.ts`): `Content-Security-Policy` dengan
+  `'wasm-unsafe-eval'` (dan `'unsafe-eval'` hanya di development), `Permissions-Policy:
+  camera=(self), microphone=(), geolocation=()`, `Referrer-Policy`, `X-Content-Type-Options`,
+  `X-Frame-Options`, serta HSTS di produksi. CSP memakai `'unsafe-inline'` untuk script
+  dan style karena belum memakai nonce; nonce dapat dipertimbangkan bila rendering
+  dinamis dibutuhkan. `poweredByHeader: false`. `cacheComponents` dan
+  `partialPrefetching` mengikuti template Next.js 16.5.3. `agentRules: false` dan
+  `experimental.agentFeedback`/`agentUpgrade: false` mencegah Next menulis blok ke
+  `AGENTS.md` root.
+- **Halaman awal minimal:** `/` hanya menampilkan `siteConfig.name` dan tagline dalam
+  `lang="id"`; belum landing page. Metadata memakai judul/deskripsi `/` dari
+  `CONTENT.md` §B. `NEXT_PUBLIC_SITE_URL` masih kosong di `.env.example` sampai domain
+  final ditentukan.
+- **Struktur folder:** mengikuti `PRD.md` §5 dengan `.gitkeep` pada folder yang belum
+  berisi kode. Pemisahan per sistem isyarat sudah dibuat: `ml/datasets/bisindo/`,
+  `public/models/bisindo/`, `public/signs/bisindo/`. Folder route masa depan hanya berupa
+  folder kosong; belum ada halaman fitur.
+- **Testing dan kualitas:** `vitest.config.mts` (jsdom, alias `@`, setup
+  `@testing-library/jest-dom`), 5 unit test untuk konfigurasi translator, sistem isyarat,
+  dan path aset; `playwright.config.ts` memakai Chrome lokal (`channel: "chrome"`, dapat
+  diganti lewat `PLAYWRIGHT_CHANNEL`) dan menjalankan build + start di port `3100`; smoke
+  test e2e memeriksa halaman awal, `lang="id"`, dan header keamanan. Prettier memakai
+  `prettier-plugin-tailwindcss` dengan stylesheet `src/app/globals.css`.
+- **CI:** `.github/workflows/ci.yml` menjalankan `pnpm install --frozen-lockfile`, lint,
+  typecheck, test, dan build pada Node 24 + pnpm 12.30.1 (e2e tidak dijalankan di CI).
+- **Dokumen:** `.env.example` (tanpa rahasia), `.gitignore` diperluas untuk artefak
+  Next.js/testing sambil mempertahankan pengecualian dokumen privat dan spike Batch 0, dan
+  `README.md` ditulis ulang agar konsisten dengan PRD. `typecheck` menjalankan
+  `next typegen && tsc --noEmit` karena `next-env.d.ts` bersifat generated dan di-ignore.
+
+### 9.2 Sistem isyarat dan konten pada Batch 1
+
+- `src/config/sign-systems.ts` menjadi satu-satunya sumber konfigurasi sistem isyarat.
+  Saat ini `signSystems` hanya berisi `bisindo` berstatus `active`; `defaultSignSystem`
+  bernilai `"bisindo"`; `translatorConfig.signSystem` dan `siteConfig.signSystem`
+  membacanya dari konfigurasi.
+- `getSignSystemPaths(id)` menghasilkan `ml/datasets/{id}`, `/models/{id}/classifier`, dan
+  `/signs/{id}` sehingga penambahan sistem lain tidak mencampur dataset/model/aset/label.
+- `selectableSignSystems` hanya memuat sistem aktif dan
+  `shouldShowSignSystemPicker` bernilai `false` selama hanya ada satu sistem aktif.
+  Komponen pemilih belum dibuat; Batch 2/3 dapat memakainya bila sistem aktif bertambah.
+- Tidak ada entri SIBI, label SIBI, classifier, atau klaim dukungan SIBI di kode maupun UI.
+- Konten situs divalidasi Zod; tidak ada data isyarat, gambar, atau deskripsi isyarat
+  yang dibuat.
+
+### 9.3 Dependensi Batch 1 dan alasannya
+
+| Paket | Versi | Alasan |
+| --- | --- | --- |
+| `next`, `react`, `react-dom` | `16.5.3`, `19.3.1`, `19.3.1` | Framework dan runtime App Router |
+| `motion` | `15.0.3` | Animasi `motion/react` sesuai stack PRD |
+| `lucide-react` | `1.96.0` | Ikon |
+| `next-themes` | `0.4.6` | Tema terang/gelap (dipakai mulai Batch 2) |
+| `zustand` | `5.1.1` | State dan persistensi lokal |
+| `zod` | `4.6.7` | Validasi konten dan data tersimpan |
+| `clsx`, `tailwind-merge` | `2.1.1`, `3.7.3` | Utilitas `cn` sesuai PRD |
+| `canvas-confetti` | `1.9.4` | Efek konfeti (dipakai pada batch fitur) |
+| `class-variance-authority`, `radix-ui`, `tw-animate-css`, `shadcn` | `^0.7.1`, `^1.10.0`, `^1.5.0`, `^4.24.1` | Dipasang `shadcn init` untuk primitive Radix, varian, animasi, dan stylesheet `shadcn/tailwind.css`; dipakai mulai Batch 2 |
+| `tailwindcss`, `@tailwindcss/turbopack` | `4.3.5` | Tailwind CSS v4 dan loader Turbopack |
+| `typescript` | `5.9.3` | TypeScript strict; kompatibel dengan `eslint-config-next` |
+| `eslint`, `eslint-config-next` | `10.17.0`, `16.5.3` | Lint Next.js dan aturan TypeScript |
+| `prettier`, `prettier-plugin-tailwindcss` | `3.10.3`, `0.8.1` | Format kode dan urutan kelas Tailwind |
+| `vitest`, `vite`, `@vitejs/plugin-react`, `jsdom` | `5.1.2`, `8.4.6`, `6.4.0`, `31.3.0` | Unit test, transform React, lingkungan DOM |
+| `@testing-library/react`, `@testing-library/dom`, `@testing-library/jest-dom` | `16.3.3`, `10.4.2`, `8.0.0` | Pengujian komponen dan matcher DOM |
+| `@playwright/test` | `1.66.1` | Uji e2e |
+| `@types/node`, `@types/react`, `@types/react-dom` | `26.6.12`, `19.3.4`, `19.3.0` | Tipe TypeScript |
+
+`pnpm peers check` masih melaporkan peer warning ESLint 10 dari tiga plugin transitive
+seperti disebut di §9.1; tidak ada kegagalan instalasi, lint, typecheck, test, maupun
+build.
+
+### 9.4 Penyimpangan yang disengaja
+
+1. Dokumen privat tidak dipindahkan ke `docs/` dan tetap di root serta di-ignore sesuai
+   keputusan pemilik; butir TASK Batch 1 tentang pemindahan dokumen diganti catatannya.
+2. `README.md` root ditulis ulang; brief lama yang menyebut rencana pengenalan dinamis
+   tidak dipakai.
+3. `prototype/` dan `ml/` dipertahankan sebagai bukti Batch 0 dan dikecualikan dari
+   lint/typecheck/format root; tidak ada kode Batch 0 yang diubah pada Batch 1.
+4. Tidak ada primitive shadcn yang ditambahkan pada Batch 1; `Button` bawaan hasil init
+   dihapus agar tidak ada komponen UI yang belum dipakai/direstyle.
+5. Halaman `/` adalah halaman awal minimal, bukan landing page. Tidak ada route fitur,
+   kamera, atau pemanggilan MediaPipe/TF.js di aplikasi final pada Batch 1.
+
+### 9.5 Verifikasi Batch 1
+
+| Perintah | Hasil |
+| --- | --- |
+| `pnpm install --frozen-lockfile` | Lockfile sinkron; peer warning ESLint 10 tercatat di §9.1 |
+| `pnpm lint` | Lulus, tanpa error |
+| `pnpm format:check` | Lulus; semua file yang dilacak Prettier sesuai |
+| `pnpm typecheck` | Lulus (`next typegen` + `tsc --noEmit`) |
+| `pnpm test` | **5/5 lulus** dalam 1 file (`src/config/__tests__/config.test.ts`) |
+| `pnpm build` | Lulus (Next.js 16.5.3 Turbopack; `/` dan `/_not-found` statis) |
+| `pnpm e2e` | **1/1 lulus** — halaman awal, `lang="id"`, judul, `Permissions-Policy`, CSP `wasm-unsafe-eval`, dan header keamanan lain |
+| Pemeriksaan `: any`/`as any`, hex di `src/components`/`src/features`, `console.log`, `TODO`/`FIXME` di `src/` | 0 temuan untuk masing-masing pola |
+| Pemeriksaan blok `BEGIN:nextjs` di `AGENTS.md` setelah build | Tidak ada; dokumen tidak ditulis ulang Next.js |
+
+Tidak ada `git commit`, `git push`, merge, rebase, reset, tag, stash, atau pembuatan/
+penghapusan branch yang dijalankan agen. Commit dilakukan manual oleh pemilik.
+
+### 9.6 Hal yang masih perlu dari pemilik
+
+1. Tinjau hasil Batch 1 ini dan putuskan apakah Batch 2 (Design System dan Motion
+   Primitives) boleh dimulai.
+2. Domain final dan nama repo sebelum Batch 3.
+3. Protokol persetujuan/pengumpulan relawan sebelum `/dev/collect` dan pengumpulan
+   dataset; aset referensi huruf sebelum konten isyarat dibuat.
+4. Uji terang vs redup untuk pemicu 7,5 fps dan pengukuran ponsel/muat 4G (tidak
+   memblokir Batch 2).

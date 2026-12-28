@@ -46,16 +46,16 @@
 
 **Acuan:** `UIUX.md`.
 
-- [ ] Token warna, radius, spasi di `globals.css` (`@theme`), terang dan gelap, tanpa hex di komponen
-- [ ] ThemeProvider + ThemeToggle (tanpa kedipan)
-- [ ] `MotionConfig reducedMotion="user"` di root
-- [ ] Komponen dasar: `Button` (varian + magnetis), `Card` (static/tilt/spotlight), `LetterTile`, `Badge`, `Chip`, `Container`, `SectionHeading`
-- [ ] Primitif motion: `Reveal` (rise/mask/scale/draw), `SplitText`, `Counter`, `Marquee`, `ScrollProgress`
-- [ ] Komponen berbasis Radix yang di-restyle: `Dialog`, `Sheet`, `Tabs`, `Accordion`, `Tooltip`, `Toast`
-- [ ] SVG `HandConstellation` (21 titik, 20 garis) dengan props pose dan `draw` progress
-- [ ] Efek butiran (noise) sebagai utilitas
-- [ ] Halaman uji internal `/dev/design` (hanya development) menampilkan seluruh token dan komponen di kedua tema
-- [ ] Gaya global `data-camera-active` yang menjeda animasi hias
+- [x] Token warna, radius, spasi di `globals.css` (`@theme`), terang dan gelap, tanpa hex di komponen
+- [x] ThemeProvider + ThemeToggle (tanpa kedipan)
+- [x] `MotionConfig reducedMotion="user"` di root
+- [x] Komponen dasar: `Button` (varian + magnetis), `Card` (static/tilt/spotlight), `LetterTile`, `Badge`, `Chip`, `Container`, `SectionHeading`
+- [x] Primitif motion: `Reveal` (rise/mask/scale/draw), `SplitText`, `Counter`, `Marquee`, `ScrollProgress`
+- [x] Komponen berbasis Radix yang di-restyle: `Dialog`, `Sheet`, `Tabs`, `Accordion`, `Tooltip`, `Toast`
+- [x] SVG `HandConstellation` (21 titik, 20 garis) dengan props pose dan `draw` progress
+- [x] Efek butiran (noise) sebagai utilitas
+- [x] Halaman uji internal `/dev/design` (hanya development) menampilkan seluruh token dan komponen di kedua tema
+- [x] Gaya global `data-camera-active` yang menjeda animasi hias
 
 **Selesai bila:** halaman uji benar di terang/gelap dan reduced motion; tidak ada elemen dari daftar "Dilarang" (`UIUX.md` 1.2).
 

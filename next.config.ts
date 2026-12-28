@@ -33,7 +33,14 @@ const securityHeaders = [
       ]),
 ];
 
+// Halaman uji internal memakai ekstensi `page.dev.tsx` agar hanya terdaftar
+// sebagai route saat development dan tidak ikut build produksi.
+const pageExtensions = isDevelopment
+  ? ["dev.tsx", "tsx", "ts", "jsx", "js"]
+  : ["tsx", "ts", "jsx", "js"];
+
 const nextConfig: NextConfig = {
+  pageExtensions,
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,

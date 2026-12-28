@@ -23,3 +23,8 @@ test("renders the Indonesian foundation page with security headers", async ({ pa
   await expect(page.getByText("Jembatan Komunikasi Tanpa Suara.")).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
+
+test("keeps the internal design showcase out of production builds", async ({ request }) => {
+  const response = await request.get("/dev/design");
+  expect(response.status()).toBe(404);
+});

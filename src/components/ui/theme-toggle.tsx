@@ -1,0 +1,71 @@
+"use client";
+
+import { Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
+import { useTheme } from "next-themes";
+import { useSyncExternalStore } from "react";
+
+import { commonContent } from "@/content/id/common";
+
+const themeOptions = ["system", "light", "dark"] as const;
+type ThemeOption = (typeof themeOptions)[number];
+
+const themeIcons: Record<ThemeOption, LucideIcon> = {
+  system: Monitor,
+  light: Sun,
+  dark: Moon,
+};
+
+const themeLabels: Record<ThemeOption, string> = {
+  system: commonContent.theme.system,
+  light: commonContent.theme.light,
+  dark: commonContent.theme.dark,
+};
+
+function subscribeToMount() {
+  return () => undefined;
+}
+
+function normalizeTheme(theme: string | undefined): ThemeOption {
+  return theme === "light" || theme === "dark" ? theme : "system";
+}
+
+export function ThemeToggle() {
+  const { theme, setTheme } = useTheme();
+  const mounted = useSyncExternalStore(
+    subscribeToMount,
+    () => true,
+    () => false,
+  );
+
+  if (!mounted) {
+    return (
+      <button
+        type="button"
+        disabled
+        aria-label={commonContent.theme.label}
+        className="inline-flex min-h-12 items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-medium text-fg opacity-70"
+      >
+        <Monitor aria-hidden="true" size={18} strokeWidth={1.75} />
+        <span>{commonContent.theme.label}</span>
+      </button>
+    );
+  }
+
+  const currentTheme = normalizeTheme(theme);
+  const nextTheme =
+    themeOptions[(themeOptions.indexOf(currentTheme) + 1) % themeOptions.length] ?? "system";
+  const CurrentIcon = themeIcons[currentTheme];
+  const currentLabel = themeLabels[currentTheme];
+
+  return (
+    <button
+      type="button"
+      onClick={() => setTheme(nextTheme)}
+      aria-label={`${commonContent.theme.label}: ${currentLabel}. ${commonContent.theme.changeHint}`}
+      className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-medium text-fg hover:border-signal hover:bg-surface-2"
+    >
+      <CurrentIcon aria-hidden="true" size={18} strokeWidth={1.75} />
+      <span>{currentLabel}</span>
+    </button>
+  );
+}

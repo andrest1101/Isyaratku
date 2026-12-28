@@ -1,19 +1,21 @@
 # Progres IsyaratKu
 
-## Status saat ini — 27 Desember 2026
+## Status saat ini — 28 Desember 2026
 
-- **Tahap:** Batch 1 (Fondasi) selesai dikerjakan dan menunggu tinjauan pemilik. Batch 0
-  selesai untuk ruang lingkup yang disepakati: spike netral sistem dan keputusan pemilik.
-  **Belum ada classifier, dataset, aset isyarat, landing page lengkap, UI fitur, backend,
-  autentikasi, atau analitik.**
+- **Tahap:** Batch 2 (Design System dan Motion Primitives) selesai dikerjakan dan
+  menunggu tinjauan pemilik. Batch 0 dan Batch 1 sudah selesai. **Belum ada classifier,
+  dataset, aset isyarat, landing page lengkap, UI fitur, backend, autentikasi, atau
+  analitik.**
 - **Cabang kerja:** `dev` (menggantikan `feature/isyaratku-mvp` atas persetujuan pemilik).
   `main` tidak disentuh. Semua perubahan di-commit manual oleh pemilik; agen tidak
   menjalankan `git commit`/`git push`.
 - **Yang sudah selesai:** Batch 0 (prototipe kamera + `HandLandmarker` dua tangan, uji
   ekspor MLP sintetis ke TF.js + golden vector, verifikasi dokumentasi MediaPipe,
-  keputusan TF.js, `docs/ml-notes.md`, investigasi 7,5 fps, keputusan PRD §14 butir 1–3)
-  dan Batch 1 (scaffold Next.js, konfigurasi situs/translator/sistem isyarat, font,
-  header keamanan, shadcn/ui init, Vitest, Playwright, Prettier, CI).
+  keputusan TF.js, `docs/ml-notes.md`, investigasi 7,5 fps, keputusan PRD §14 butir 1–3),
+  Batch 1 (scaffold Next.js, konfigurasi situs/translator/sistem isyarat, font, header
+  keamanan, shadcn/ui init, Vitest, Playwright, Prettier, CI), dan Batch 2 (token desain
+  terang/gelap, tema, komponen dasar, primitif motion, komponen Radix, `HandConstellation`,
+  utilitas noise, serta halaman uji `/dev/design` khusus development).
 - **Yang masih terbuka:** pengumpulan dataset oleh pemilik (setelah protokol persetujuan
   dan pengumpulan disiapkan), aset referensi huruf, kelas final dan flag `dynamic`, uji
   terang vs redup untuk pemicu 7,5 fps, pengukuran ponsel dan muat 4G, serta keputusan
@@ -602,3 +604,123 @@ penghapusan branch yang dijalankan agen. Commit dilakukan manual oleh pemilik.
    dataset; aset referensi huruf sebelum konten isyarat dibuat.
 4. Uji terang vs redup untuk pemicu 7,5 fps dan pengukuran ponsel/muat 4G (tidak
    memblokir Batch 2).
+
+---
+
+## 10. Batch 2 — Design System dan Motion Primitives (28 Desember 2026)
+
+### 10.1 Keputusan pemilik pada 28 Desember 2026
+
+1. Peer warning ESLint 10 dari plugin transitive diterima dulu untuk Batch 2 dan
+   dievaluasi ulang di Batch 9.
+2. Domain final (kelas huruf dan flag `dynamic`) belum ditetapkan; keputusan ditunda
+   sampai Batch 3 dan tidak dibutuhkan untuk design system.
+3. Dataset dan aset referensi belum tersedia dan tidak dibutuhkan di Batch 2. Tidak ada
+   data, gambar, deskripsi isyarat, atau frasa yang dikarang.
+4. Uji terang/redup, ponsel, Safari/Firefox, fallback GPU, dan muat 4G masih terbuka;
+   semuanya tidak memblokir Batch 2.
+5. Setelah analisis jawaban Batch 1 sebelumnya (sudah benar dan terverifikasi), pekerjaan
+   dilanjutkan langsung ke Batch 2 tanpa commit/push oleh agen.
+
+### 10.2 Yang dibangun
+
+- **Token dan tema (`src/app/globals.css`)**: warna final `UIUX.md` §2 untuk terang dan
+  gelap (`:root`, `.light`, `.dark`), radius `12/24/32/999`, grid spasi 4 px, skala huruf
+  (`text-hero`, `text-h2`, `text-h3`, `text-result`, `text-label`), bayangan navy lembut,
+  cincin fokus signal 3 px offset 2 px, `prefers-contrast: more`, dan `prefers-reduced-motion`.
+  Token netral bawaan shadcn diganti; `@theme inline` memetakan token ke utilitas Tailwind.
+- **`cn` sadar token (`src/lib/utils.ts`)**: `tailwind-merge` diperluas dengan token warna,
+  ukuran teks, radius, bayangan, spasi, easing, dan grup `bg-noise` agar utilitas kustom
+  tidak saling menghapus (mis. `bg-ink` tidak tertimpa `bg-surface` atau `bg-noise`).
+- **Tema**: `ThemeProvider` (`next-themes`, `attribute="class"`, `defaultTheme="system"`,
+  `enableSystem`) + `suppressHydrationWarning` di `<html>`, dan `ThemeToggle` tiga keadaan
+  (`Ikuti perangkat` → `Terang` → `Gelap`) dengan label dari `src/content/id/common.ts`.
+- **Gerak**: `MotionConfig reducedMotion="user"` di root lewat `MotionProvider`;
+  token motion di `src/lib/motion/tokens.ts`. Primitif `Reveal` (`rise`, `mask`, `scale`,
+  `draw`), `SplitText` (kata/huruf, stagger, penekanan), `Counter`, `Marquee` (A–Z,
+  `useVelocity`, jeda saat tidak terlihat / reduced motion / `data-camera-active`), dan
+  `ScrollProgress`. Hanya `transform`/`opacity` yang dianimasikan; `MotionConfig`
+  menonaktifkan transform saat reduced motion sehingga tersisa perubahan opacity.
+- **Komponen dasar**: `Button` (primary magnetis maks 8 px dengan spring hanya untuk
+  pointer halus dan bukan reduced motion, secondary, ghost; min tinggi 48 px; bayangan
+  keras yang menekan), `Card` (`static`, `tilt` maks ±6° khusus pointer halus,
+  `spotlight`), `LetterTile` (status `default`/`learned`/`locked`/`active` dengan ikon dan
+  garis, bukan warna saja), `Badge`, `Chip` (`aria-pressed` + centang), `Container`, dan
+  `SectionHeading`. Varian tombol dipisah ke `button-variants.ts` agar aman dipakai Server
+  Component (mis. tautan bergaya tombol).
+- **Komponen Radix di-restyle penuh**: `Dialog`, `Sheet`, `Tabs`, `Accordion` (tinggi
+  halus + ikon plus berputar 45°), `Tooltip`, dan `Toast` (provider + viewport di root).
+  Fokus terkunci, Esc menutup, fokus kembali ke pemicu, label tutup dari konten.
+- **`HandConstellation`**: SVG 21 titik dan 20 garis dengan props `pose` (`open`, `pinch`,
+  `point`, atau 21 titik kustom), `draw` (0–1, `pathLength`/`strokeDashoffset`), dan `tone`
+  (`signal` atau `success` untuk tangan kedua). Bentuknya geometri tangan generik, bukan
+  klaim atau deskripsi huruf BISINDO.
+- **Butir dan kamera aktif**: utilitas `bg-noise` (SVG data URI, tanpa aset stok) untuk
+  permukaan `--ink`; selektor global menjeda animasi pada `[data-decorative="true"]` saat
+  `html[data-camera-active="true"]`. `Marquee` juga membaca atribut yang sama lewat JS.
+- **Halaman uji `/dev/design`**: hanya development. File route bernama `page.dev.tsx`;
+  `next.config.ts` menambahkan ekstensi `dev.tsx` hanya saat `NODE_ENV === "development"`,
+  dan halaman tetap menjaga `if (NODE_ENV !== "development") notFound()`. Isinya seluruh
+  token warna/tipografi/radius/bayangan, panel cermin terang–gelap, komponen dasar,
+  primitif gerak, konstelasi (pilih pose, slider progres, gambar ulang, tangan kedua),
+  komponen Radix, simulasi `data-camera-active`, dan tombol tema. Semua teks berasal dari
+  `src/content/id/design.ts` (skema Zod) dan `src/content/id/common.ts`.
+- **Ikon situs**: `src/app/icon.svg` (motif konstelasi di atas navy) ditambahkan agar
+  peramban tidak meminta `/favicon.ico` yang 404.
+
+### 10.3 Keputusan teknis dan catatan
+
+1. **Hydration reduced motion**: `Reveal` dan `SplitText` tidak bercabang pada
+   `useReducedMotion()` saat render awal; penonaktifan transform diserahkan ke
+   `MotionConfig reducedMotion="user"`, sehingga HTML server dan klien sama dan tidak ada
+   peringatan hydration saat prefers-reduced-motion aktif. `Card`, `Button`, dan `Marquee`
+   juga tidak mengubah atribut gaya awal berdasarkan preferensi gerak.
+2. **Animasi accordion**: tinggi konten memakai `--radix-accordion-content-height`
+   (keyframes `accordion-down`/`accordion-up`) karena `UIUX.md` §6 meminta tinggi halus
+   untuk FAQ; durasi dipangkas oleh aturan reduced motion global. Ikon plus hanya
+   berputar (`transform`).
+3. **`mask`/`SplitText` dan IntersectionObserver**: elemen yang tergeser 110% di dalam
+   `overflow-hidden` tidak pernah dianggap terlihat oleh IntersectionObserver; karena itu
+   pemicu `whileInView` ditempatkan di pembungkus dan anak menganimasikan varian dari
+   induk. Diverifikasi di peramban: transform anak kembali ke `none`.
+4. **Route khusus development**: pendekatan ekstensi `page.dev.tsx` dipilih agar
+   `/dev/design` tidak ada sama sekali di daftar route build produksi, bukan sekadar
+   mengembalikan 404 dari halaman yang tetap terbundel. Batch berikutnya yang menambah
+   `/dev/collect` dapat memakai pola yang sama.
+5. **Tanpa dependency baru**: Batch 2 hanya memakai paket yang sudah terpasang di Batch 1
+   (`motion`, `radix-ui`, `next-themes`, `lucide-react`, `class-variance-authority`,
+   `clsx`, `tailwind-merge`, `zod`).
+6. **Konten**: seluruh teks halaman uji, label tema, dan label komponen berada di file
+   konten tervalidasi Zod; tidak ada teks UI literal di komponen. Contoh angka pada
+   `Counter` memakai fakta geometri (21 titik, 20 garis), bukan statistik karangan.
+
+### 10.4 Verifikasi Batch 2
+
+| Perintah / pemeriksaan | Hasil |
+| --- | --- |
+| `pnpm format:check` | Lulus; semua file sesuai Prettier |
+| `pnpm lint` | Lulus, tanpa error |
+| `pnpm typecheck` | Lulus (`next typegen` + `tsc --noEmit`) |
+| `pnpm test` | **41/41 lulus** dalam 8 file (config, konten, `cn`, `HandConstellation`, komponen dasar, primitif motion, komponen Radix, `ThemeToggle`) |
+| `pnpm build` | Lulus; route build hanya `/`, `/_not-found`, dan `/icon.svg` — **`/dev/design` tidak ada** |
+| `pnpm e2e` | **2/2 lulus** — fondasi + header keamanan, dan `/dev/design` mengembalikan 404 di build produksi |
+| Pemeriksaan peramban (Chrome, server dev) | `/dev/design` 200 tanpa error konsol/halaman; 7 SVG konstelasi = 147 titik dan 140 garis; siklus tema `Ikuti perangkat` → `Terang` → `Gelap` mengubah kelas `html` dan latar; panel cermin terang/gelap tetap `rgb(246, 243, 236)` vs `rgb(6, 12, 31)` di kedua tema; dialog Radix terbuka, Esc menutup, fokus kembali ke pemicu; toast tampil; `data-camera-active="true"` menjeda titik hias (`animationPlayState: paused`); marquee bergerak normal dan diam saat reduced motion; `Reveal` reduced motion berakhir `opacity: 1`, `transform: none`; tidak ada peringatan hydration |
+| `: any` / `as any` di `src/` | 0 temuan |
+| Hex literal di `src/components` dan `src/features` | 0 temuan |
+| `console.log`, `TODO`/`FIXME`, label `SIBI` di `src/` | 0 temuan |
+
+Tidak ada `git commit`, `git push`, merge, rebase, reset, tag, stash, atau pembuatan/
+penghapusan branch yang dijalankan agen. Commit dilakukan manual oleh pemilik.
+
+### 10.5 Hal yang masih perlu dari pemilik
+
+1. Tinjau Batch 2 (terutama `/dev/design` di server dev) lalu putuskan apakah Batch 3
+   (Landing Page) boleh dimulai.
+2. Domain final dan nama repo sebelum Batch 3.
+3. Protokol persetujuan/pengumpulan relawan sebelum `/dev/collect` dan pengumpulan
+   dataset; aset referensi huruf sebelum konten isyarat dibuat.
+4. Penguji aksesibilitas dan lembaga peninjau konten sebelum Batch 9/rilis.
+5. Uji terang/redup, ponsel, Safari/Firefox, fallback GPU, dan muat 4G (tidak memblokir
+   Batch 2/3).
+6. Evaluasi ulang peer warning ESLint 10 di Batch 9; konfirmasi apakah pola ekstensi
+   `page.dev.tsx` dipertahankan untuk route internal development lainnya.

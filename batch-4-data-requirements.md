@@ -16,41 +16,45 @@
 ## 2. Batch 3 — Landing Page
 
 Data yang sudah tersedia:
+
 - Semua konten landing sudah ada di `src/content/id/landing.ts`.
 - Metadata dan OG image sudah diimplementasikan di `src/app/page.tsx` dan `src/app/opengraph-image.tsx`.
 
 Data yang masih perlu dari pemilik:
+
 - Keputusan akhir untuk selisih Batch 3 (LCP mobile dan JS awal).
 
 ## 3. Batch 4 — Kamera dan Landmark
 
 ### 3.1 Aset yang harus dipetakan
 
-| Aset | Data yang diminta |
-| --- | --- |
-| `hand_landmarker.task` | Versi, ukuran, SHA-256, lisensi, URL sumber |
-| `vision_wasm_internal.js` | Versi, ukuran, SHA-256, lisensi, URL sumber |
-| `vision_wasm_internal.wasm` | Versi, ukuran, SHA-256, lisensi, URL sumber |
-| Skrip penyalin ke `public/mediapipe` | Lokasi sumber, nama file, cara menjalankan |
+| Aset                                 | Data yang diminta                           |
+| ------------------------------------ | ------------------------------------------- |
+| `hand_landmarker.task`               | Versi, ukuran, SHA-256, lisensi, URL sumber |
+| `vision_wasm_internal.js`            | Versi, ukuran, SHA-256, lisensi, URL sumber |
+| `vision_wasm_internal.wasm`          | Versi, ukuran, SHA-256, lisensi, URL sumber |
+| Skrip penyalin ke `public/mediapipe` | Lokasi sumber, nama file, cara menjalankan  |
 
 Output yang harus ada di `public/mediapipe`:
+
 - `hand_landmarker.task`
 - `vision_wasm_internal.js`
 - `vision_wasm_internal.wasm`
 
 ### 3.2 Konfigurasi yang harus diputuskan
 
-| Item | Data yang diminta |
-| --- | --- |
-| Target FPS minimum | Nilai untuk laptop dan mid phone |
-| Ambang cahaya kurang | Nilai luminans rata-rata |
-| Aturan mirror kamera | Ya/Tidak, arah, kapan aktif |
-| Siklus cleanup | Unmount, `visibilitychange` → `hidden`, tombol “Matikan kamera” |
-| State kamera | Idle, denied, notFound, notReadable, insecure, dsb., masing-masing dengan label dan pesan |
+| Item                 | Data yang diminta                                                                         |
+| -------------------- | ----------------------------------------------------------------------------------------- |
+| Target FPS minimum   | Nilai untuk laptop dan mid phone                                                          |
+| Ambang cahaya kurang | Nilai luminans rata-rata                                                                  |
+| Aturan mirror kamera | Ya/Tidak, arah, kapan aktif                                                               |
+| Siklus cleanup       | Unmount, `visibilitychange` → `hidden`, tombol “Matikan kamera”                           |
+| State kamera         | Idle, denied, notFound, notReadable, insecure, dsb., masing-masing dengan label dan pesan |
 
 ### 3.3 Konten UI yang harus disediakan dari `CONTENT.md` §D.3 / `src/content/id/*`
 
 Semua string UI untuk:
+
 - Permintaan izin kamera
 - Status kamera
 - Pesan error
@@ -73,6 +77,7 @@ Data wajib:
 ### 3.5 Domain yang mungkin bergantung
 
 Jika ada bagian domain yang ikut dipakai:
+
 - Normalisasi landmark
 - Ambang degenerate
 - Feature extraction awal
@@ -83,12 +88,12 @@ Semua harus diberikan dari `docs/ml-notes.md` atau keputusan baru.
 
 ### 4.1 Aset yang harus dipetakan
 
-| Aset | Data yang diminta |
-| --- | --- |
-| Dataset BISINDO | Jumlah relawan, format data, label, ukuran file |
-| Model classifier | Format (TF.js / JSON weights), ukuran, jumlah parameter |
+| Aset                     | Data yang diminta                                                        |
+| ------------------------ | ------------------------------------------------------------------------ |
+| Dataset BISINDO          | Jumlah relawan, format data, label, ukuran file                          |
+| Model classifier         | Format (TF.js / JSON weights), ukuran, jumlah parameter                  |
 | Commit engine parameters | `minConfidence`, `stableMs`, `repeatHoldMs`, `noHandSpaceMs`, auto-space |
-| Preset sensitivitas | Daftar nilai dan cara menggunakannya |
+| Preset sensitivitas      | Daftar nilai dan cara menggunakannya                                     |
 
 ### 4.2 Domain dan integrasi
 
@@ -111,90 +116,90 @@ Data yang harus diberikan dari `docs/ml-notes.md` dan `src/config/translator.con
 
 Data yang harus disediakan:
 
-| Item | Data yang diminta |
-| --- | --- |
-| Halaman `/dev/collect` | Form rekam vektor landmark + label (tanpa gambar), ekspor JSON, hitung sampel per kelas |
-| Formulir persetujuan relawan dan protokol pengumpulan | Variasi cahaya, jarak, latar |
-| Skrip latih | Dataset, target model, seed |
-| Skrip evaluasi | Akurasi top-1, precision/recall per huruf, confusion matrix |
-| Skrip ekspor ke TF.js | `meta.json` (versi model, daftar kelas) |
-| `reference-poses.json` | Daftar pose referensi untuk hint P1 |
+| Item                                                  | Data yang diminta                                                                       |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Halaman `/dev/collect`                                | Form rekam vektor landmark + label (tanpa gambar), ekspor JSON, hitung sampel per kelas |
+| Formulir persetujuan relawan dan protokol pengumpulan | Variasi cahaya, jarak, latar                                                            |
+| Skrip latih                                           | Dataset, target model, seed                                                             |
+| Skrip evaluasi                                        | Akurasi top-1, precision/recall per huruf, confusion matrix                             |
+| Skrip ekspor ke TF.js                                 | `meta.json` (versi model, daftar kelas)                                                 |
+| `reference-poses.json`                                | Daftar pose referensi untuk hint P1                                                     |
 
 ## 5. Batch 6 — Learn Mode
 
 Data yang harus disediakan:
 
-| Item | Data yang diminta |
-| --- | --- |
-| Struktur unit/pelajaran | Dari `labels.json` |
-| Aturan buka unit | Syarat, kriteria, urutan |
-| XP, streak harian, level, badge | Semua aturan dan nilai default |
-| Zona waktu perangkat | Untuk streak harian |
-| Zustand store dengan `persist` | Versi skema, migrasi |
-| Halaman `/learn` | Peta jalur (`ProgressPath`), header XP/streak/level |
-| Halaman pelajaran | Langkah Kenali (kartu referensi), Latih (kamera + validasi memakai commit engine), Kuis (3 soal) |
-| Umpan balik | Konfeti, centang, bunyi opsional, getar; salah: getar bingkai + panel referensi |
-| Huruf `needs_owner_content` | Ditampilkan jujur, tanpa karangan |
-| Layar selesai pelajaran dan unit | Banner badge |
-| Reset progres dari Pengaturan | Aksi dan konfirmasi |
+| Item                             | Data yang diminta                                                                                |
+| -------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Struktur unit/pelajaran          | Dari `labels.json`                                                                               |
+| Aturan buka unit                 | Syarat, kriteria, urutan                                                                         |
+| XP, streak harian, level, badge  | Semua aturan dan nilai default                                                                   |
+| Zona waktu perangkat             | Untuk streak harian                                                                              |
+| Zustand store dengan `persist`   | Versi skema, migrasi                                                                             |
+| Halaman `/learn`                 | Peta jalur (`ProgressPath`), header XP/streak/level                                              |
+| Halaman pelajaran                | Langkah Kenali (kartu referensi), Latih (kamera + validasi memakai commit engine), Kuis (3 soal) |
+| Umpan balik                      | Konfeti, centang, bunyi opsional, getar; salah: getar bingkai + panel referensi                  |
+| Huruf `needs_owner_content`      | Ditampilkan jujur, tanpa karangan                                                                |
+| Layar selesai pelajaran dan unit | Banner badge                                                                                     |
+| Reset progres dari Pengaturan    | Aksi dan konfirmasi                                                                              |
 
 ## 6. Batch 7 — Kamus dan Kartu Darurat
 
 Data yang harus disediakan:
 
-| Item | Data yang diminta |
-| --- | --- |
-| `/dictionary` | Grid A–Z, pencarian, filter, penanda dipelari |
-| `/dictionary/[slug]` | Detail, referensi, "Latih huruf ini" |
-| `generateStaticParams` | Daftar slug untuk setiap huruf |
-| Metadata per huruf | Judul, deskripsi, Open Graph untuk setiap huruf |
-| `/emergency` | Daftar kartu, tampilan layar penuh, TTS, "Balik layar" (rotasi 180°) |
-| Frasa kustom tersimpan lokal | Validasi Zod, batas panjang |
-| Buka tanpa kamera dan tanpa model | Syarat dan batasan fitur |
+| Item                              | Data yang diminta                                                    |
+| --------------------------------- | -------------------------------------------------------------------- |
+| `/dictionary`                     | Grid A–Z, pencarian, filter, penanda dipelari                        |
+| `/dictionary/[slug]`              | Detail, referensi, "Latih huruf ini"                                 |
+| `generateStaticParams`            | Daftar slug untuk setiap huruf                                       |
+| Metadata per huruf                | Judul, deskripsi, Open Graph untuk setiap huruf                      |
+| `/emergency`                      | Daftar kartu, tampilan layar penuh, TTS, "Balik layar" (rotasi 180°) |
+| Frasa kustom tersimpan lokal      | Validasi Zod, batas panjang                                          |
+| Buka tanpa kamera dan tanpa model | Syarat dan batasan fitur                                             |
 
 ## 7. Batch 8 — Pengaturan, Panduan, Tentang, Privasi, SEO
 
 Data yang harus disediakan:
 
-| Item | Data yang diminta |
-| --- | --- |
-| `/settings` | Sesuai `CONTENT.md` bagian H, semua opsi tersimpan lokal |
-| "Hapus semua data saya" | Konfirmasi dan aksi reset |
-| `/guide` | Konten lengkap panduan |
-| `/about` | Konten tentang proyek |
-| `/privacy` | Kebijakan privasi |
-| Sitemap, robots, 404 kustom | Format dan konten |
-| Vercel Analytics tanpa cookie | Konfigurasi |
-| Audit jaringan | Pastikan tidak ada pelacak pihak ketiga dan tidak ada permintaan berisi data kamera |
+| Item                          | Data yang diminta                                                                   |
+| ----------------------------- | ----------------------------------------------------------------------------------- |
+| `/settings`                   | Sesuai `CONTENT.md` bagian H, semua opsi tersimpan lokal                            |
+| "Hapus semua data saya"       | Konfirmasi dan aksi reset                                                           |
+| `/guide`                      | Konten lengkap panduan                                                              |
+| `/about`                      | Konten tentang proyek                                                               |
+| `/privacy`                    | Kebijakan privasi                                                                   |
+| Sitemap, robots, 404 kustom   | Format dan konten                                                                   |
+| Vercel Analytics tanpa cookie | Konfigurasi                                                                         |
+| Audit jaringan                | Pastikan tidak ada pelacak pihak ketiga dan tidak ada permintaan berisi data kamera |
 
 ## 8. Batch 9 — Polish
 
 Data yang harus disediakan:
 
-| Item | Data yang diminta |
-| --- | --- |
-| Sapu motion | Karakter berbeda per section, reduced motion lengkap, jeda saat kamera aktif |
-| Audit aksesibilitas | Hasil axe, keyboard penuh, pembaca layar, kontras, fokus |
-| Uji perangkat nyata | Android Chrome, iOS Safari, laptop; catat FPS dan waktu muat model |
-| Optimasi | Ukuran bundle, gambar, cache model dan aset |
-| Verifikasi Definition of Done | Checklist akhir |
-| Update dokumentasi | `docs/progress.md`, README, `ml/README.md` |
-| Bagian Hasil di `CONTENT.md` J.1 | Hasil evaluasi nyata (dengan persetujuan pemilik) |
+| Item                             | Data yang diminta                                                            |
+| -------------------------------- | ---------------------------------------------------------------------------- |
+| Sapu motion                      | Karakter berbeda per section, reduced motion lengkap, jeda saat kamera aktif |
+| Audit aksesibilitas              | Hasil axe, keyboard penuh, pembaca layar, kontras, fokus                     |
+| Uji perangkat nyata              | Android Chrome, iOS Safari, laptop; catat FPS dan waktu muat model           |
+| Optimasi                         | Ukuran bundle, gambar, cache model dan aset                                  |
+| Verifikasi Definition of Done    | Checklist akhir                                                              |
+| Update dokumentasi               | `docs/progress.md`, README, `ml/README.md`                                   |
+| Bagian Hasil di `CONTENT.md` J.1 | Hasil evaluasi nyata (dengan persetujuan pemilik)                            |
 
 ## 9. Batch 10 — P1 Terpilih (urut prioritas)
 
 Data yang harus disediakan:
 
-| Item | Data yang diminta |
-| --- | --- |
-| F11 Mesin petunjuk isyarat | Aturan, kalimat dari `CONTENT.md` E.4 |
-| F9 Teks ke Abjad Jari | Spesifikasi fitur |
-| F10 Mode Percakapan | Skrip/aturan percakapan |
-| F14 PWA | Manifest, service worker, cache model/aset, indikator offline |
-| F16 E2E Playwright | Kamera palsu (`--use-fake-device-for-media-stream`), konfigurasi Lighthouse CI |
-| F13 Game kuis | Soal dan aturan |
-| F12 Angka 0–9 | Bila dataset siap |
-| F15 Kata sehari-hari | Bila sumber terverifikasi |
+| Item                       | Data yang diminta                                                              |
+| -------------------------- | ------------------------------------------------------------------------------ |
+| F11 Mesin petunjuk isyarat | Aturan, kalimat dari `CONTENT.md` E.4                                          |
+| F9 Teks ke Abjad Jari      | Spesifikasi fitur                                                              |
+| F10 Mode Percakapan        | Skrip/aturan percakapan                                                        |
+| F14 PWA                    | Manifest, service worker, cache model/aset, indikator offline                  |
+| F16 E2E Playwright         | Kamera palsu (`--use-fake-device-for-media-stream`), konfigurasi Lighthouse CI |
+| F13 Game kuis              | Soal dan aturan                                                                |
+| F12 Angka 0–9              | Bila dataset siap                                                              |
+| F15 Kata sehari-hari       | Bila sumber terverifikasi                                                      |
 
 ## 10. Halaman yang harus dipastikan dari pemilik
 

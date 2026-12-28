@@ -86,16 +86,16 @@
 
 ## Batch 4: Kamera dan Landmark
 
-- [ ] Hook `useCamera`: izin, daftar perangkat, pilih kamera, mirror, penghentian track pada unmount dan saat tab tersembunyi
-- [ ] Semua state kamera dari `CONTENT.md` D.3 (ditolak, tidak ada, dipakai lain, tidak aman, error)
-- [ ] `lib/ml/landmarker.ts`: inisialisasi `HandLandmarker` dari aset yang di-host sendiri, 2 tangan, delegasi GPU dengan cadangan CPU, dynamic import
-- [ ] Salin WASM dan model ke `/public/mediapipe` lewat skrip yang bisa diulang
-- [ ] Hook `useHandTracking`: loop `requestVideoFrameCallback` (cadangan rAF), pembatasan FPS, pembersihan penuh
-- [ ] `LandmarkCanvas`: resolusi mengikuti DPR, gambar sesuai `UIUX.md` 2.1
-- [ ] `CameraFrame`: siku sudut, garis pindai, jeda saat tangan terdeteksi
-- [ ] Dialog pra-izin, `ModelLoader` dengan persentase
-- [ ] Deteksi cahaya kurang (luminans rata-rata di bawah ambang)
-- [ ] Uji unit untuk logika murni (luminans, pemetaan state). Uji manual kamera di perangkat nyata
+- [x] Hook `useCamera`: izin, daftar perangkat, pilih kamera, mirror, penghentian track pada unmount dan saat tab tersembunyi
+- [x] Semua state kamera dari `CONTENT.md` D.3 (ditolak, tidak ada, dipakai lain, tidak aman, error)
+- [x] `lib/ml/landmarker.ts`: inisialisasi `HandLandmarker` dari aset yang di-host sendiri, 2 tangan, delegasi GPU dengan cadangan CPU, dynamic import
+- [x] Salin WASM dan model ke `/public/mediapipe` lewat skrip yang bisa diulang
+- [x] Hook `useHandTracking`: loop `requestVideoFrameCallback` (cadangan rAF), pembatasan FPS, pembersihan penuh
+- [x] `LandmarkCanvas`: resolusi mengikuti DPR, gambar sesuai `UIUX.md` 2.1
+- [x] `CameraFrame`: siku sudut, garis pindai, jeda saat tangan terdeteksi
+- [x] Dialog pra-izin, `ModelLoader` dengan persentase transfer aktual (tanpa progres palsu saat ukuran respons tidak tersedia)
+- [x] Deteksi cahaya kurang (luminans rata-rata di bawah ambang)
+- [x] Uji unit untuk logika murni (luminans, pemetaan state); E2E kamera palsu. Uji manual kamera di perangkat nyata masih menunggu pemilik
 - [ ] Verifikasi tidak ada kebocoran: buka-tutup halaman 20 kali, memori stabil
 
 **Selesai bila:** overlay stabil di desktop dan ponsel, kamera selalu mati dengan benar, semua state error tampil.

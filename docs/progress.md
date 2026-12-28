@@ -2,9 +2,9 @@
 
 ## Status saat ini — 28 Desember 2026
 
-- **Tahap:** Batch 3 (Landing Page) selesai dikerjakan dan menunggu tinjauan pemilik.
-  Batch 0, Batch 1, dan Batch 2 sudah selesai. **Belum ada classifier, dataset, aset
-  isyarat, UI fitur, backend, autentikasi, atau analitik.**
+- **Tahap:** Implementasi Batch 4 (Kamera dan Landmark) selesai dan menunggu tinjauan
+  pemilik. Penerimaan akhir masih memerlukan uji perangkat nyata dan siklus buka-tutup
+  halaman 20 kali. Batch 0–3 sudah dikerjakan. Belum ada classifier/dataset/aset isyarat.
 - **Cabang kerja:** `dev` (menggantikan `feature/isyaratku-mvp` atas persetujuan pemilik).
   `main` tidak disentuh. Semua perubahan di-commit manual oleh pemilik; agen tidak
   menjalankan `git commit`/`git push`.
@@ -870,4 +870,71 @@ untuk LCP < 2,5 s dan JS awal < 150 KB gzip tidak tercapai; selisihnya
 dilaporkan di atas. Desktop memenuhi target LCP dan kategori Lighthouse.
 Kegagalan tersebut perlu dikecilkan pada batch berikutnya (mis. kode
 splitting di komponen di bawah lipatan) setelah keputusan pemilik.
+
+---
+
+## 12. Batch 4 — Kamera dan Landmark (28 Desember 2026)
+
+### 12.1 Yang dibangun
+
+- `@mediapipe/tasks-vision@1.5.0` dipasang di root. `translatorConfig` tetap menjadi
+  sumber tunggal untuk `numHands`, threshold HandLandmarker, `maxInferenceFps`, dan
+  threshold luminans `0.18` dari PRD Lampiran A.
+- `useCamera` menangani secure context, izin, daftar/pemilihan kamera, cermin tampilan,
+  tombol berhenti, tab tersembunyi, unmount, dan pembatalan permintaan kamera yang masih
+  berjalan. Frame mentah tidak dicerminkan sebelum masuk ke model.
+- `src/lib/ml/landmarker.ts` memakai dynamic import, aset lokal `/mediapipe`, dua tangan,
+  delegate GPU lalu fallback CPU. Berkas model diambil lokal dengan progress transfer
+  nyata; tidak ada persentase palsu saat `Content-Length` tidak tersedia.
+- `scripts/prepare-mediapipe.mjs` / `pnpm prepare:mediapipe` menyalin WASM dari paket
+  resmi terpin dan model resmi dari aset prototipe yang sudah diverifikasi ke
+  `public/mediapipe`. SHA-256 model diperiksa sebelum skrip berhasil.
+- `useHandTracking` menjalankan `requestVideoFrameCallback` dengan fallback rAF,
+  membatasi inferensi pada nilai config, mengukur luminans rata-rata setiap satu detik,
+  menangani kegagalan inference, dan membatalkan callback saat dibersihkan.
+- Route `/translator` menyediakan dialog pra-izin, status sesuai `CONTENT.md` D.3, panel
+  kamera navy dengan noise, empat corner bracket signal, scan line, overlay landmark
+  DPR-aware, pilihan kamera, kontrol mirror, panel tips dari `CONTENT.md` I, dan indikator
+  privasi. UI menggunakan token warna proyek, responsif, dan mengaktifkan
+  `data-camera-active` untuk jeda animasi dekoratif.
+- Uji domain meliputi pemetaan state, luminans ternormalisasi, threshold, dan opsi model.
+  E2E Chromium memakai kamera palsu untuk izin, model/landmarker, penghentian track, dan
+  memastikan request selama alur kamera tetap di origin aplikasi.
+
+### 12.2 Provenance aset MediaPipe
+
+- Model: MediaPipe Hand Landmarker full float16 dari URL resmi GCS yang dicatat di skrip;
+  `7.819.105` byte, SHA-256
+  `fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1`; lisensi Apache-2.0.
+- WASM: `vision_wasm_internal.js` dan `vision_wasm_internal.wasm` dari
+  `@mediapipe/tasks-vision@1.5.0`. `LICENSE`, `NOTICE`, dan `provenance.json` turut
+  disalin. Aset berada di `public/mediapipe/` dan di-host sendiri.
+- Dependensi baru: `@mediapipe/tasks-vision@1.5.0`, alasan: runtime HandLandmarker yang
+  sudah dipakai serta diverifikasi pada prototipe Batch 0; diperlukan untuk landmark
+  kamera pada aplikasi final.
+
+### 12.3 Verifikasi
+
+| Perintah / pemeriksaan | Hasil |
+| --- | --- |
+| `pnpm prepare:mediapipe` | Lulus; model 7.819.105 byte dan SHA-256 cocok; WASM lokal disalin |
+| `pnpm format:check` | Lulus |
+| `pnpm lint` | Lulus |
+| `pnpm typecheck` | Lulus (`next typegen` + `tsc --noEmit`) |
+| `pnpm test` | **71/71 lulus** dalam 11 file |
+| `pnpm build` | Lulus; `/translator` statis dan ML tetap dinamis |
+| `pnpm e2e` | **4/4 lulus**, termasuk kamera palsu: alur izin, status tangan belum terlihat, track ended setelah stop, tidak ada request lintas origin |
+| Guardrail `: any`/`as any`, hex di komponen/fitur, `console.log`, TODO/FIXME | 0 temuan |
+
+### 12.4 Yang masih perlu diuji pemilik
+
+1. Uji fisik laptop/ponsel untuk terang dan redup, serta Safari/Firefox. Threshold `0.18`
+   adalah nilai awal PRD, belum dituning dari perangkat nyata.
+2. Uji buka-tutup halaman kamera 20 kali dan pantau kestabilan memori/track.
+3. Konfirmasi performa muat model 4G dan FPS perangkat menengah; bukan hasil yang bisa
+   disimpulkan dari E2E kamera palsu.
+4. Model HandLandmarker + WASM self-hosted berukuran lebih besar dari target ukuran
+   classifier (classifier sendiri belum ada dan ditunda ke Batch 5).
+
+Batch 4 berhenti di sini. Tidak ada commit/push, dan Batch 5 belum dimulai.
 

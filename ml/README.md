@@ -1,13 +1,29 @@
 # Pipeline ML — IsyaratKu
 
-Folder ini disiapkan untuk pipeline ML Batch 5 ke atas. **Belum ada dataset bahasa
-isyarat, model produksi, atau skrip koleksi di sini.** Artefak Batch 0 hanya smoke test
-ekspor di [`experiments/export-smoke/`](experiments/export-smoke/).
+Pipeline Batch 5 sedang menyiapkan pilot koleksi. **Belum ada dataset terisi atau model
+produksi.** Artefak Batch 0 hanya smoke test ekspor di
+[`experiments/export-smoke/`](experiments/export-smoke/), bukan model BISINDO.
 
 ## Status Batch 0
 
-- Spesifikasi fitur dan kelas: [`docs/ml-notes.md`](../docs/ml-notes.md) (draf Batch 0;
-  bagian kelas, `dynamic`, dan dataset belum final).
+- Spesifikasi fitur: [`docs/ml-notes.md`](../docs/ml-notes.md) v1.0-pilot untuk transformasi
+  numerik. Kelas dan flag `dynamic` masih kandidat dan menunggu tinjauan.
+- Protokol/persetujuan koleksi: [`collect/PROTOCOL.md`](collect/PROTOCOL.md), draf yang
+  wajib ditinjau pemilik sebelum relawan diminta ikut.
+- `/dev/collect` mengekspor landmark dan fitur ke JSON lokal; semua sampel ditandai belum
+  ditinjau dan ekspor menyatakan `trainingAllowed: false`.
+- Parser Python menerima landmark berbentuk objek `{x, y, z}`, sama seperti JSON collector.
+  Validasi ekspor lokal tanpa upload atau modifikasi file:
+
+  ```bash
+  python -m ml.validate_dataset path/to/pilot.json
+  ```
+
+- Collector memakai countdown 3 detik dan menunggu pose stabil 800 ms sebelum mencatat satu
+  sampel. Ia menunggu pelepasan tangan atau perubahan pose sebelum capture berikutnya; target
+  sesi saat ini 10 sampel. Threshold ini nilai pilot untuk uji usability, bukan hasil evaluasi.
+- Golden vector fitur bersama TypeScript/Python: `src/features/translator/domain/__tests__/fixtures/features-v1.json`.
+  Jalankan `pnpm test` dan `python -m unittest discover -s ml/tests -v`.
 - Keputusan dan hasil: [`docs/progress.md`](../docs/progress.md).
 - Eksperimen ekspor: [`experiments/export-smoke/README.md`](experiments/export-smoke/README.md).
 - Laporan evaluasi produksi nanti disimpan di `ml/reports/`.
@@ -31,11 +47,12 @@ Mengapa bukan Python 3.13 + TensorFlow terbaru:
   `--input_format=keras --output_format=tfjs_layers_model` menghasilkan nama bobot yang
   benar. Skrip smoke memakai jalur `.h5`.
 
-## Rencana isi Batch 5 (belum dibuat)
+## Masih menunggu data/kelas yang disetujui
 
-- Koleksi landmark lewat `/dev/collect` (hanya vektor + label, dengan persetujuan).
 - Pelatihan MLP, evaluasi per penanda isyarat, laporan di `ml/reports/`.
-- Ekspor model final + `meta.json` ke `public/models/classifier/`.
-- `reference-poses.json` untuk mesin petunjuk.
+- Ekspor model final + `meta.json` ke `public/models/bisindo/classifier/`.
+- `reference-poses.json` dari sampel yang layak dan label yang ditinjau.
+- Translator production classifier dan hasil uji H-A-L-O.
 
-Jangan menambahkan data isyarat sintetis atau karangan ke folder ini.
+Jangan menambahkan data isyarat sintetis atau karangan. Pilot 1–3 signer tidak cukup untuk
+klaim akurasi umum; pembagian data evaluasi tetap berdasarkan signer.

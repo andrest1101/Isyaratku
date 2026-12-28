@@ -4,8 +4,6 @@ import type { ReactNode } from "react";
 
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { ThemeProvider } from "@/components/layout/theme-provider";
-import { ToastProvider } from "@/components/ui/toast";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { siteConfig } from "@/config/site";
 
 import "./globals.css";
@@ -29,6 +27,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: siteConfig.metadataBase,
   applicationName: siteConfig.name,
   title: siteConfig.home.title,
   description: siteConfig.home.description,
@@ -49,11 +48,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
     >
       <body className="min-h-dvh bg-bg font-sans text-fg antialiased">
         <ThemeProvider>
-          <MotionProvider>
-            <TooltipProvider>
-              <ToastProvider>{children}</ToastProvider>
-            </TooltipProvider>
-          </MotionProvider>
+          <MotionProvider>{children}</MotionProvider>
         </ThemeProvider>
       </body>
     </html>

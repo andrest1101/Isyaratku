@@ -19,7 +19,14 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"], channel },
+      use: {
+        ...devices["Desktop Chrome"],
+        channel,
+        permissions: ["camera"],
+        launchOptions: {
+          args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+        },
+      },
     },
   ],
   webServer: {

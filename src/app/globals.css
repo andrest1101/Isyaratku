@@ -120,6 +120,25 @@
 
   html {
     -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5.5rem;
+  }
+
+  /* Aturan dasar Lenis (lenis/dist/lenis.css) agar scroll halus aman. */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis:not(.lenis-autoToggle).lenis-stopped {
+    overflow: clip;
+  }
+
+  .lenis [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  .lenis.lenis-smooth iframe {
+    pointer-events: none;
   }
 
   body {
@@ -221,4 +240,18 @@ html[data-camera-active="true"] [data-decorative="true"] * {
   :focus-visible {
     outline-color: var(--ink);
   }
+}
+
+/* Scan line khas bingkai kamera; hanya transform yang dianimasikan. */
+@keyframes camera-frame-scan {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.camera-frame-scan {
+  animation: camera-frame-scan 2.4s linear infinite;
 }

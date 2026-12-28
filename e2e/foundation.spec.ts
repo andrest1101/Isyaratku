@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("renders the Indonesian foundation page with security headers", async ({ page, request }) => {
+test("renders the Indonesian landing page with security headers", async ({ page, request }) => {
   const response = await request.get("/");
   expect(response.ok()).toBe(true);
 
@@ -19,9 +19,35 @@ test("renders the Indonesian foundation page with security headers", async ({ pa
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "id");
   await expect(page).toHaveTitle("IsyaratKu: Jembatan Komunikasi Tanpa Suara");
-  await expect(page.getByRole("heading", { level: 1, name: "IsyaratKu" })).toBeVisible();
-  await expect(page.getByText("Jembatan Komunikasi Tanpa Suara.")).toBeVisible();
+
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toHaveText(/Tunjukkan tanganmu\./);
+  await expect(heading).toContainText("Lihat hurufnya.");
+
+  await expect(page.getByText("Videomu tidak pernah keluar dari perangkatmu.")).toBeVisible();
+  await expect(page.getByText("Dari kamera ke huruf.")).toBeVisible();
+  await expect(page.getByText("Satu alat, banyak jalan.")).toBeVisible();
+  await expect(page.getByText("Belajar sedikit setiap hari.")).toBeVisible();
+  await expect(page.getByText("Videomu tetap di perangkatmu.")).toBeVisible();
+  await expect(page.getByText("Siap untuk saat mendesak.")).toBeVisible();
+  await expect(page.getByText("Pertanyaan yang sering muncul.")).toBeVisible();
+  await expect(page.getByText("Mulai sekarang.")).toBeVisible();
+
   expect(pageErrors).toEqual([]);
+});
+
+test("expands the FAQ and flips the emergency teaser", async ({ page }) => {
+  await page.goto("/");
+
+  const faqTrigger = page.getByRole("button", { name: "BISINDO atau SIBI?" });
+  await faqTrigger.click();
+  await expect(page.getByText("IsyaratKu memakai BISINDO.")).toBeVisible();
+
+  const flipButton = page.getByRole("button", {
+    name: "Balik kartu untuk melihat tampilan layar penuh",
+  });
+  await flipButton.click();
+  await expect(page.getByText("Sisi belakang kartu ditampilkan.")).toBeVisible();
 });
 
 test("keeps the internal design showcase out of production builds", async ({ request }) => {

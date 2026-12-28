@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { siteConfig } from "@/config/site";
+import { resolveSiteUrl, siteConfig } from "@/config/site";
 import {
   defaultSignSystem,
   getSignSystemPaths,
@@ -9,6 +9,28 @@ import {
   signSystems,
 } from "@/config/sign-systems";
 import { translatorConfig } from "@/config/translator.config";
+
+describe("siteConfig", () => {
+  it("resolves the public site URL from the environment and rejects invalid values", () => {
+    expect(resolveSiteUrl(undefined)).toBeNull();
+    expect(resolveSiteUrl("   ")).toBeNull();
+    expect(resolveSiteUrl("bukan-url")).toBeNull();
+    expect(resolveSiteUrl("ftp://contoh.id")).toBeNull();
+    expect(resolveSiteUrl("https://contoh.vercel.app/tentang?x=1")).toBe(
+      "https://contoh.vercel.app",
+    );
+    expect(resolveSiteUrl(" http://localhost:3000 ")).toBe("http://localhost:3000");
+  });
+
+  it("keeps the domain unfinalized when NEXT_PUBLIC_SITE_URL is absent", () => {
+    expect(siteConfig.name).toBe("IsyaratKu");
+
+    if (!process.env.NEXT_PUBLIC_SITE_URL?.trim()) {
+      expect(siteConfig.url).toBeNull();
+      expect(siteConfig.isUrlFinal).toBe(false);
+    }
+  });
+});
 
 describe("translatorConfig", () => {
   it("keeps the translator parameters from PRD Lampiran A", () => {

@@ -32,10 +32,12 @@ describe("SplitText", () => {
     expect(screen.getByText("tanganmu.")).toHaveClass("italic");
   });
 
-  it("can split by letter with a stable accessible label", () => {
+  it("can split by letter with a stable accessible label on a non-heading tag", () => {
     const { container } = render(<SplitText text="HALO" by="letter" />);
 
-    expect(screen.getByLabelText("HALO")).toBeInTheDocument();
+    const label = screen.getByText("HALO");
+    expect(label).toHaveClass("sr-only");
+    expect(label).not.toHaveAttribute("aria-label");
     expect(container.querySelectorAll("span[aria-hidden='true']")).toHaveLength(4);
   });
 });

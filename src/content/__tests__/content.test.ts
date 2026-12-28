@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { commonContent } from "@/content/id/common";
+import { commonContentSchema } from "@/content/id/common.schema";
 import { designContent } from "@/content/id/design";
+import { landingContent } from "@/content/id/landing";
+import { landingContentSchema } from "@/content/id/landing.schema";
+import { siteContent } from "@/content/id/site";
+import { siteContentSchema } from "@/content/id/site.schema";
 
 const requiredTokens = [
   "--bg",
@@ -58,5 +63,77 @@ describe("design system content", () => {
 
     expect(copy).not.toMatch(forbiddenPattern);
     expect(copy).not.toMatch(/\p{Extended_Pictographic}/u);
+  });
+});
+
+describe("landing content", () => {
+  it("validates site, common, and landing content with their Zod schemas", () => {
+    expect(() => siteContentSchema.parse(siteContent)).not.toThrow();
+    expect(() => commonContentSchema.parse(commonContent)).not.toThrow();
+    expect(() => landingContentSchema.parse(landingContent)).not.toThrow();
+  });
+
+  it("keeps the A-Z alphabet complete and the marquee label intact", () => {
+    const letters = Array.from(landingContent.marquee.alphabet);
+
+    expect(letters).toHaveLength(26);
+    expect(new Set(letters).size).toBe(26);
+    expect(letters.join("")).toBe("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+    expect(landingContent.marquee.screenReaderLabel).toBe("Abjad A sampai Z");
+  });
+
+  it("has three how-it-works steps and six unique bento features", () => {
+    expect(landingContent.howItWorks.steps.map((step) => step.number)).toEqual(["01", "02", "03"]);
+    expect(landingContent.features.items).toHaveLength(6);
+    expect(new Set(landingContent.features.items.map((item) => item.id)).size).toBe(6);
+    expect(landingContent.features.items.find((item) => item.id === "text-to-sign")?.note).toBe(
+      "Segera hadir",
+    );
+  });
+
+  it("keeps all FAQ entries answerable and names BISINDO, not SIBI, as the system", () => {
+    expect(landingContent.faq.items).toHaveLength(8);
+    const comparisonQuestion = landingContent.faq.items.find(
+      (item) => item.question === "BISINDO atau SIBI?",
+    );
+    expect(comparisonQuestion?.answer).toBe("IsyaratKu memakai BISINDO.");
+
+    const copyWithoutComparison = JSON.stringify({
+      ...landingContent,
+      faq: {
+        ...landingContent.faq,
+        items: landingContent.faq.items.filter((item) => item !== comparisonQuestion),
+      },
+    });
+    expect(copyWithoutComparison).not.toMatch(/\bSIBI\b/i);
+  });
+
+  it("avoids forbidden claims, placeholders, and emojis in landing copy", () => {
+    const copy = JSON.stringify(landingContent);
+    const forbiddenPattern =
+      /menggantikan juru bahasa isyarat|akurasi 100%|solusi untuk tuli|penderita|\[PEMILIK\]|\[DOMAIN|_\(sesuaikan/i;
+
+    expect(copy).not.toMatch(forbiddenPattern);
+    // Simbol hak cipta (©) bukan emoji; abaikan sebelum memeriksa pictograph.
+    expect(copy.replaceAll("©", "")).not.toMatch(/\p{Extended_Pictographic}/u);
+    expect(landingContent.footer.copyrightTemplate).toContain("{year}");
+    expect(landingContent.footer.copyrightTemplate).toContain("IsyaratKu");
+    expect(landingContent.hero.subtitle).toContain("IsyaratKu");
+  });
+
+  it("only points to internal routes and keeps every href rooted", () => {
+    const hrefs = [
+      ...landingContent.nav.links.map((link) => link.href),
+      landingContent.nav.cta.href,
+      landingContent.hero.primaryCta.href,
+      landingContent.hero.secondaryCta.href,
+      landingContent.learnPreview.cta.href,
+      landingContent.privacy.link.href,
+      landingContent.emergency.cta.href,
+      landingContent.finalCta.cta.href,
+      ...landingContent.footer.links.map((link) => link.href),
+    ];
+
+    expect(hrefs.every((href) => href.startsWith("/"))).toBe(true);
   });
 });

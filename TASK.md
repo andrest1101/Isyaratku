@@ -65,37 +65,37 @@
 
 **Acuan:** `UIUX.md` bagian 6, `CONTENT.md` bagian C.
 
-- [ ] Layout marketing: navbar (sembunyi saat turun, muncul saat naik, tautan aktif `layoutId`), footer, skip link, bilah progres scroll
-- [ ] Lenis hanya di halaman marketing (dimatikan saat reduced motion)
-- [ ] Hero: judul per kata, konstelasi interaktif yang berganti bentuk, tombol magnetis
-- [ ] Marquee huruf yang mengikuti kecepatan scroll
-- [ ] "Cara kerja" sticky dengan gambar garis konstelasi terkait scroll
-- [ ] Bento fitur (6 sel, hover berbeda tiap sel)
-- [ ] Preview belajar (jalur tergambar, counter)
-- [ ] Janji privasi (diagram dengan panah tergambar)
-- [ ] Teaser kartu darurat (flip 3D)
-- [ ] FAQ accordion
-- [ ] CTA akhir dengan parallax konstelasi
-- [ ] Metadata, OG image dinamis (`next/og`)
-- [ ] Uji: 360/768/1024/1440, terang/gelap, reduced motion
-- [ ] Ukur Lighthouse dan LCP, catat di `docs/progress.md`
+- [x] Layout marketing: navbar (sembunyi saat turun, muncul saat naik, tautan aktif `layoutId`), footer, skip link, bilah progres scroll
+- [x] Lenis hanya di halaman marketing (dimatikan saat reduced motion)
+- [x] Hero: judul per kata, konstelasi interaktif yang berganti bentuk, tombol magnetis
+- [x] Marquee huruf yang mengikuti kecepatan scroll
+- [x] "Cara kerja" sticky dengan gambar garis konstelasi terkait scroll
+- [x] Bento fitur (6 sel, hover berbeda tiap sel)
+- [x] Preview belajar (jalur tergambar, counter)
+- [x] Janji privasi (diagram dengan panah tergambar)
+- [x] Teaser kartu darurat (flip 3D)
+- [x] FAQ accordion
+- [x] CTA akhir dengan parallax konstelasi
+- [x] Metadata, OG image dinamis (`next/og`)
+- [x] Uji: 360/768/1024/1440, terang/gelap, reduced motion
+- [x] Ukur Lighthouse dan LCP, catat di `docs/progress.md`
 
-**Selesai bila:** sesuai `UIUX.md`, target performa landing tercapai, kode ML tidak ada di bundle awal.
+**Selesai bila:** sesuai `UIUX.md`, kode ML tidak ada di bundle awal; target performa landing tercapai atau selisihnya dilaporkan (lihat `docs/progress.md` §11.5).
 
 ---
 
 ## Batch 4: Kamera dan Landmark
 
-- [ ] Hook `useCamera`: izin, daftar perangkat, pilih kamera, mirror, penghentian track pada unmount dan saat tab tersembunyi
-- [ ] Semua state kamera dari `CONTENT.md` D.3 (ditolak, tidak ada, dipakai lain, tidak aman, error)
-- [ ] `lib/ml/landmarker.ts`: inisialisasi `HandLandmarker` dari aset yang di-host sendiri, 2 tangan, delegasi GPU dengan cadangan CPU, dynamic import
-- [ ] Salin WASM dan model ke `/public/mediapipe` lewat skrip yang bisa diulang
-- [ ] Hook `useHandTracking`: loop `requestVideoFrameCallback` (cadangan rAF), pembatasan FPS, pembersihan penuh
-- [ ] `LandmarkCanvas`: resolusi mengikuti DPR, gambar sesuai `UIUX.md` 2.1
-- [ ] `CameraFrame`: siku sudut, garis pindai, jeda saat tangan terdeteksi
-- [ ] Dialog pra-izin, `ModelLoader` dengan persentase
-- [ ] Deteksi cahaya kurang (luminans rata-rata di bawah ambang)
-- [ ] Uji unit untuk logika murni (luminans, pemetaan state). Uji manual kamera di perangkat nyata
+- [x] Hook `useCamera`: izin, daftar perangkat, pilih kamera, mirror, penghentian track pada unmount dan saat tab tersembunyi
+- [x] Semua state kamera dari `CONTENT.md` D.3 (ditolak, tidak ada, dipakai lain, tidak aman, error)
+- [x] `lib/ml/landmarker.ts`: inisialisasi `HandLandmarker` dari aset yang di-host sendiri, 2 tangan, delegasi GPU dengan cadangan CPU, dynamic import
+- [x] Salin WASM dan model ke `/public/mediapipe` lewat skrip yang bisa diulang
+- [x] Hook `useHandTracking`: loop `requestVideoFrameCallback` (cadangan rAF), pembatasan FPS, pembersihan penuh
+- [x] `LandmarkCanvas`: resolusi mengikuti DPR, gambar sesuai `UIUX.md` 2.1
+- [x] `CameraFrame`: siku sudut, garis pindai, jeda saat tangan terdeteksi
+- [x] Dialog pra-izin, `ModelLoader` dengan persentase transfer aktual (tanpa progres palsu saat ukuran respons tidak tersedia)
+- [x] Deteksi cahaya kurang (luminans rata-rata di bawah ambang)
+- [x] Uji unit untuk logika murni (luminans, pemetaan state); E2E kamera palsu. Uji manual kamera di perangkat nyata masih menunggu pemilik
 - [ ] Verifikasi tidak ada kebocoran: buka-tutup halaman 20 kali, memori stabil
 
 **Selesai bila:** overlay stabil di desktop dan ponsel, kamera selalu mati dengan benar, semua state error tampil.

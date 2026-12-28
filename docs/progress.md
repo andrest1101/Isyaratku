@@ -2,10 +2,9 @@
 
 ## Status saat ini — 28 Desember 2026
 
-- **Tahap:** Batch 2 (Design System dan Motion Primitives) selesai dikerjakan dan
-  menunggu tinjauan pemilik. Batch 0 dan Batch 1 sudah selesai. **Belum ada classifier,
-  dataset, aset isyarat, landing page lengkap, UI fitur, backend, autentikasi, atau
-  analitik.**
+- **Tahap:** Implementasi Batch 4 (Kamera dan Landmark) selesai dan menunggu tinjauan
+  pemilik. Penerimaan akhir masih memerlukan uji perangkat nyata dan siklus buka-tutup
+  halaman 20 kali. Batch 0–3 sudah dikerjakan. Belum ada classifier/dataset/aset isyarat.
 - **Cabang kerja:** `dev` (menggantikan `feature/isyaratku-mvp` atas persetujuan pemilik).
   `main` tidak disentuh. Semua perubahan di-commit manual oleh pemilik; agen tidak
   menjalankan `git commit`/`git push`.
@@ -15,11 +14,14 @@
   Batch 1 (scaffold Next.js, konfigurasi situs/translator/sistem isyarat, font, header
   keamanan, shadcn/ui init, Vitest, Playwright, Prettier, CI), dan Batch 2 (token desain
   terang/gelap, tema, komponen dasar, primitif motion, komponen Radix, `HandConstellation`,
-  utilitas noise, serta halaman uji `/dev/design` khusus development).
+  utilitas noise, serta halaman uji `/dev/design` khusus development), dan Batch 3
+  (landing page lengkap: hero, marquee, cara kerja sticky, bento fitur, preview
+  belajar, janji privasi, teaser darurat, FAQ, CTA akhir, metadata dan OG image
+  dinamis).
 - **Yang masih terbuka:** pengumpulan dataset oleh pemilik (setelah protokol persetujuan
   dan pengumpulan disiapkan), aset referensi huruf, kelas final dan flag `dynamic`, uji
   terang vs redup untuk pemicu 7,5 fps, pengukuran ponsel dan muat 4G, serta keputusan
-  domain final sebelum Batch 3.
+  domain final sebelum rilis.
 
 ## 1. Keputusan pemilik, konflik, dan resolusi
 
@@ -724,3 +726,215 @@ penghapusan branch yang dijalankan agen. Commit dilakukan manual oleh pemilik.
    Batch 2/3).
 6. Evaluasi ulang peer warning ESLint 10 di Batch 9; konfirmasi apakah pola ekstensi
    `page.dev.tsx` dipertahankan untuk route internal development lainnya.
+
+## 11. Batch 3 — Landing Page (28 Desember 2026)
+
+### 11.1 Keputusan pemilik
+
+1. Repo GitHub: `isyaratku`.
+2. Domain final belum ditetapkan; deploy tetap ke Vercel. Untuk sekarang
+   `NEXT_PUBLIC_SITE_URL` memakai placeholder dan `siteConfig.isUrlFinal`
+   menandai bahwa URL belum final. Domain tidak ditulis di kode.
+3. Pola `page.dev.tsx` dippertahankan untuk route development internal lain.
+4. Kelas huruf dan flag `dynamic` ditunda sampai Batch 5.
+5. Dataset dan aset referensi belum tersedia; tidak ada data, gambar, deskripsi
+   isyarat, atau frasa yang dikarang.
+6. Peer warning ESLint 10 diterima dulu untuk Batch 3 dan dievaluasi ulang di
+   Batch 9.
+7. Uji terang/redup, ponsel, Safari/Firefox, fallback GPU, dan muat 4G tetap
+   terbuka; semuanya tidak memblokir Batch 3.
+
+### 11.2 Yang dibangun
+
+- **Landing lengkap** di `src/features/landing/ui/` dan routing `/` melalui
+  `src/app/page.tsx`: navbar dengan indikator tautan aktif, footer, skip link,
+  bilah progres scroll, hero dengan judul per kata dan konstelasi interaktif,
+  marquee abjad A–Z, bagian "Cara kerja" sticky dengan progres konstelasi,
+  bento fitur (6 sel), preview belajar (jalur tergambar dan counter), janji
+  privasi (diagram dengan panah tergambar), teaser kartu darurat (flip 3D),
+  FAQ accordion, CTA akhir, dan footer.
+- **Lenis** hanya untuk halaman marketing (`SmoothScrollProvider`), dimatikan
+  saat `prefers-reduced-motion` aktif.
+- **Metadata dan OG** lengkap di `src/app/page.tsx` dan
+  `src/app/opengraph-image.tsx` (ImageResponse, 1200×630). Domain dibaca dari
+  `siteConfig.metadataBase`; saat `NEXT_PUBLIC_SITE_URL` kosong fallback
+  `http://localhost:3000`.
+- **Optimasi bundle**:
+  - Zod dipisah ke `src/content/id/*.schema.ts`; data konten
+    (`src/content/id/common.ts`, `site.ts`, `landing.ts`) tidak mengimpor Zod.
+  - Validasi Zod dipanggil dari `src/content/validate.ts` pada server via
+    `validateSiteContent()` di `src/app/page.tsx`.
+  - `ToastProvider` dan `TooltipProvider` tidak lagi ada di root layout.
+    Provider kini hanya dipakai oleh halaman internal development melalui
+    `src/components/layout/feature-providers.tsx`.
+  - Prefetch `Link` dimatikan untuk rute yang belum ada (mis. `/translator`,
+    `/learn`, `/privacy`, `/emergency`, `/dictionary`, `/guide`, `/about`),
+    sehingga tidak ada 404 di konsol dari prefetch.
+  - `SplitText` untuk hero diberi mode `immediate` agar judul hero tidak
+    bergantung pada animasi inisialisasi; judul tetap terbaca oleh
+    screen reader.
+- **Perbaikan visual**: border kartu bento dan panel CTA akhir
+  (`dark:border-ink-soft`) agar kontras tepi di gelap sesuai token; pill
+  "Di perangkatmu" dipindahkan lebih cepat setelah animasi selesai;
+  teks kicker duplikat di OG image diganti dengan tagline.
+
+### 11.3 File yang dibangun/diubah
+
+- `src/app/page.tsx`
+- `src/app/layout.tsx`
+- `src/app/opengraph-image.tsx`
+- `src/app/dev/design/radix-section.tsx`
+- `src/app/globals.css`
+- `src/components/motion/split-text.tsx`
+- `src/components/motion/__tests__/motion-primitives.test.tsx`
+- `src/components/layout/feature-providers.tsx`
+- `src/components/ui/theme-toggle.tsx`
+- `src/config/site.ts`
+- `src/config/__tests__/config.test.ts`
+- `src/content/validate.ts`
+- `src/content/id/common.ts`
+- `src/content/id/common.schema.ts`
+- `src/content/id/site.ts`
+- `src/content/id/site.schema.ts`
+- `src/content/id/landing.ts`
+- `src/content/id/landing.schema.ts`
+- `src/content/__tests__/content.test.ts`
+- `src/features/landing/` (semua file baru: domain, UI, dan test)
+- `e2e/foundation.spec.ts`
+- `.env.example`
+- `package.json`
+- `pnpm-lock.yaml`
+- `docs/progress.md`
+- `TASK.md`
+
+### 11.4 Verifikasi
+
+| Perintah / pemeriksaan | Hasil |
+| --- | --- |
+| `pnpm format:check` | Lulus |
+| `pnpm lint` | Lulus (peer warning ESLint 10 dari plugin transitive, diterima dulu) |
+| `pnpm typecheck` | Lulus (`next typegen` + `tsc --noEmit`) |
+| `pnpm test` | **58/58 lulus** dalam 10 file |
+| `pnpm build` | Lulus; route build hanya `/`, `/_not-found`, `/icon.svg`, `/opengraph-image` |
+| `pnpm e2e` | **3/3 lulus** (keamanan + landing, FAQ, flip kartu darurat, `/dev/design` 404) |
+| Pemeriksaan `: any` / `as any` di `src/` | 0 temuan |
+| Pemeriksaan hex literal di `src/components` dan `src/features` | 0 temuan |
+| Pemeriksaan `console.log`, `TODO`, `FIXME` di `src/` | 0 temuan |
+| Pemeriksaan label `SIBI` di UI | Hanya pertanyaan FAQ `BISINDO atau SIBI?`; tidak ada label SIBI |
+
+### 11.5 Hasil ukur
+
+**Lighthouse (Chrome headless, produksi, server lokal):**
+
+| Mode | Performance | Accessibility | Best Practices | SEO | LCP | FCP | TBT | CLS | Total size |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Mobile (emulasi) | 87 | 100 | 100 | 100 | 3,72 s | 0,9 s | 80 ms | 0 | 406 KiB |
+| Desktop | 99 | 100 | 100 | 100 | 0,8 s | 0,2 s | 0 ms | 0 | 406 KiB |
+
+Target yang dinyatakan di `TASK.md`:
+
+- LCP < 2,5 s: **tercapai di desktop (0,8 s)**; **tidak tercapai di mobile (3,72 s)**.
+- CLS < 0,1: tercapai (0) di kedua mode.
+- JS awal < 150 KB gzip: **tidak tercapai**; total JS sekitar **309,0 KB gzip**, JS awal sekitar **282,6 KB gzip**.
+- Kode ML tidak ada di bundle awal; tidak ada request ke host pihak ketiga.
+
+**Dekomposisi chunk utama (gzip):**
+
+| Chunk | Ukuran gzip |
+| --- | --- |
+| `2eu_15ti81xyu.js` (runtime Next/React) | 70,4 KB |
+| `3krhw1vwtxz6v.js` (motion + Radix + landing) | 48,5 KB |
+| `2f366hvn1my14.js` (landing client) | 83,4 KB |
+| `1v51i4ioswmsc.js` (motion core) | 22,1 KB |
+| `0cz1d0mv5g_q7.js` (core-js/polyfill noModule) | 38,6 KB |
+| `3znhos5_kow6b.js` (router entry) | 7,3 KB |
+| `turbopack-27u243h3tbor7.js` | 4,5 KB |
+| `42ogk0bcqktpc.js` | 1,9 KB |
+| `2z04lvynvfl-d.js` | 3,5 KB |
+| `2pzsq0i06w_mj.js` | 2,4 KB |
+| `3zozmtv8wx1_c.js` (layoutId projection, dynamic) | 11,8 KB |
+| `20zj584iu5bim.js` (Lenis, dynamic) | 6,8 KB |
+| `0r7ucj8j8tijo.js` | 6,4 KB |
+
+**Uji responsif/tema/reduced motion:**
+
+- Overflow horizontal 0 di 360/768/1024/1440.
+- Terang/gelap dan `prefers-reduced-motion` dicek via screenshot dan perilaku
+  komponen; Lenis aktif normal dan dimatikan saat reduced motion.
+- Tidak ada request ke host pihak ketiga.
+
+### 11.6 Kesimpulan
+
+Batch 3 selesai untuk ruang lingkup yang ditetapkan. Target performa mobile
+untuk LCP < 2,5 s dan JS awal < 150 KB gzip tidak tercapai; selisihnya
+dilaporkan di atas. Desktop memenuhi target LCP dan kategori Lighthouse.
+Kegagalan tersebut perlu dikecilkan pada batch berikutnya (mis. kode
+splitting di komponen di bawah lipatan) setelah keputusan pemilik.
+
+---
+
+## 12. Batch 4 — Kamera dan Landmark (28 Desember 2026)
+
+### 12.1 Yang dibangun
+
+- `@mediapipe/tasks-vision@1.5.0` dipasang di root. `translatorConfig` tetap menjadi
+  sumber tunggal untuk `numHands`, threshold HandLandmarker, `maxInferenceFps`, dan
+  threshold luminans `0.18` dari PRD Lampiran A.
+- `useCamera` menangani secure context, izin, daftar/pemilihan kamera, cermin tampilan,
+  tombol berhenti, tab tersembunyi, unmount, dan pembatalan permintaan kamera yang masih
+  berjalan. Frame mentah tidak dicerminkan sebelum masuk ke model.
+- `src/lib/ml/landmarker.ts` memakai dynamic import, aset lokal `/mediapipe`, dua tangan,
+  delegate GPU lalu fallback CPU. Berkas model diambil lokal dengan progress transfer
+  nyata; tidak ada persentase palsu saat `Content-Length` tidak tersedia.
+- `scripts/prepare-mediapipe.mjs` / `pnpm prepare:mediapipe` menyalin WASM dari paket
+  resmi terpin dan model resmi dari aset prototipe yang sudah diverifikasi ke
+  `public/mediapipe`. SHA-256 model diperiksa sebelum skrip berhasil.
+- `useHandTracking` menjalankan `requestVideoFrameCallback` dengan fallback rAF,
+  membatasi inferensi pada nilai config, mengukur luminans rata-rata setiap satu detik,
+  menangani kegagalan inference, dan membatalkan callback saat dibersihkan.
+- Route `/translator` menyediakan dialog pra-izin, status sesuai `CONTENT.md` D.3, panel
+  kamera navy dengan noise, empat corner bracket signal, scan line, overlay landmark
+  DPR-aware, pilihan kamera, kontrol mirror, panel tips dari `CONTENT.md` I, dan indikator
+  privasi. UI menggunakan token warna proyek, responsif, dan mengaktifkan
+  `data-camera-active` untuk jeda animasi dekoratif.
+- Uji domain meliputi pemetaan state, luminans ternormalisasi, threshold, dan opsi model.
+  E2E Chromium memakai kamera palsu untuk izin, model/landmarker, penghentian track, dan
+  memastikan request selama alur kamera tetap di origin aplikasi.
+
+### 12.2 Provenance aset MediaPipe
+
+- Model: MediaPipe Hand Landmarker full float16 dari URL resmi GCS yang dicatat di skrip;
+  `7.819.105` byte, SHA-256
+  `fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1`; lisensi Apache-2.0.
+- WASM: `vision_wasm_internal.js` dan `vision_wasm_internal.wasm` dari
+  `@mediapipe/tasks-vision@1.5.0`. `LICENSE`, `NOTICE`, dan `provenance.json` turut
+  disalin. Aset berada di `public/mediapipe/` dan di-host sendiri.
+- Dependensi baru: `@mediapipe/tasks-vision@1.5.0`, alasan: runtime HandLandmarker yang
+  sudah dipakai serta diverifikasi pada prototipe Batch 0; diperlukan untuk landmark
+  kamera pada aplikasi final.
+
+### 12.3 Verifikasi
+
+| Perintah / pemeriksaan | Hasil |
+| --- | --- |
+| `pnpm prepare:mediapipe` | Lulus; model 7.819.105 byte dan SHA-256 cocok; WASM lokal disalin |
+| `pnpm format:check` | Lulus |
+| `pnpm lint` | Lulus |
+| `pnpm typecheck` | Lulus (`next typegen` + `tsc --noEmit`) |
+| `pnpm test` | **71/71 lulus** dalam 11 file |
+| `pnpm build` | Lulus; `/translator` statis dan ML tetap dinamis |
+| `pnpm e2e` | **4/4 lulus**, termasuk kamera palsu: alur izin, status tangan belum terlihat, track ended setelah stop, tidak ada request lintas origin |
+| Guardrail `: any`/`as any`, hex di komponen/fitur, `console.log`, TODO/FIXME | 0 temuan |
+
+### 12.4 Yang masih perlu diuji pemilik
+
+1. Uji fisik laptop/ponsel untuk terang dan redup, serta Safari/Firefox. Threshold `0.18`
+   adalah nilai awal PRD, belum dituning dari perangkat nyata.
+2. Uji buka-tutup halaman kamera 20 kali dan pantau kestabilan memori/track.
+3. Konfirmasi performa muat model 4G dan FPS perangkat menengah; bukan hasil yang bisa
+   disimpulkan dari E2E kamera palsu.
+4. Model HandLandmarker + WASM self-hosted berukuran lebih besar dari target ukuran
+   classifier (classifier sendiri belum ada dan ditunda ke Batch 5).
+
+Batch 4 berhenti di sini. Tidak ada commit/push, dan Batch 5 belum dimulai.
+

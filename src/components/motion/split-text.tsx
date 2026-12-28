@@ -14,6 +14,7 @@ interface SplitTextProps {
   emphasis?: readonly string[];
   delay?: number;
   className?: string;
+  immediate?: boolean;
 }
 
 export function SplitText({
@@ -23,22 +24,34 @@ export function SplitText({
   emphasis = [],
   delay = 0,
   className,
+  immediate = false,
 }: SplitTextProps) {
   const words = text.split(/\s+/).filter(Boolean);
+  // aria-label hanya sah pada elemen dengan peran yang mendukung penamaan
+  // (mis. heading). Untuk span, teks asli disediakan sebagai teks sr-only.
+  const canLabelContainer = Tag === "h1" || Tag === "h2" || Tag === "h3";
 
   if (by === "letter") {
     return (
-      <Tag className={cn("inline-block", className)} aria-label={text}>
+      <Tag
+        className={cn("inline-block", className)}
+        aria-label={canLabelContainer ? text : undefined}
+      >
+        {canLabelContainer ? null : <span className="sr-only">{text}</span>}
         {Array.from(text).map((character, index) =>
           character === " " ? (
             <span key={`space-${index}`} aria-hidden="true" className="inline-block w-[0.25em]" />
+          ) : immediate ? (
+            <span key={`${character}-${index}`} aria-hidden="true" className="inline-block">
+              {character}
+            </span>
           ) : (
             <motion.span
               key={`${character}-${index}`}
               aria-hidden="true"
               className="inline-block"
-              initial={{ opacity: 0, y: "0.6em" }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ y: "0.6em" }}
+              whileInView={{ y: 0 }}
               viewport={{ once: true, amount: 0.4 }}
               transition={{
                 duration: motionTokens.duration.normal,
@@ -55,46 +68,41 @@ export function SplitText({
   }
 
   return (
-    <Tag className={cn("inline-block", className)} aria-label={text}>
+    <Tag
+      className={cn("inline-block", className)}
+      aria-label={canLabelContainer ? text : undefined}
+    >
+      {canLabelContainer ? null : <span className="sr-only">{text}</span>}
       {words.map((word, index) => {
         const isEmphasized = emphasis.includes(word);
 
         return (
-          <motion.span
+          <span
             key={`${word}-${index}`}
             aria-hidden="true"
             className={cn(
               "inline-flex overflow-hidden pb-[0.08em] align-bottom",
               index < words.length - 1 && "mr-[0.24em]",
             )}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.4 }}
-            variants={{
-              hidden: { opacity: 0 },
-              visible: {
-                opacity: 1,
-                transition: { duration: motionTokens.duration.fast },
-              },
-            }}
           >
-            <motion.span
-              className={cn("inline-block", isEmphasized && "italic")}
-              variants={{
-                hidden: { y: "110%" },
-                visible: {
-                  y: 0,
-                  transition: {
-                    duration: motionTokens.duration.normal,
-                    ease: motionTokens.ease,
-                    delay: delay + index * motionTokens.stagger,
-                  },
-                },
-              }}
-            >
-              {word}
-            </motion.span>
-          </motion.span>
+            {immediate ? (
+              <span className={cn("inline-block", isEmphasized && "italic")}>{word}</span>
+            ) : (
+              <motion.span
+                className={cn("inline-block", isEmphasized && "italic")}
+                initial={{ y: "0.5em" }}
+                whileInView={{ y: 0 }}
+                viewport={{ once: true, amount: 0.4 }}
+                transition={{
+                  duration: motionTokens.duration.normal,
+                  ease: motionTokens.ease,
+                  delay: delay + index * motionTokens.stagger,
+                }}
+              >
+                {word}
+              </motion.span>
+            )}
+          </span>
         );
       })}
     </Tag>

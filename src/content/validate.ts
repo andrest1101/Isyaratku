@@ -4,6 +4,8 @@ import { siteContentSchema } from "@/content/id/site.schema";
 import { commonContent } from "@/content/id/common";
 import { landingContent } from "@/content/id/landing";
 import { siteContent } from "@/content/id/site";
+import { cameraContentSchema } from "@/content/id/camera.schema";
+import { cameraContent } from "@/content/id/camera";
 
 /**
  * Validasi Zod untuk konten yang dipakai landing. Dipanggil dari Server
@@ -14,4 +16,5 @@ export function validateSiteContent(): void {
   siteContentSchema.parse(siteContent);
   commonContentSchema.parse(commonContent);
   landingContentSchema.parse(landingContent);
+  cameraContentSchema.parse(cameraContent);
 }

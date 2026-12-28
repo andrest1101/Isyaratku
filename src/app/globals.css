@@ -241,3 +241,17 @@ html[data-camera-active="true"] [data-decorative="true"] * {
     outline-color: var(--ink);
   }
 }
+
+/* Scan line khas bingkai kamera; hanya transform yang dianimasikan. */
+@keyframes camera-frame-scan {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.camera-frame-scan {
+  animation: camera-frame-scan 2.4s linear infinite;
+}

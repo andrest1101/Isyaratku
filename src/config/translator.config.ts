@@ -1,5 +1,8 @@
-import { defaultSignSystem } from "@/config/sign-systems";
-
+/**
+ * Konfigurasi translator (nilai awal, dituning di Batch 5 berdasarkan
+ * evaluasi). Sumber: PRD Lampiran A. Batch 4 hanya memakai bagian
+ * `landmarker`, `maxInferenceFps`, dan `lowLightLuminance`.
+ */
 export const translatorConfig = {
   signSystem: defaultSignSystem,
   landmarker: {
@@ -22,3 +25,6 @@ export const translatorConfig = {
     tinggi: { minConfidence: 0.75, stableMs: 400 },
   },
 } as const;
+
+export type TranslatorConfig = typeof translatorConfig;
+import { defaultSignSystem } from "@/config/sign-systems";

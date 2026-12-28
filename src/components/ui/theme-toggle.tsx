@@ -29,7 +29,11 @@ function normalizeTheme(theme: string | undefined): ThemeOption {
   return theme === "light" || theme === "dark" ? theme : "system";
 }
 
-export function ThemeToggle() {
+interface ThemeToggleProps {
+  compact?: boolean;
+}
+
+export function ThemeToggle({ compact = false }: ThemeToggleProps) {
   const { theme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(
     subscribeToMount,
@@ -43,10 +47,14 @@ export function ThemeToggle() {
         type="button"
         disabled
         aria-label={commonContent.theme.label}
-        className="inline-flex min-h-12 items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-medium text-fg opacity-70"
+        className={
+          compact
+            ? "inline-flex size-12 items-center justify-center rounded-pill border border-border bg-surface text-fg opacity-70"
+            : "inline-flex min-h-12 items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-medium text-fg opacity-70"
+        }
       >
         <Monitor aria-hidden="true" size={18} strokeWidth={1.75} />
-        <span>{commonContent.theme.label}</span>
+        {compact ? null : <span>{commonContent.theme.label}</span>}
       </button>
     );
   }
@@ -62,10 +70,14 @@ export function ThemeToggle() {
       type="button"
       onClick={() => setTheme(nextTheme)}
       aria-label={`${commonContent.theme.label}: ${currentLabel}. ${commonContent.theme.changeHint}`}
-      className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-medium text-fg hover:border-signal hover:bg-surface-2"
+      className={
+        compact
+          ? "inline-flex size-12 cursor-pointer items-center justify-center rounded-pill border border-border bg-surface text-fg hover:border-signal hover:bg-surface-2"
+          : "inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-medium text-fg hover:border-signal hover:bg-surface-2"
+      }
     >
       <CurrentIcon aria-hidden="true" size={18} strokeWidth={1.75} />
-      <span>{currentLabel}</span>
+      {compact ? null : <span>{currentLabel}</span>}
     </button>
   );
 }

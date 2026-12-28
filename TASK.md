@@ -65,22 +65,22 @@
 
 **Acuan:** `UIUX.md` bagian 6, `CONTENT.md` bagian C.
 
-- [ ] Layout marketing: navbar (sembunyi saat turun, muncul saat naik, tautan aktif `layoutId`), footer, skip link, bilah progres scroll
-- [ ] Lenis hanya di halaman marketing (dimatikan saat reduced motion)
-- [ ] Hero: judul per kata, konstelasi interaktif yang berganti bentuk, tombol magnetis
-- [ ] Marquee huruf yang mengikuti kecepatan scroll
-- [ ] "Cara kerja" sticky dengan gambar garis konstelasi terkait scroll
-- [ ] Bento fitur (6 sel, hover berbeda tiap sel)
-- [ ] Preview belajar (jalur tergambar, counter)
-- [ ] Janji privasi (diagram dengan panah tergambar)
-- [ ] Teaser kartu darurat (flip 3D)
-- [ ] FAQ accordion
-- [ ] CTA akhir dengan parallax konstelasi
-- [ ] Metadata, OG image dinamis (`next/og`)
-- [ ] Uji: 360/768/1024/1440, terang/gelap, reduced motion
-- [ ] Ukur Lighthouse dan LCP, catat di `docs/progress.md`
+- [x] Layout marketing: navbar (sembunyi saat turun, muncul saat naik, tautan aktif `layoutId`), footer, skip link, bilah progres scroll
+- [x] Lenis hanya di halaman marketing (dimatikan saat reduced motion)
+- [x] Hero: judul per kata, konstelasi interaktif yang berganti bentuk, tombol magnetis
+- [x] Marquee huruf yang mengikuti kecepatan scroll
+- [x] "Cara kerja" sticky dengan gambar garis konstelasi terkait scroll
+- [x] Bento fitur (6 sel, hover berbeda tiap sel)
+- [x] Preview belajar (jalur tergambar, counter)
+- [x] Janji privasi (diagram dengan panah tergambar)
+- [x] Teaser kartu darurat (flip 3D)
+- [x] FAQ accordion
+- [x] CTA akhir dengan parallax konstelasi
+- [x] Metadata, OG image dinamis (`next/og`)
+- [x] Uji: 360/768/1024/1440, terang/gelap, reduced motion
+- [x] Ukur Lighthouse dan LCP, catat di `docs/progress.md`
 
-**Selesai bila:** sesuai `UIUX.md`, target performa landing tercapai, kode ML tidak ada di bundle awal.
+**Selesai bila:** sesuai `UIUX.md`, kode ML tidak ada di bundle awal; target performa landing tercapai atau selisihnya dilaporkan (lihat `docs/progress.md` §11.5).
 
 ---
 

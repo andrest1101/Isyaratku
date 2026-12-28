@@ -960,9 +960,9 @@ commit/push.
 Pemilik mengusulkan pilot awal 1–3 relawan dengan 10–20 sampel per huruf. Ini lebih kecil
 dari target awal 5–10 relawan yang tercatat di §1.4, sehingga diperlakukan sebagai **pilot**,
 bukan bukti evaluasi generalisasi signer. Transformasi fitur numerik sudah dibekukan sebagai
-`1.0-pilot`; daftar kelas statis/dynamic masih memerlukan tinjauan. Sampai ada data nyata,
-tidak ada model produksi atau evaluasi akurasi yang dapat dilaporkan. Artefak sintetis Batch
-0 bukan model produk.
+`1.0-pilot`; daftar kelas statis/dynamic masih memerlukan tinjauan. Dataset pilot sekarang
+tersedia, tetapi tidak cukup untuk model produksi atau evaluasi generalisasi. Artefak
+sintetis Batch 0 bukan model produk.
 
 ---
 
@@ -997,10 +997,38 @@ tidak ada model produksi atau evaluasi akurasi yang dapat dilaporkan. Artefak si
   bukan data atau pose BISINDO.
 - E2E production memeriksa `/dev/collect` tetap 404 pada build production.
 
-### 13.2 Belum dikerjakan / diblokir
+### 13.2 Status dataset pilot
 
-- Belum ada dataset sampel nyata; training, evaluasi per signer, laporan akurasi,
-  `meta.json`, ekspor TF.js produksi, dan `reference-poses.json` belum dibuat.
+- Pemilik menyediakan `ml/datasets/bisindo/pilot-01/pilot-01.json`: **452 sampel**, A–Z
+  **412**, `netral` **40**, **1 signer** (`pilot-01`). Hitungan A–Z per kelas tersedia di
+  laporan `ml/reports/pilot-01-diagnostic.json`.
+- Seluruh 452 sampel memiliki kondisi **terang/dekat/polos**. Rentang waktunya sekitar 82
+  menit, tetapi tidak ada `sessionId` dan tidak ada bukti sesi independen.
+- Semua sampel `needs_owner_content`; `trainingAllowed: false` tetap tidak berubah. Pemilik
+  mengotorisasi eksperimen teknis lokal melalui CLI override eksplisit, bukan izin training
+  produk.
+- Eksperimen menggunakan split acak berstrata per sampel (70/15/15), bukan split signer atau
+  sesi. Karena sampel berasal dari signer/rentang yang sama, metrik test diagnostik rentan
+  leakage. Ini **bukan** akurasi test representatif atau generalisasi.
+
+### 13.3 Eksperimen training lokal (diagnostik pipeline saja)
+
+- `ml/train_pilot.py` menolak berjalan tanpa `--allow-experimental-training`, memvalidasi
+  dataset, memakai seed tetap, melatih MLP 131→128→64→27, menghitung top-1,
+  precision/recall/F1 per kelas dan confusion matrix, lalu mengekspor Keras + TF.js.
+- Artefak lokal: `ml/experiments/pilot-01/artifacts/` (`pilot-model.h5`, TF.js model/shard,
+  `meta.json`). Folder artifacts di-ignore Git. Tidak ada koneksi ke translator/UI.
+- Laporan agregat: `ml/reports/pilot-01-diagnostic.json`; berisi checksum sumber, split,
+  hitungan, metrik, konfigurasi, dan batas klaim, tanpa salinan landmark.
+- Hasil run: split train **315**, validation **60**, test diagnostik **77**. Top-1 diagnostik
+  **0,8831**, macro precision **0,9070**, macro recall **0,8938**, macro F1 **0,8927**.
+  Angka tersebut hanya menunjukkan pipeline menghasilkan metrik; tidak boleh dipakai sebagai
+  klaim akurasi BISINDO karena leakage dan dataset sangat terbatas.
+- Label kelas di laporan mengikuti kandidat pemilik; tidak ada kelas yang dinyatakan
+  tervalidasi. `netral` adalah pose non-BISINDO acak dan mungkin tidak mewakili penggunaan.
+
+### 13.4 Belum dikerjakan / diblokir
+
 - Belum ada classifier/useTranslator atau UI output translator. Tidak ada prediksi palsu.
 - Kelas pilot belum ditinjau dan flag `dynamic` belum ditetapkan komunitas/pemilik. Label
   saat ini tidak boleh dianggap sebagai kelas produk.
@@ -1008,10 +1036,10 @@ tidak ada model produksi atau evaluasi akurasi yang dapat dilaporkan. Artefak si
   kestabilannya lintas perangkat. Stabil bukan berarti pose benar atau label terverifikasi.
 - Pilot 1–3 signer adalah target terbatas yang berbeda dari catatan lama 5–10 signer;
   perlakukan sebagai pilot saja dan jangan klaim generalisasi.
-- Evaluasi model dan uji H-A-L-O baru dapat dilanjutkan setelah data cukup, kelas disetujui,
-  dan data bisa dipisah berdasarkan signer tanpa mencampur signer antar split.
+- Model produksi, evaluasi lintas signer, `reference-poses.json`, dan uji H-A-L-O tetap
+  menunggu label ditinjau, sesi/kondisi lebih beragam, signer tambahan, dan validasi manual.
 
-### 13.3 Verifikasi
+### 13.5 Verifikasi
 
 | Perintah / pemeriksaan | Hasil |
 | --- | --- |
@@ -1019,8 +1047,9 @@ tidak ada model produksi atau evaluasi akurasi yang dapat dilaporkan. Artefak si
 | `pnpm lint` | Lulus |
 | `pnpm typecheck` | Lulus |
 | `pnpm test` | **87/87 lulus** dalam 15 file |
-| `python -m unittest discover -s ml/tests -v` | **3/3 lulus**; Python memakai fixture yang sama dengan TypeScript dan menguji format objek collector |
-| `python -m ml.validate_dataset ml/datasets/bisindo/pilot-01/pilot-01.json` | Lulus: 1 sampel, 1 label, 1 signer; `trainingAllowed=false` |
+| `python -m unittest discover -s ml/tests -v` | **6/6 lulus**; mencakup parity fitur, validasi dataset, split deterministik, metrik, dan override training |
+| `python -m ml.validate_dataset ml/datasets/bisindo/pilot-01/pilot-01.json` | Lulus: 452 sampel, 27 label, 1 signer; `trainingAllowed=false` |
+| `ml/.venv/Scripts/python.exe -m ml.train_pilot --allow-experimental-training` | Lulus; 452 sampel, TF.js diekspor ke folder eksperimen; metrik diagnostik saja |
 | `pnpm build` | Lulus; route `/dev/collect` memberi 404 pada production via guard runtime |
 | `pnpm e2e` | **4/4 lulus**, termasuk `/dev/collect` tidak tersedia pada production dan E2E kamera Batch 4 |
 | Guardrail `any`, hex di komponen/fitur, `console.log`, TODO/FIXME | 0 temuan |

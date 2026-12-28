@@ -137,13 +137,13 @@
 - [x] Halaman `/dev/collect`: auto-capture lokal dengan countdown, stability gate, satu sampel per pose, jeda/berhenti, target sesi 10, dan hapus sampel; hanya development, tanpa gambar, label kandidat dan ekspor memblokir training
 - [x] Validator JSON pilot lokal: skema, BISINDO, signer ID, kondisi, fitur 131 finite dan konsistensi fitur-landmark
 - [x] Draf formulir persetujuan relawan dan protokol pengumpulan (variasi cahaya, jarak, latar); wajib ditinjau pemilik sebelum dipakai
-- [ ] Skrip latih (MLP kecil), pembagian data berdasarkan penanda isyarat
-- [ ] Skrip evaluasi: akurasi top-1, presisi/recall per huruf, confusion matrix
-- [ ] Skrip ekspor ke TF.js + `meta.json` (versi model, daftar kelas)
+- [x] Skrip MLP dan split train/validation/test diagnostik berstrata per sampel; bukan split signer/sesi dan metrik rentan leakage
+- [x] Laporan diagnostik top-1, precision/recall/F1 per kelas, dan confusion matrix; bukan evaluasi representatif
+- [x] Ekspor TF.js + `meta.json` eksperimen di `ml/experiments/pilot-01/artifacts/`; tidak dipakai production
 - [ ] Hitung `reference-poses.json` (untuk hint P1)
-- [ ] `ml/README.md`: cara mereproduksi dari nol
+- [x] `ml/README.md`: cara menjalankan validasi dan eksperimen lokal dengan override eksplisit
 
-**Catatan data:** pilot 1–3 relawan dengan 10–20 sampel per huruf hanya boleh disebut pilot. Evaluasi wajib memisahkan data berdasarkan penanda isyarat; jumlah signer pilot mungkin tidak cukup untuk set train/validasi/test yang representatif. Jangan membuat data, kelas, flag `dynamic`, model, atau hasil evaluasi palsu.
+**Catatan data:** pilot saat ini hanya satu signer dan satu kondisi. Split diagnostik berstrata per sampel bukan evaluasi independen dan dapat bocor. Data/label tetap kandidat, `trainingAllowed: false`; eksperimen lokal memerlukan override dan tidak boleh diklaim sebagai generalisasi atau produk. Evaluasi lanjutan harus split berdasarkan signer/sesi yang benar-benar independen. Jangan membuat data, kelas, flag `dynamic`, model, atau hasil evaluasi palsu.
 
 ---
 

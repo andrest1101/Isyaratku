@@ -1,10 +1,10 @@
 # Pipeline ML — IsyaratKu
 
-Pipeline Batch 5 sedang menyiapkan pilot koleksi. **Belum ada dataset terisi atau model
-produksi.** Artefak Batch 0 hanya smoke test ekspor di
+Pipeline Batch 5 mempunyai **dataset pilot 452 sampel**, tetapi belum ada model produksi.
+Eksperimen training lokal hanya diagnostik pipeline; artefak Batch 0 tetap smoke test ekspor di
 [`experiments/export-smoke/`](experiments/export-smoke/), bukan model BISINDO.
 
-## Status Batch 0
+## Fondasi koleksi dan domain
 
 - Spesifikasi fitur: [`docs/ml-notes.md`](../docs/ml-notes.md) v1.0-pilot untuk transformasi
   numerik. Kelas dan flag `dynamic` masih kandidat dan menunggu tinjauan.
@@ -18,6 +18,18 @@ produksi.** Artefak Batch 0 hanya smoke test ekspor di
   ```bash
   python -m ml.validate_dataset path/to/pilot.json
   ```
+
+- Dataset `datasets/bisindo/pilot-01/pilot-01.json`: A–Z 412, `netral` 40, 1 signer
+  (`pilot-01`), dan semua sampel pada kondisi terang/dekat/polos. Semua label masih
+  `needs_owner_content`; file sumber tetap `trainingAllowed: false`.
+- Eksperimen lokal yang diotorisasi pemilik memerlukan override eksplisit:
+
+  ```powershell
+  ml/.venv/Scripts/python.exe -m ml.train_pilot --allow-experimental-training
+  ```
+
+  Untuk mengulang setelah memeriksa artefak yang ada, tambahkan `--overwrite`. JSON sumber
+  tidak pernah diubah. Model tidak dipakai oleh translator dan bukan untuk production.
 
 - Collector memakai countdown 3 detik dan menunggu pose stabil 800 ms sebelum mencatat satu
   sampel. Ia menunggu pelepasan tangan atau perubahan pose sebelum capture berikutnya; target
@@ -47,12 +59,17 @@ Mengapa bukan Python 3.13 + TensorFlow terbaru:
   `--input_format=keras --output_format=tfjs_layers_model` menghasilkan nama bobot yang
   benar. Skrip smoke memakai jalur `.h5`.
 
-## Masih menunggu data/kelas yang disetujui
+## Batas dan pekerjaan lanjutan
 
-- Pelatihan MLP, evaluasi per penanda isyarat, laporan di `ml/reports/`.
-- Ekspor model final + `meta.json` ke `public/models/bisindo/classifier/`.
+- Eksperimen saat ini memakai split acak berstrata per sampel, bukan split signer/sesi.
+  Data berasal dari 1 signer, satu rentang pengambilan sekitar 82 menit, satu kondisi, dan
+  label belum ditinjau. Metrik di `reports/pilot-01-diagnostic.json` hanya diagnostik
+  pipeline; berpotensi leakage dan tidak mengukur generalisasi atau akurasi BISINDO.
+- Evaluasi lebih bermakna memerlukan sesi independen (`sessionId`), variasi kondisi, tinjauan
+  label/flag `dynamic`, dan signer tambahan untuk evaluasi lintas signer.
+- Model production, ekspor ke `public/models/bisindo/classifier/`, dan integrasi translator
+  tetap diblokir sampai gerbang data dan evaluasi yang sesuai dipenuhi.
 - `reference-poses.json` dari sampel yang layak dan label yang ditinjau.
-- Translator production classifier dan hasil uji H-A-L-O.
 
-Jangan menambahkan data isyarat sintetis atau karangan. Pilot 1–3 signer tidak cukup untuk
-klaim akurasi umum; pembagian data evaluasi tetap berdasarkan signer.
+Jangan menambahkan data isyarat sintetis atau karangan. Jangan menyebut eksperimen pilot
+sebagai akurasi representatif atau mengklaim translator sudah berfungsi penuh.

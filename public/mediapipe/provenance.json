@@ -1,0 +1,8 @@
+{
+  "model": "MediaPipe Hand Landmarker (full, float16)",
+  "sourceUrl": "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+  "sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+  "license": "Apache-2.0",
+  "package": "@mediapipe/tasks-vision@1.5.0",
+  "note": "Disalin oleh prototype/scripts/prepare-assets.mjs; bukan aset isyarat produk."
+}

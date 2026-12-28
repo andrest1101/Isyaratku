@@ -2,9 +2,12 @@
 
 ## Status saat ini — 28 Desember 2026
 
-- **Tahap:** Implementasi Batch 4 (Kamera dan Landmark) selesai dan menunggu tinjauan
-  pemilik. Penerimaan akhir masih memerlukan uji perangkat nyata dan siklus buka-tutup
-  halaman 20 kali. Batch 0–3 sudah dikerjakan. Belum ada classifier/dataset/aset isyarat.
+- **Tahap:** Batch 4 (Kamera dan Landmark) **sebagian teruji**; fondasi Batch 5 pilot
+  (koleksi/domain) sedang dikerjakan dan belum selesai. Uji Edge dan Brave berhasil untuk
+  membuka kamera, menampilkan landmark, mencapai status “Siap”, dan mematikan kamera.
+  Penerimaan Batch 4 belum lengkap; uji perangkat, lifecycle/error, performa, dan
+  aksesibilitas masih terbuka. Belum ada dataset berisi, classifier produk, atau aset
+  isyarat.
 - **Cabang kerja:** `dev` (menggantikan `feature/isyaratku-mvp` atas persetujuan pemilik).
   `main` tidak disentuh. Semua perubahan di-commit manual oleh pemilik; agen tidak
   menjalankan `git commit`/`git push`.
@@ -926,15 +929,102 @@ splitting di komponen di bawah lipatan) setelah keputusan pemilik.
 | `pnpm e2e` | **4/4 lulus**, termasuk kamera palsu: alur izin, status tangan belum terlihat, track ended setelah stop, tidak ada request lintas origin |
 | Guardrail `: any`/`as any`, hex di komponen/fitur, `console.log`, TODO/FIXME | 0 temuan |
 
-### 12.4 Yang masih perlu diuji pemilik
+### 12.4 Uji perangkat nyata dan yang masih terbuka
 
-1. Uji fisik laptop/ponsel untuk terang dan redup, serta Safari/Firefox. Threshold `0.18`
-   adalah nilai awal PRD, belum dituning dari perangkat nyata.
-2. Uji buka-tutup halaman kamera 20 kali dan pantau kestabilan memori/track.
-3. Konfirmasi performa muat model 4G dan FPS perangkat menengah; bukan hasil yang bisa
-   disimpulkan dari E2E kamera palsu.
-4. Model HandLandmarker + WASM self-hosted berukuran lebih besar dari target ukuran
-   classifier (classifier sendiri belum ada dan ditunda ke Batch 5).
+Hasil uji parsial yang dilaporkan pemilik setelah implementasi:
 
-Batch 4 berhenti di sini. Tidak ada commit/push, dan Batch 5 belum dimulai.
+- **Microsoft Edge (Chromium):** kamera terbuka, landmark tampil, status “Siap” muncul,
+  dan tombol “Matikan kamera” berfungsi.
+- **Brave (Chromium):** kamera terbuka dan landmark tampil. Pemilik melaporkan alur sama
+  seperti Edge, termasuk kamera dapat dimatikan.
+- Hasil ini hanya mencatat perangkat/browser yang sudah diuji; bukan bukti kompatibilitas
+  lintas browser atau perangkat.
+
+Yang belum diuji:
+
+1. Cahaya terang dan redup; threshold `0.18` masih nilai awal PRD.
+2. Chrome Android, Safari iOS, dan Firefox.
+3. Buka-tutup halaman 20 kali; kestabilan memori dan penghentian semua track.
+4. State izin ditolak, kamera tidak tersedia, kamera dipakai aplikasi lain, dan konteks
+   non-HTTPS.
+5. Waktu muat model pada 4G dan FPS pada perangkat menengah.
+6. Keyboard, `aria-live`, kontras, dan `prefers-reduced-motion`.
+7. Ukuran gabungan HandLandmarker + WASM; classifier produk belum tersedia.
+
+Batch 4 berstatus **sebagian teruji**, bukan selesai penuh. Pemeriksaan otomatis yang
+tercatat di §12.3 tetap lulus; itu tidak menggantikan daftar uji manual di atas. Tidak ada
+commit/push.
+
+### 12.5 Gerbang Batch 5
+
+Pemilik mengusulkan pilot awal 1–3 relawan dengan 10–20 sampel per huruf. Ini lebih kecil
+dari target awal 5–10 relawan yang tercatat di §1.4, sehingga diperlakukan sebagai **pilot**,
+bukan bukti evaluasi generalisasi signer. Transformasi fitur numerik sudah dibekukan sebagai
+`1.0-pilot`; daftar kelas statis/dynamic masih memerlukan tinjauan. Sampai ada data nyata,
+tidak ada model produksi atau evaluasi akurasi yang dapat dilaporkan. Artefak sintetis Batch
+0 bukan model produk.
+
+---
+
+## 13. Batch 5 — Fondasi pilot koleksi dan domain (parsial)
+
+### 13.1 Dibangun pada sesi ini
+
+- `/dev/collect` hanya tersedia di development. Alat membuka kamera/landmarker lokal,
+  meminta konfirmasi operator bahwa persetujuan tertulis sudah didapat di luar aplikasi,
+  dan menyimpan sampel hanya di memori tab. Ekspor JSON dilakukan manual; tidak ada
+  unggahan.
+- Sampel memuat label kandidat A–Z + `netral`, status `needs_owner_content`, ID signer
+  samaran, waktu, ukuran frame, landmark, fitur 131 nilai, dan kondisi cahaya/jarak/latar.
+  Tidak ada gambar/video. JSON menyatakan `trainingAllowed: false`.
+- Ringkasan hitungan per label, validasi ID samaran, unduh JSON, dan hapus sampel sesi.
+- Alur capture diperbarui mengikuti kendala dua tangan: set label/ID/kondisi lebih dahulu,
+  countdown 3 detik, lalu auto-capture satu sampel setelah fitur stabil 800 ms. Capture
+  berikutnya menunggu tangan lepas atau perubahan pose, target 10 sampel per sesi, tersedia
+  jeda/lanjut/berhenti, progres, dan hapus sampel individual. Tidak ada burst buta atau
+  voice command.
+- `ml/validate_dataset.py` memvalidasi ekspor lokal: schema, BISINDO, status kandidat,
+  signer ID, kondisi, 131 fitur finite, landmark valid, dan kesesuaian fitur hasil hitung
+  ulang. Parser Python menerima landmark objek `{x,y,z}`; kontrak JSON dan arti fitur tidak
+  berubah.
+- `ml/collect/PROTOCOL.md` berisi protokol pilot dan formulir consent draf; pemilik harus
+  melengkapi dan menyetujuinya sebelum mengajak relawan.
+- `docs/ml-notes.md` dinaikkan ke `1.0-pilot`: transformasi numerik, penanganan ambiguitas,
+  threshold, dan formula wrist-offset dibekukan untuk pilot saja. Ini tidak memverifikasi
+  bentuk/isyarat maupun flag `dynamic`.
+- `extractFeatures`, `createCommitEngine`, preset sensitivitas, unit test, dan fixture
+  golden bersama TypeScript/Python dibuat. Golden test memakai fixture matematis netral,
+  bukan data atau pose BISINDO.
+- E2E production memeriksa `/dev/collect` tetap 404 pada build production.
+
+### 13.2 Belum dikerjakan / diblokir
+
+- Belum ada dataset sampel nyata; training, evaluasi per signer, laporan akurasi,
+  `meta.json`, ekspor TF.js produksi, dan `reference-poses.json` belum dibuat.
+- Belum ada classifier/useTranslator atau UI output translator. Tidak ada prediksi palsu.
+- Kelas pilot belum ditinjau dan flag `dynamic` belum ditetapkan komunitas/pemilik. Label
+  saat ini tidak boleh dianggap sebagai kelas produk.
+- Threshold stability gate merupakan nilai awal pilot, belum diuji kenyamanan atau
+  kestabilannya lintas perangkat. Stabil bukan berarti pose benar atau label terverifikasi.
+- Pilot 1–3 signer adalah target terbatas yang berbeda dari catatan lama 5–10 signer;
+  perlakukan sebagai pilot saja dan jangan klaim generalisasi.
+- Evaluasi model dan uji H-A-L-O baru dapat dilanjutkan setelah data cukup, kelas disetujui,
+  dan data bisa dipisah berdasarkan signer tanpa mencampur signer antar split.
+
+### 13.3 Verifikasi
+
+| Perintah / pemeriksaan | Hasil |
+| --- | --- |
+| `pnpm format:check` | Lulus |
+| `pnpm lint` | Lulus |
+| `pnpm typecheck` | Lulus |
+| `pnpm test` | **87/87 lulus** dalam 15 file |
+| `python -m unittest discover -s ml/tests -v` | **3/3 lulus**; Python memakai fixture yang sama dengan TypeScript dan menguji format objek collector |
+| `python -m ml.validate_dataset ml/datasets/bisindo/pilot-01/pilot-01.json` | Lulus: 1 sampel, 1 label, 1 signer; `trainingAllowed=false` |
+| `pnpm build` | Lulus; route `/dev/collect` memberi 404 pada production via guard runtime |
+| `pnpm e2e` | **4/4 lulus**, termasuk `/dev/collect` tidak tersedia pada production dan E2E kamera Batch 4 |
+| Guardrail `any`, hex di komponen/fitur, `console.log`, TODO/FIXME | 0 temuan |
+
+Batch 5 tetap **parsial** sampai data, kelas yang ditinjau, training/evaluasi, model
+produksi, dan integrasi translator yang nyata tersedia. Tidak ada commit/push.
 

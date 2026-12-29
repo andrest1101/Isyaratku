@@ -1,0 +1,83 @@
+# Kebutuhan Pemilik — Data, Konten, dan Keputusan (Batch 5–8)
+
+Dokumen ini merangkum apa yang masih perlu disediakan/diputuskan pemilik agar IsyaratKu
+bisa maju dari pilot ke model produksi dan konten lengkap. Agent tidak boleh mengarang
+data isyarat, gambar/video referensi, deskripsi bentuk tangan, flag `dynamic`, urutan unit,
+atau frasa. Semua yang belum tersedia harus tetap berstatus `needs_owner_content`.
+
+## 1. Data untuk classifier produksi
+
+| Kebutuhan | Minimal sekarang | Target ideal | Catatan |
+| --- | --- | --- | --- |
+| Signer independen | 3 signer | 5–10 signer | Saat ini `pilot-01` hanya 1 signer; split `signer` menolak < 3 signer |
+| Sesi per signer | ≥ 3 sesi total, sebaiknya ≥ 2 sesi/signer | multi-sesi per signer | Collector sudah mengisi `sessionId` otomatis per sesi; split `session` menolak < 3 sesi |
+| Sampel per huruf | cukup untuk uji pipeline | bervariasi, jangan hanya 10 | Semua A–Z + `netral`; `dynamic` dan dua tangan perlu dicatat terpisah |
+| Variasi kondisi | terang/dekat/polos (pilot) | terang & redup, dekat & jauh, latar polos & ramai | Kondisi dicatat per sampel di collector |
+| Persetujuan & lisensi | tertulis di luar aplikasi | formulir `ml/collect/PROTOCOL.md` ditinjau & ditandatangani | Simpan bukti persetujuan terpisah dari dataset |
+| Izin training | saat ini `trainingAllowed: false` | ubah ke `true` hanya setelah tinjauan label & izin | Jangan diubah sebelum ada persetujuan eksplisit |
+
+Catatan penting:
+
+- `pilot-01.json` (452 sampel, 1 signer, 82 menit, tanpa `sessionId`, `trainingAllowed: false`)
+  tetap hanya untuk diagnostik pipeline. Jangan menambah data sintetis/karangan.
+- Untuk data baru, jalankan `python -m ml.validate_dataset <file>` sebelum training.
+- Evaluasi representatif wajib memakai split grup (`--split-by signer` atau `--split-by session`)
+  dan melaporkan metrik per signer/sesi; angka split acak per sampel bukan klaim akurasi.
+
+## 2. Tinjauan label & kelas
+
+- Konfirmasi daftar kelas statis A–Z dan definisi `netral` (pose apa yang dianggap netral,
+  bukan sekadar contoh acak pilot).
+- Tetapkan huruf yang `dynamic` (perlu gerakan) agar dikecualikan dari classifier statis dan
+  ditampilkan "lihat peragaan".
+- Tetapkan huruf yang membutuhkan dua tangan dan kebutuhan posisi slot Left/Right.
+- Tinjau ulang semua label pilot; ubah status konten dari `needs_owner_content` hanya jika
+  deskripsi/aset berasal dari pemilik atau sumber terverifikasi dengan `source`, `license`,
+  dan `reviewedBy`.
+- Tetapkan siapa yang menjadi `reviewedBy` dan bagaimana bukti tinjauan disimpan.
+
+## 3. Artefak model produksi
+
+Saat data dan evaluasi sudah memenuhi gerbang:
+
+1. Latih dan evaluasi dengan split grup; simpan laporan di `ml/reports/` (metrik, cakupan
+   grup per split, batas klaim).
+2. Tuning parameter commit engine (`minConfidence`, `stableMs`, `repeatHoldMs`,
+   `noHandSpaceMs`, preset sensitivitas) berdasarkan data evaluasi, bukan perkiraan.
+3. Ekspor TF.js ke `public/models/bisindo/classifier/` (`model.json`, shard, `meta.json`).
+4. `meta.json` wajib lolos `parseClassifierMeta`: `signSystem: "bisindo"`,
+   `trainingAllowed: true`, `notForProduction: false`, `labelsReviewed: true`,
+   `signerCount >= 3`, `inputDim: 131`, `outputDim` cocok dengan `outputLabels` unik,
+   `datasetSha256` 64 hex. Bila belum ada, `/translator` tetap menampilkan
+   "Model produksi belum tersedia" tanpa fallback pilot.
+5. Uji H-A-L-O dan uji perangkat nyata sebelum rilis.
+
+## 4. Konten & aset Batch 6–8
+
+- **Kamus/abjad**: deskripsi bentuk tangan, gambar/video peragaan, sumber, lisensi,
+  peninjau untuk setiap huruf; entri tanpa aset tetap memakai fallback "Peragaan menyusul".
+- **Belajar**: urutan unit, prasyarat unlock, isi pelajaran per huruf, `reference-poses.json`
+  untuk mesin petunjuk (hanya dari sampel/pose yang layak dan ditinjau), daftar frasa latihan.
+- **Darurat**: daftar frasa resmi dari pemilik/bahasa yang diverifikasi; jangan mengarang frasa.
+- **Teks-ke-isyarat**: daftar kosakata yang didukung dan aset peragaannya.
+- **Panduan/Tentang/Privasi**: konten final dan keputusan klaim yang boleh ditulis.
+
+## 5. Keputusan produk/UI yang masih terbuka
+
+- Cara bantuan untuk state `ditolak`: saat ini tombol coba lagi memakai alur izin kamera;
+  bila diinginkan tautan/penjelasan "Lihat caranya" terpisah, tambahkan teks resmi di
+  `CONTENT.md` §D.3/§D.4.
+- Perilaku kamera depan/belakang di ponsel (default `facingMode: "user"` sudah dipakai;
+  perlu keputusan bila ingin tombol ganti kamera khusus).
+- Apakah TTS perlu pilihan suara/bahasa selain `id-ID`.
+- Persetujuan target performa (LCP mobile, FPS minimum) setelah uji perangkat nyata;
+  gunakan `docs/device-test-checklist.md` untuk mencatat hasil.
+
+## 6. Status teknis yang sudah siap menunggu data
+
+- Adapter classifier produksi + validasi `meta.json` tanpa fallback pilot.
+- Hook `useTranslator` (smoothing + commit engine + single-flight inference) dan UI
+  `/translator` lengkap dengan state jujur model belum tersedia.
+- `/dev/collect` mencatat `sessionId`; tooling Python mendukung `--split-by signer|session`.
+- Landing berada di bawah anggaran JS awal (< 150 KB gzip) dan pengukuran lokal LCP mobile
+  berada di bawah 2,5 s dengan throttling; tetap perlu verifikasi Lighthouse di perangkat/CI.

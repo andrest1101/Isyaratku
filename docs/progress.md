@@ -1057,3 +1057,144 @@ sintetis Batch 0 bukan model produk.
 Batch 5 tetap **parsial** sampai data, kelas yang ditinjau, training/evaluasi, model
 produksi, dan integrasi translator yang nyata tersedia. Tidak ada commit/push.
 
+### 13.6 Tester browser eksperimen (development-only)
+
+- `/dev/translator-test` memuat LayersModel TF.js dan `meta.json` dari artefak lokal pilot
+  melalui endpoint Node development-only dengan nama file allowlist. Route halaman dan
+  endpoint sama-sama 404 di production; artefak tetap di `ml/`, tidak disalin ke `public/`
+  atau `public/models/`.
+- Kamera, landmark, ekstraksi fitur, inferensi, prediksi frame, dan commit teks berjalan di
+  browser. Halaman menampilkan skor softmax (bukan skor keyakinan yang terkalibrasi), teks
+  bebas hasil commit engine, reset/clear, serta spot-check target mandiri A–Z/`netral`.
+  Spot-check hanya membandingkan label pilihan pengguna dengan prediksi live yang stabil;
+  bukan evaluasi independen atau pengganti tinjauan label.
+- Metadata memperlihatkan versi model, jumlah signer, kondisi, status label belum ditinjau,
+  dan `notForProduction`. Banner menyebut jelas satu signer, satu kondisi, potensi leakage,
+  bukan akurasi representatif, dan bukan production. Halaman terpisah; tidak mengubah atau
+  menghubungkan route `/translator`.
+- Dependency `@tensorflow/tfjs@4.22.0` ditambahkan untuk memuat dan menjalankan artefak
+  TF.js hasil ekspor di tester browser. Import TF.js hanya dilakukan secara dinamis di
+  halaman tester, bukan landing bundle. Alasan: menguji jalur ekspor/inferensi browser yang
+  sebelumnya belum diverifikasi.
+- Smoke test pada server development: halaman tester terbuka tanpa error browser; endpoint
+  metadata/model/shard menjawab 200 dan berisi modelVersion/27 label; nama file di luar
+  allowlist menjawab 404. E2E production memastikan halaman tester dan endpoint metadata
+  sama-sama 404. Ini memverifikasi pemuatan artefak dan guard route, bukan inferensi kamera
+  dengan tangan nyata atau akurasi model.
+
+### 13.7 Verifikasi tester development
+
+| Perintah / pemeriksaan | Hasil |
+| --- | --- |
+| `pnpm format:check` | Lulus |
+| `pnpm lint` | Lulus |
+| `pnpm typecheck` | Lulus |
+| `pnpm test` | **90/90 lulus** dalam 16 file |
+| `pnpm build` | Lulus; halaman dev-only dan endpoint artifact dinamis terbangun |
+| `pnpm e2e` | **4/4 lulus**; page dan endpoint tester tidak tersedia di production |
+| Dev browser smoke test | Halaman 200 tanpa page error; metadata/model/shard 200; file tidak di-allowlist 404 |
+
+---
+
+## 14. Batch 5 — Integrasi translator dan perbaikan teknis (model produksi tetap diblokir)
+
+Catatan: pernyataan di §13.4 bahwa belum ada classifier/useTranslator/UI translator sudah
+digantikan oleh bagian ini. Model produksi dan pengenalan huruf di `/translator` tetap
+belum tersedia sampai data, tinjauan label, dan evaluasi yang layak tersedia.
+
+### 14.1 Dibangun pada sesi ini
+
+- **Domain translator:** `classifier.ts` (validasi fitur, pemilihan prediksi teratas, label
+  keyakinan Yakin/Ragu/Tidak yakin), `result-text.ts` (tambah spasi manual, hapus karakter,
+  penggabungan event commit, deskripsi pengumuman), `shortcuts.ts` (pemetaan pintasan
+  Spasi/Backspace/C/Esc dan pengecualian target input). Semua diuji unit.
+- **Adapter classifier produksi:** `src/lib/ml/classifier-meta.ts` memvalidasi `meta.json`
+  dengan Zod: `signSystem` BISINDO, `inputDim: 131`, `outputDim` = jumlah label unik,
+  `trainingAllowed: true`, `notForProduction: false`, `labelsReviewed: true`,
+  `signerCount >= 3`, dan `datasetSha256` 64 hex. `src/lib/ml/classifier.ts` memuat
+  `/models/<sistem>/classifier/meta.json` (`no-store`); 404 menjadi `unavailable`, tanpa
+  fallback ke artefak pilot. TF.js diimpor dinamis setelah metadata valid, topologi model
+  dicocokkan dengan metadata, tensor dibersihkan (`tf.tidy` + `dispose`), dan `dispose()`
+  idempoten. Metadata pilot/eksperimen selalu ditolak.
+- **Hook translator:** `use-model-classifier` (state loading/ready/unavailable/error, retry,
+  dispose saat unmount), `use-speech` (deteksi `speechSynthesis`, `id-ID`, tanpa audio
+  otomatis, fallback visual), `use-translator-camera` (kamera + HandLandmarker, pencegahan
+  mulai ganda/pembatalan saat stop, `data-camera-active`, cleanup track/landmarker), dan
+  `use-translator` (landmark -> fitur -> classifier single-flight -> commit engine, reset
+  engine saat model/sensitivitas berubah, pengumuman huruf, aksi teks).
+- **UI `/translator`:** `translator-workspace`, `translator-stage`, `confidence-meter`,
+  `result-panel`, `model-status-notice`, dan `translator-settings`. Layout dua kolom desktop
+  dan tumpuk mobile, bingkai kamera 4:3 + overlay landmark, meter keyakinan dengan ikon dan
+  teks (bukan warna saja), tombol Spasi/Hapus/Bersihkan/Salin/Baca, umpan balik "Tersalin",
+  pesan gagal salin, fallback TTS, pengaturan sensitivitas/kamera/mirror, tips, bantuan
+  pintasan, layar penuh dengan fallback CSS, toolbar mobile lengket dengan area aman,
+  `aria-live="polite"` untuk huruf yang di-commit, dan satu `role="status"` untuk state
+  kamera. Saat `meta.json` belum ada, UI menampilkan "Model produksi belum tersedia" secara
+  jujur; kamera dan landmark tetap dapat dicoba, tetapi tidak ada prediksi huruf.
+  `src/features/camera/ui/camera-workspace.tsx` lama dihapus dan digantikan.
+- **Konten:** `translator.ts`/`translator.schema.ts` + validasi di `validate.ts`; teks
+  `memuat-model` menyebut "Hanya sekali, lalu tersimpan." sesuai `CONTENT.md` §D.3;
+  `ModelLoader` tidak lagi memakai `role="status"` agar status utama unik. Konten diuji
+  terhadap schema, klaim terlarang, emoji, dan kelengkapan pintasan.
+- **Collector & tooling ML:** sampel collector baru wajib memiliki `sessionId`
+  (`sesi-<base36>-<base36>`) yang di-reset saat sesi baru. Validator Python menerima dataset
+  lama tanpa `sessionId` dan melaporkan jumlah sesi/sampel lama. `ml/splits.py` menyediakan
+  split grup deterministik/disjoint untuk signer/sesi; `ml/train_pilot.py` menambah
+  `--split-by diagnostic-sample|signer|session`, menolak split signer < 3 signer atau sesi
+  < 3 sesi, dan mencatat metode/field/peringatan di laporan. Mode default tetap
+  `diagnostic-sample` agar laporan pilot lama dapat direproduksi; tidak ada angka baru yang
+  diklaim. Split grup memprioritaskan pengisian ketiga split agar tidak ada split kosong.
+- **Performa kamera:** `useHandTracking` tidak lagi memicu re-render per frame untuk
+  landmark; overlay `LandmarkCanvas` digambar imperatif lewat subscription + rAF,
+  `requestVideoFrameCallback` dengan fallback rAF, sampel luminans 1 detik dengan kanvas
+  kecil reuse (maks 64 px), dan `ResizeObserver`/`MutationObserver` tema. Refactor ini
+  menjaga perilaku lifecycle dan tetap kompatibel dengan `/dev/collect` serta
+  `/dev/translator-test`.
+- **Tes:** unit domain/adapter/hook/komponen, test konten, dan E2E translator baru
+  (state model jujur, tidak ada request pilot/pihak ketiga, kontrol aksesibel, sensitivitas,
+  tips, bantuan pintasan).
+- **Dokumentasi pemilik:** `docs/owner-requirements.md` (kebutuhan data/konten/keputusan) dan
+  `docs/device-test-checklist.md` (checklist uji perangkat nyata Batch 4 + translator).
+  `ml/README.md` diperbarui untuk `sessionId` dan `--split-by`.
+
+### 14.2 Asumsi dan keputusan
+
+- Satu dependensi ditambahkan: `@tensorflow/tfjs@4.22.0`, karena stack proyek menetapkan
+  TF.js sebagai runtime classifier di browser (WebGL, fallback CPU). Paket ini hanya diimpor
+  dinamis setelah `meta.json` produksi valid sehingga tidak masuk bundel awal `/translator`.
+  Tidak ada perubahan pada `trainingAllowed` data pilot dan tidak ada koneksi model pilot ke
+  `/translator` production.
+- `signerCount >= 3` ditegakkan di metadata produksi sebagai pengaman tambahan agar artefak
+  satu-signer tidak dapat lolos hanya dengan mengubah flag.
+- Kamera dan landmark boleh aktif tanpa model produksi; prediksi dan commit tidak berjalan
+  tanpa classifier sehingga tidak ada teks palsu.
+- Split `diagnostic-sample` dipertahankan sebagai default hanya untuk reproduksi pilot;
+  evaluasi representatif wajib memakai `--split-by signer` atau `--split-by session`.
+- Batch 6 (`learn`) dan konten/aset Batch 6–8 tidak disentuh.
+
+### 14.3 Verifikasi
+
+| Perintah / pemeriksaan | Hasil |
+| --- | --- |
+| `pnpm format:check` | Lulus |
+| `pnpm lint` | Lulus |
+| `pnpm typecheck` | Lulus |
+| `pnpm test` | **142/142 lulus** dalam 25 file |
+| `pnpm build` | Lulus (route production: `/`, `/translator`, `/dev/...` 404-guarded) |
+| `pnpm e2e` | **6/6 lulus** (termasuk alur kamera dan dua tes translator baru) |
+| `python -m unittest discover -s ml/tests -v` (venv) | **10/10 lulus** |
+| `python -m ml.validate_dataset ml/datasets/bisindo/pilot-01/pilot-01.json` | Lulus: 452 sampel, 27 label, 1 signer, 0 sesi lama; `trainingAllowed=false` |
+| `python -m ml.train_pilot --help` | Opsi `--split-by {diagnostic-sample,signer,session}` tersedia |
+| Guardrail `any`, hex di `src/components`/`src/features`, `console.log`, TODO/FIXME | 0 temuan |
+| Bundle awal `/` (chunk terdaftar manifest, gzip) | **115,8 KB** (< 150 KB) |
+| Bundle awal `/translator` (chunk terdaftar manifest, gzip) | **138,5 KB**; TF.js/MediaPipe tidak di bundel awal |
+| Pengukuran lokal LCP `/` (Playwright/CDP, mobile 390 px, CPU 4x, Slow 4G) | LCP = FCP **1,96 dtk**; bukan pengganti Lighthouse/uji perangkat nyata |
+
+### 14.4 Masih diblokir
+
+- Dataset multi-signer/multi-sesi dengan variasi kondisi, tinjauan label dan flag `dynamic`,
+  izin `trainingAllowed: true`, evaluasi lintas signer/sesi, tuning threshold berbasis
+  evaluasi, serta ekspor `public/models/bisindo/classifier/`.
+- Uji perangkat nyata dan Lighthouse resmi (checklist disiapkan di
+  `docs/device-test-checklist.md`).
+- Konten dan aset Batch 6–8 (lihat `docs/owner-requirements.md`).

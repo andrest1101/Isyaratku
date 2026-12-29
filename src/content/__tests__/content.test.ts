@@ -7,6 +7,10 @@ import { landingContent } from "@/content/id/landing";
 import { landingContentSchema } from "@/content/id/landing.schema";
 import { siteContent } from "@/content/id/site";
 import { siteContentSchema } from "@/content/id/site.schema";
+import { cameraContent } from "@/content/id/camera";
+import { cameraContentSchema } from "@/content/id/camera.schema";
+import { translatorContent } from "@/content/id/translator";
+import { translatorContentSchema } from "@/content/id/translator.schema";
 
 const requiredTokens = [
   "--bg",
@@ -135,5 +139,58 @@ describe("landing content", () => {
     ];
 
     expect(hrefs.every((href) => href.startsWith("/"))).toBe(true);
+  });
+});
+
+describe("translator and camera content", () => {
+  it("validates translator and camera content with their Zod schemas", () => {
+    expect(() => translatorContentSchema.parse(translatorContent)).not.toThrow();
+    expect(() => cameraContentSchema.parse(cameraContent)).not.toThrow();
+  });
+
+  it("uses the required Indonesian copy from CONTENT.md section D", () => {
+    expect(translatorContent.page.title).toBe("Pengenal Abjad Jari");
+    expect(translatorContent.page.note).toBe(
+      "IsyaratKu mengenali abjad jari. Alat ini bukan pengganti juru bahasa isyarat.",
+    );
+    expect(translatorContent.actions).toMatchObject({
+      space: "Spasi",
+      backspace: "Hapus",
+      clear: "Bersihkan",
+      copy: "Salin",
+      copyDone: "Tersalin",
+      read: "Baca",
+      fullscreen: "Layar penuh",
+    });
+    expect(translatorContent.result.empty).toBe("Hurufnya akan muncul di sini.");
+    expect(translatorContent.result.announcedLetter).toBe("Huruf {letter} ditambahkan.");
+    expect(translatorContent.confidence.labels).toEqual({
+      tinggi: "Yakin",
+      sedang: "Ragu",
+      rendah: "Tidak yakin",
+    });
+    expect(translatorContent.settings.sensitivityHelp).toBe(
+      "Rendah: lebih sedikit salah, lebih lambat. Tinggi: lebih cepat, lebih mudah salah.",
+    );
+    expect(translatorContent.tts.unsupported).toBe(
+      "Perangkatmu belum mendukung suara. Kamu tetap bisa membaca teksnya di layar.",
+    );
+    expect(cameraContent.states["memuat-model"].text).toBe(
+      "Memuat model {percent}%. Hanya sekali, lalu tersimpan.",
+    );
+  });
+
+  it("avoids forbidden claims, placeholders, and emojis in translator copy", () => {
+    const copy = JSON.stringify({ translatorContent, cameraContent });
+    const forbiddenPattern =
+      /menerjemahkan bahasa isyarat|menggantikan juru bahasa isyarat|akurasi 100%|solusi untuk tuli|penderita|\bSIBI\b|\[PEMILIK\]|\[DOMAIN|_\(sesuaikan/i;
+
+    expect(copy).not.toMatch(forbiddenPattern);
+    expect(copy).not.toMatch(/\p{Extended_Pictographic}/u);
+  });
+
+  it("keeps the translator shortcuts help complete", () => {
+    const keys = translatorContent.shortcuts.items.flatMap((item) => item.keys);
+    expect(keys).toEqual(["Spasi", "Backspace", "Esc", "C"]);
   });
 });

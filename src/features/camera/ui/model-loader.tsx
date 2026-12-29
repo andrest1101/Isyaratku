@@ -9,11 +9,7 @@ export function ModelLoader({ percent }: ModelLoaderProps) {
 
   if (percent === null) {
     return (
-      <div
-        className="flex items-center gap-3 text-sm text-fg-muted"
-        role="status"
-        aria-live="polite"
-      >
+      <div className="flex items-center gap-3 text-sm text-fg-muted" aria-live="polite">
         <span
           aria-hidden="true"
           className="size-4 animate-spin rounded-full border-2 border-border border-t-signal"
@@ -24,11 +20,7 @@ export function ModelLoader({ percent }: ModelLoaderProps) {
   }
 
   return (
-    <div
-      className="grid w-full max-w-xs gap-2 text-sm text-fg-muted"
-      role="status"
-      aria-live="polite"
-    >
+    <div className="grid w-full max-w-xs gap-2 text-sm text-fg-muted" aria-live="polite">
       <span>{modelLoader.percentText.replace("{percent}", String(percent))}</span>
       <progress
         aria-label={modelLoader.loadingLabel}

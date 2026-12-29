@@ -7,6 +7,7 @@ export interface LandmarkLayout {
 
 export interface LandmarkDrawColors {
   line: string;
+  secondaryLine: string;
   point: string;
   pointStroke: string;
 }
@@ -14,6 +15,7 @@ export interface LandmarkDrawColors {
 export interface LandmarkDrawOptions {
   hands: NormalizedLandmark[][];
   layout: LandmarkLayout;
+  colors?: LandmarkDrawColors;
 }
 
 /**
@@ -57,6 +59,7 @@ export function resolveTokenColor(name: string): string {
 export function resolveLandmarkColors(): LandmarkDrawColors {
   return {
     line: resolveTokenColor("--signal"),
+    secondaryLine: resolveTokenColor("--success"),
     point: resolveTokenColor("--on-ink"),
     pointStroke: resolveTokenColor("--ink"),
   };
@@ -168,14 +171,14 @@ export function drawHandLandmarks(
     return;
   }
 
-  const colors = resolveLandmarkColors();
+  const colors = options.colors ?? resolveLandmarkColors();
 
   hands.forEach((landmarks, handIndex) => {
     if (landmarks.length === 0) {
       return;
     }
 
-    const lineColor = handIndex === 0 ? colors.line : resolveTokenColor("--success");
+    const lineColor = handIndex === 0 ? colors.line : colors.secondaryLine;
 
     if (!lineColor || !colors.point || !colors.pointStroke) {
       return;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 
 import type { HandLandmarkerResult, NormalizedLandmark } from "@mediapipe/tasks-vision";
 
@@ -18,8 +18,17 @@ export interface UseHandTrackingOptions {
   onError?: (error: unknown) => void;
 }
 
-export interface HandTracking {
-  hands: NormalizedLandmark[][];
+/**
+ * Sumber landmark imperatif untuk overlay kanvas. Listener dipanggil tiap
+ * frame tanpa memicu re-render React.
+ */
+export interface HandsSource {
+  subscribe(listener: (hands: NormalizedLandmark[][]) => void): () => void;
+  getHands(): NormalizedLandmark[][];
+}
+
+export interface HandTracking extends HandsSource {
+  handCount: number;
   lowLight: boolean;
 }
 
@@ -31,19 +40,34 @@ export function useHandTracking({
   onLowLight,
   onError,
 }: UseHandTrackingOptions): HandTracking {
-  const [hands, setHands] = useState<NormalizedLandmark[][]>([]);
-  const [lowLight, setLowLight] = useState<boolean>(false);
+  const [handCount, setHandCount] = useState(0);
+  const [lowLight, setLowLight] = useState(false);
   const maxFpsValue = maxFps ?? translatorConfig.maxInferenceFps;
 
   const onFrameRef = useRef(onFrame);
   const onLowLightRef = useRef(onLowLight);
   const onErrorRef = useRef(onError);
+  const handsRef = useRef<NormalizedLandmark[][]>([]);
+  const listenersRef = useRef(new Set<(hands: NormalizedLandmark[][]) => void>());
+  const lastLowLightRef = useRef(false);
 
   useEffect(() => {
     onFrameRef.current = onFrame;
     onLowLightRef.current = onLowLight;
     onErrorRef.current = onError;
   });
+
+  const subscribe = useCallback(
+    (listener: (hands: NormalizedLandmark[][]) => void): (() => void) => {
+      listenersRef.current.add(listener);
+      return () => {
+        listenersRef.current.delete(listener);
+      };
+    },
+    [],
+  );
+
+  const getHands = useCallback((): NormalizedLandmark[][] => handsRef.current, []);
 
   useEffect(() => {
     const videoElement = video.current;
@@ -59,6 +83,18 @@ export function useHandTracking({
     let lastLightCheckAt = 0;
     const maxIntervalMs = 1000 / maxFpsValue;
 
+    const publishHands = (nextHands: NormalizedLandmark[][]): void => {
+      handsRef.current = nextHands;
+      for (const listener of listenersRef.current) {
+        try {
+          listener(nextHands);
+        } catch {
+          // Gambar ulang overlay tidak boleh menghentikan loop inferensi.
+        }
+      }
+      setHandCount((current) => (current === nextHands.length ? current : nextHands.length));
+    };
+
     const runFrame = (now: number): void => {
       if (disposed || now - lastRunAt < maxIntervalMs) {
         return;
@@ -66,7 +102,7 @@ export function useHandTracking({
 
       lastRunAt = now;
 
-      // Deteksi cahaya satu kali per detik agar tidak mengganggu inferensi.
+      // Deteksi cahaya satu kali per detik dengan sampel kecil; frame tidak disimpan.
       if (now - lastLightCheckAt >= 1000) {
         lastLightCheckAt = now;
         captureVideoFrame(videoElement)
@@ -76,15 +112,18 @@ export function useHandTracking({
             }
 
             const nextLowLight = isLowLight(averageLuminance(source));
-            setLowLight(nextLowLight);
-            onLowLightRef.current?.(nextLowLight);
+            if (nextLowLight !== lastLowLightRef.current) {
+              lastLowLightRef.current = nextLowLight;
+              setLowLight(nextLowLight);
+              onLowLightRef.current?.(nextLowLight);
+            }
           })
           .catch(() => {});
       }
 
       try {
         const result = landmarker.detectForVideo(videoElement, now);
-        setHands(result.landmarks);
+        publishHands(result.landmarks);
         onFrameRef.current?.(result);
       } catch (error) {
         onErrorRef.current?.(error);
@@ -113,7 +152,8 @@ export function useHandTracking({
 
     return () => {
       disposed = true;
-      setHands([]);
+      publishHands([]);
+      lastLowLightRef.current = false;
       setLowLight(false);
 
       if (typeof videoElement.requestVideoFrameCallback === "function") {
@@ -126,5 +166,5 @@ export function useHandTracking({
     };
   }, [video, landmarker, maxFpsValue]);
 
-  return { hands, lowLight };
+  return { handCount, lowLight, subscribe, getHands };
 }

@@ -9,7 +9,7 @@ export const cameraContent: CameraContent = {
     },
     "memuat-model": {
       title: "Menyiapkan pengenal",
-      text: "Memuat model {percent}%.",
+      text: "Memuat model {percent}%. Hanya sekali, lalu tersimpan.",
     },
     siap: {
       title: "Siap",
@@ -57,7 +57,7 @@ export const cameraContent: CameraContent = {
   },
   modelLoader: {
     loadingLabel: "Memuat model",
-    percentText: "Memuat model {percent}%.",
+    percentText: "Memuat model {percent}%. Hanya sekali, lalu tersimpan.",
     failedLabel: "Model gagal dimuat.",
   },
   actions: {

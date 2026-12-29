@@ -1,0 +1,148 @@
+"use client";
+
+import {
+  AlertTriangle,
+  ArrowRight,
+  Check,
+  Copy,
+  Eraser,
+  Info,
+  Trash2,
+  Volume2,
+} from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { translatorContent } from "@/content/id/translator";
+import { describeCommitEvent } from "@/features/translator/domain/result-text";
+import type { SpeechAvailability } from "@/features/translator/hooks/use-speech";
+import type { TranslatorAnnouncement } from "@/features/translator/hooks/use-translator";
+
+export interface ResultPanelProps {
+  text: string;
+  announcement: TranslatorAnnouncement | null;
+  copied: boolean;
+  copyFailed: boolean;
+  predictionFailed: boolean;
+  speechAvailability: SpeechAvailability;
+  onSpace: () => void;
+  onBackspace: () => void;
+  onClear: () => void;
+  onCopy: () => void;
+  onRead: () => void;
+}
+
+export function ResultPanel({
+  text,
+  announcement,
+  copied,
+  copyFailed,
+  predictionFailed,
+  speechAvailability,
+  onSpace,
+  onBackspace,
+  onClear,
+  onCopy,
+  onRead,
+}: ResultPanelProps) {
+  const copy = translatorContent;
+  const actions = copy.actions;
+  const textEmpty = text.length === 0;
+  const speechUnavailable = speechAvailability === "unavailable";
+
+  return (
+    <section
+      aria-labelledby="translator-result-title"
+      className="rounded-panel border border-border bg-surface p-5 shadow-card md:p-6"
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2
+          id="translator-result-title"
+          className="font-mono text-label font-medium tracking-[0.14em] text-signal-text uppercase"
+        >
+          {copy.result.title}
+        </h2>
+        <span className="font-mono text-xs text-fg-muted">{text.length}</span>
+      </div>
+
+      <p
+        className={
+          textEmpty
+            ? "mt-4 min-h-24 font-display text-2xl text-fg-muted"
+            : "mt-4 min-h-24 font-display text-4xl leading-tight font-bold break-words whitespace-pre-wrap text-fg md:text-5xl"
+        }
+      >
+        {textEmpty ? copy.result.empty : text}
+      </p>
+
+      <div
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+        data-testid="translator-announcement"
+      >
+        {announcement ? (
+          <span key={announcement.id}>{describeCommitEvent(announcement, copy.result)}</span>
+        ) : null}
+      </div>
+
+      <div className="sticky bottom-0 z-20 -mx-5 mt-4 flex flex-wrap gap-2 border-t border-border bg-surface/95 px-5 py-3 backdrop-blur-sm lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:py-0 lg:pt-4 lg:backdrop-blur-none">
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={onSpace}
+          disabled={textEmpty || text.endsWith(" ")}
+        >
+          <ArrowRight aria-hidden="true" className="size-4" />
+          {actions.space}
+        </Button>
+        <Button variant="secondary" size="sm" onClick={onBackspace} disabled={textEmpty}>
+          <Eraser aria-hidden="true" className="size-4" />
+          {actions.backspace}
+        </Button>
+        <Button variant="secondary" size="sm" onClick={onClear} disabled={textEmpty}>
+          <Trash2 aria-hidden="true" className="size-4" />
+          {actions.clear}
+        </Button>
+        <Button variant="secondary" size="sm" onClick={onCopy} disabled={textEmpty}>
+          {copied ? (
+            <Check aria-hidden="true" className="size-4 text-success" />
+          ) : (
+            <Copy aria-hidden="true" className="size-4" />
+          )}
+          {copied ? actions.copyDone : actions.copy}
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={onRead}
+          disabled={textEmpty || speechUnavailable}
+        >
+          <Volume2 aria-hidden="true" className="size-4" />
+          {actions.read}
+        </Button>
+      </div>
+
+      <div className="mt-4 grid gap-2 text-sm">
+        {copyFailed ? (
+          <p className="flex items-start gap-2 text-danger">
+            <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            <span>{copy.copy.failed}</span>
+          </p>
+        ) : null}
+        {predictionFailed ? (
+          <p className="flex items-start gap-2 text-fg-muted" aria-live="polite">
+            <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-danger" />
+            <span>{copy.prediction.error}</span>
+          </p>
+        ) : null}
+        {speechUnavailable ? (
+          <p className="flex items-start gap-2 text-fg-muted">
+            <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            <span>{copy.tts.unsupported}</span>
+          </p>
+        ) : null}
+        <p className="border-l-2 border-signal pl-3 text-fg-muted">{copy.page.note}</p>
+      </div>
+    </section>
+  );
+}

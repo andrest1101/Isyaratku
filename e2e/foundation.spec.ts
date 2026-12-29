@@ -50,7 +50,13 @@ test("expands the FAQ and flips the emergency teaser", async ({ page }) => {
   await expect(page.getByText("Sisi belakang kartu ditampilkan.")).toBeVisible();
 });
 
-test("keeps the internal design showcase out of production builds", async ({ request }) => {
-  const response = await request.get("/dev/design");
-  expect(response.status()).toBe(404);
+test("keeps internal development tools out of production builds", async ({ request }) => {
+  const designResponse = await request.get("/dev/design");
+  const collectResponse = await request.get("/dev/collect");
+  const translatorTestResponse = await request.get("/dev/translator-test");
+  const artifactResponse = await request.get("/dev/translator-test/artifacts/meta.json");
+  expect(designResponse.status()).toBe(404);
+  expect(collectResponse.status()).toBe(404);
+  expect(translatorTestResponse.status()).toBe(404);
+  expect(artifactResponse.status()).toBe(404);
 });

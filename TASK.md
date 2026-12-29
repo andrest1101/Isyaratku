@@ -97,6 +97,11 @@
 - [x] Deteksi cahaya kurang (luminans rata-rata di bawah ambang)
 - [x] Uji unit untuk logika murni (luminans, pemetaan state); E2E kamera palsu. Uji manual kamera di perangkat nyata masih menunggu pemilik
 - [ ] Verifikasi tidak ada kebocoran: buka-tutup halaman 20 kali, memori stabil
+- [ ] Uji manual cahaya terang dan redup di perangkat nyata
+- [ ] Uji Chrome Android, Safari iOS, dan Firefox
+- [ ] Uji state error: izin ditolak, tidak ada kamera, kamera dipakai aplikasi lain, dan konteks non-HTTPS
+- [ ] Uji performa: waktu muat model pada 4G dan FPS perangkat menengah
+- [ ] Audit aksesibilitas: keyboard, `aria-live`, kontras, dan reduced motion
 
 **Selesai bila:** overlay stabil di desktop dan ponsel, kamera selalu mati dengan benar, semua state error tampil.
 
@@ -104,14 +109,14 @@
 
 ## Batch 5: Classifier dan Translator
 
-**Syarat:** aset dataset dan model awal tersedia (atau model awal dari alat `/dev/collect`). Bila belum, kerjakan track ML (bawah) lebih dulu.
+**Syarat:** keputusan kelas yang boleh dikumpulkan dan versi spesifikasi fitur disepakati. Dataset/model produksi belum tersedia; kerjakan tooling koleksi dan domain yang tidak memerlukan data lebih dulu. Training, evaluasi representatif, ekspor model produksi, dan acceptance test H-A-L-O tetap menunggu dataset nyata yang memadai. Model sintetis Batch 0 bukan model produk.
 
 **Domain (TS murni, 100% unit test):**
 
-- [ ] `extractFeatures(landmarks, handedness)` sesuai `docs/ml-notes.md`
-- [ ] Golden-vector test TS vs Python
-- [ ] `createCommitEngine(config)`: penghalusan, ambang, stabil, cooldown, spasi otomatis, `repeatHoldMs`
-- [ ] Preset sensitivitas
+- [x] `extractFeatures(landmarks, handedness)` sesuai `docs/ml-notes.md` v1.0-pilot
+- [x] Golden-vector test TS vs Python memakai fixture JSON bersama
+- [x] `createCommitEngine(config)`: penghalusan, ambang, stabil, cooldown, spasi otomatis, `repeatHoldMs`
+- [x] Preset sensitivitas dari `translatorConfig`
 
 **Integrasi:**
 
@@ -129,13 +134,16 @@
 
 ### Track ML (paralel, folder `ml/`)
 
-- [ ] Halaman `/dev/collect`: rekam vektor landmark + label (tanpa gambar), ekspor JSON, hitung sampel per kelas, hanya di development
-- [ ] Formulir persetujuan relawan dan protokol pengumpulan (variasi cahaya, jarak, latar)
-- [ ] Skrip latih (MLP kecil), pembagian data berdasarkan penanda isyarat
-- [ ] Skrip evaluasi: akurasi top-1, presisi/recall per huruf, confusion matrix
-- [ ] Skrip ekspor ke TF.js + `meta.json` (versi model, daftar kelas)
+- [x] Halaman `/dev/collect`: auto-capture lokal dengan countdown, stability gate, satu sampel per pose, jeda/berhenti, target sesi 10, dan hapus sampel; hanya development, tanpa gambar, label kandidat dan ekspor memblokir training
+- [x] Validator JSON pilot lokal: skema, BISINDO, signer ID, kondisi, fitur 131 finite dan konsistensi fitur-landmark
+- [x] Draf formulir persetujuan relawan dan protokol pengumpulan (variasi cahaya, jarak, latar); wajib ditinjau pemilik sebelum dipakai
+- [x] Skrip MLP dan split train/validation/test diagnostik berstrata per sampel; bukan split signer/sesi dan metrik rentan leakage
+- [x] Laporan diagnostik top-1, precision/recall/F1 per kelas, dan confusion matrix; bukan evaluasi representatif
+- [x] Ekspor TF.js + `meta.json` eksperimen di `ml/experiments/pilot-01/artifacts/`; tidak dipakai production
 - [ ] Hitung `reference-poses.json` (untuk hint P1)
-- [ ] `ml/README.md`: cara mereproduksi dari nol
+- [x] `ml/README.md`: cara menjalankan validasi dan eksperimen lokal dengan override eksplisit
+
+**Catatan data:** pilot saat ini hanya satu signer dan satu kondisi. Split diagnostik berstrata per sampel bukan evaluasi independen dan dapat bocor. Data/label tetap kandidat, `trainingAllowed: false`; eksperimen lokal memerlukan override dan tidak boleh diklaim sebagai generalisasi atau produk. Evaluasi lanjutan harus split berdasarkan signer/sesi yang benar-benar independen. Jangan membuat data, kelas, flag `dynamic`, model, atau hasil evaluasi palsu.
 
 ---
 

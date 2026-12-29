@@ -2,9 +2,12 @@
 
 ## Status saat ini — 28 Desember 2026
 
-- **Tahap:** Implementasi Batch 4 (Kamera dan Landmark) selesai dan menunggu tinjauan
-  pemilik. Penerimaan akhir masih memerlukan uji perangkat nyata dan siklus buka-tutup
-  halaman 20 kali. Batch 0–3 sudah dikerjakan. Belum ada classifier/dataset/aset isyarat.
+- **Tahap:** Batch 4 (Kamera dan Landmark) **sebagian teruji**; fondasi Batch 5 pilot
+  (koleksi/domain) sedang dikerjakan dan belum selesai. Uji Edge dan Brave berhasil untuk
+  membuka kamera, menampilkan landmark, mencapai status “Siap”, dan mematikan kamera.
+  Penerimaan Batch 4 belum lengkap; uji perangkat, lifecycle/error, performa, dan
+  aksesibilitas masih terbuka. Belum ada dataset berisi, classifier produk, atau aset
+  isyarat.
 - **Cabang kerja:** `dev` (menggantikan `feature/isyaratku-mvp` atas persetujuan pemilik).
   `main` tidak disentuh. Semua perubahan di-commit manual oleh pemilik; agen tidak
   menjalankan `git commit`/`git push`.
@@ -926,15 +929,272 @@ splitting di komponen di bawah lipatan) setelah keputusan pemilik.
 | `pnpm e2e` | **4/4 lulus**, termasuk kamera palsu: alur izin, status tangan belum terlihat, track ended setelah stop, tidak ada request lintas origin |
 | Guardrail `: any`/`as any`, hex di komponen/fitur, `console.log`, TODO/FIXME | 0 temuan |
 
-### 12.4 Yang masih perlu diuji pemilik
+### 12.4 Uji perangkat nyata dan yang masih terbuka
 
-1. Uji fisik laptop/ponsel untuk terang dan redup, serta Safari/Firefox. Threshold `0.18`
-   adalah nilai awal PRD, belum dituning dari perangkat nyata.
-2. Uji buka-tutup halaman kamera 20 kali dan pantau kestabilan memori/track.
-3. Konfirmasi performa muat model 4G dan FPS perangkat menengah; bukan hasil yang bisa
-   disimpulkan dari E2E kamera palsu.
-4. Model HandLandmarker + WASM self-hosted berukuran lebih besar dari target ukuran
-   classifier (classifier sendiri belum ada dan ditunda ke Batch 5).
+Hasil uji parsial yang dilaporkan pemilik setelah implementasi:
 
-Batch 4 berhenti di sini. Tidak ada commit/push, dan Batch 5 belum dimulai.
+- **Microsoft Edge (Chromium):** kamera terbuka, landmark tampil, status “Siap” muncul,
+  dan tombol “Matikan kamera” berfungsi.
+- **Brave (Chromium):** kamera terbuka dan landmark tampil. Pemilik melaporkan alur sama
+  seperti Edge, termasuk kamera dapat dimatikan.
+- Hasil ini hanya mencatat perangkat/browser yang sudah diuji; bukan bukti kompatibilitas
+  lintas browser atau perangkat.
 
+Yang belum diuji:
+
+1. Cahaya terang dan redup; threshold `0.18` masih nilai awal PRD.
+2. Chrome Android, Safari iOS, dan Firefox.
+3. Buka-tutup halaman 20 kali; kestabilan memori dan penghentian semua track.
+4. State izin ditolak, kamera tidak tersedia, kamera dipakai aplikasi lain, dan konteks
+   non-HTTPS.
+5. Waktu muat model pada 4G dan FPS pada perangkat menengah.
+6. Keyboard, `aria-live`, kontras, dan `prefers-reduced-motion`.
+7. Ukuran gabungan HandLandmarker + WASM; classifier produk belum tersedia.
+
+Batch 4 berstatus **sebagian teruji**, bukan selesai penuh. Pemeriksaan otomatis yang
+tercatat di §12.3 tetap lulus; itu tidak menggantikan daftar uji manual di atas. Tidak ada
+commit/push.
+
+### 12.5 Gerbang Batch 5
+
+Pemilik mengusulkan pilot awal 1–3 relawan dengan 10–20 sampel per huruf. Ini lebih kecil
+dari target awal 5–10 relawan yang tercatat di §1.4, sehingga diperlakukan sebagai **pilot**,
+bukan bukti evaluasi generalisasi signer. Transformasi fitur numerik sudah dibekukan sebagai
+`1.0-pilot`; daftar kelas statis/dynamic masih memerlukan tinjauan. Dataset pilot sekarang
+tersedia, tetapi tidak cukup untuk model produksi atau evaluasi generalisasi. Artefak
+sintetis Batch 0 bukan model produk.
+
+---
+
+## 13. Batch 5 — Fondasi pilot koleksi dan domain (parsial)
+
+### 13.1 Dibangun pada sesi ini
+
+- `/dev/collect` hanya tersedia di development. Alat membuka kamera/landmarker lokal,
+  meminta konfirmasi operator bahwa persetujuan tertulis sudah didapat di luar aplikasi,
+  dan menyimpan sampel hanya di memori tab. Ekspor JSON dilakukan manual; tidak ada
+  unggahan.
+- Sampel memuat label kandidat A–Z + `netral`, status `needs_owner_content`, ID signer
+  samaran, waktu, ukuran frame, landmark, fitur 131 nilai, dan kondisi cahaya/jarak/latar.
+  Tidak ada gambar/video. JSON menyatakan `trainingAllowed: false`.
+- Ringkasan hitungan per label, validasi ID samaran, unduh JSON, dan hapus sampel sesi.
+- Alur capture diperbarui mengikuti kendala dua tangan: set label/ID/kondisi lebih dahulu,
+  countdown 3 detik, lalu auto-capture satu sampel setelah fitur stabil 800 ms. Capture
+  berikutnya menunggu tangan lepas atau perubahan pose, target 10 sampel per sesi, tersedia
+  jeda/lanjut/berhenti, progres, dan hapus sampel individual. Tidak ada burst buta atau
+  voice command.
+- `ml/validate_dataset.py` memvalidasi ekspor lokal: schema, BISINDO, status kandidat,
+  signer ID, kondisi, 131 fitur finite, landmark valid, dan kesesuaian fitur hasil hitung
+  ulang. Parser Python menerima landmark objek `{x,y,z}`; kontrak JSON dan arti fitur tidak
+  berubah.
+- `ml/collect/PROTOCOL.md` berisi protokol pilot dan formulir consent draf; pemilik harus
+  melengkapi dan menyetujuinya sebelum mengajak relawan.
+- `docs/ml-notes.md` dinaikkan ke `1.0-pilot`: transformasi numerik, penanganan ambiguitas,
+  threshold, dan formula wrist-offset dibekukan untuk pilot saja. Ini tidak memverifikasi
+  bentuk/isyarat maupun flag `dynamic`.
+- `extractFeatures`, `createCommitEngine`, preset sensitivitas, unit test, dan fixture
+  golden bersama TypeScript/Python dibuat. Golden test memakai fixture matematis netral,
+  bukan data atau pose BISINDO.
+- E2E production memeriksa `/dev/collect` tetap 404 pada build production.
+
+### 13.2 Status dataset pilot
+
+- Pemilik menyediakan `ml/datasets/bisindo/pilot-01/pilot-01.json`: **452 sampel**, A–Z
+  **412**, `netral` **40**, **1 signer** (`pilot-01`). Hitungan A–Z per kelas tersedia di
+  laporan `ml/reports/pilot-01-diagnostic.json`.
+- Seluruh 452 sampel memiliki kondisi **terang/dekat/polos**. Rentang waktunya sekitar 82
+  menit, tetapi tidak ada `sessionId` dan tidak ada bukti sesi independen.
+- Semua sampel `needs_owner_content`; `trainingAllowed: false` tetap tidak berubah. Pemilik
+  mengotorisasi eksperimen teknis lokal melalui CLI override eksplisit, bukan izin training
+  produk.
+- Eksperimen menggunakan split acak berstrata per sampel (70/15/15), bukan split signer atau
+  sesi. Karena sampel berasal dari signer/rentang yang sama, metrik test diagnostik rentan
+  leakage. Ini **bukan** akurasi test representatif atau generalisasi.
+
+### 13.3 Eksperimen training lokal (diagnostik pipeline saja)
+
+- `ml/train_pilot.py` menolak berjalan tanpa `--allow-experimental-training`, memvalidasi
+  dataset, memakai seed tetap, melatih MLP 131→128→64→27, menghitung top-1,
+  precision/recall/F1 per kelas dan confusion matrix, lalu mengekspor Keras + TF.js.
+- Artefak lokal: `ml/experiments/pilot-01/artifacts/` (`pilot-model.h5`, TF.js model/shard,
+  `meta.json`). Folder artifacts di-ignore Git. Tidak ada koneksi ke translator/UI.
+- Laporan agregat: `ml/reports/pilot-01-diagnostic.json`; berisi checksum sumber, split,
+  hitungan, metrik, konfigurasi, dan batas klaim, tanpa salinan landmark.
+- Hasil run: split train **315**, validation **60**, test diagnostik **77**. Top-1 diagnostik
+  **0,8831**, macro precision **0,9070**, macro recall **0,8938**, macro F1 **0,8927**.
+  Angka tersebut hanya menunjukkan pipeline menghasilkan metrik; tidak boleh dipakai sebagai
+  klaim akurasi BISINDO karena leakage dan dataset sangat terbatas.
+- Label kelas di laporan mengikuti kandidat pemilik; tidak ada kelas yang dinyatakan
+  tervalidasi. `netral` adalah pose non-BISINDO acak dan mungkin tidak mewakili penggunaan.
+
+### 13.4 Belum dikerjakan / diblokir
+
+- Belum ada classifier/useTranslator atau UI output translator. Tidak ada prediksi palsu.
+- Kelas pilot belum ditinjau dan flag `dynamic` belum ditetapkan komunitas/pemilik. Label
+  saat ini tidak boleh dianggap sebagai kelas produk.
+- Threshold stability gate merupakan nilai awal pilot, belum diuji kenyamanan atau
+  kestabilannya lintas perangkat. Stabil bukan berarti pose benar atau label terverifikasi.
+- Pilot 1–3 signer adalah target terbatas yang berbeda dari catatan lama 5–10 signer;
+  perlakukan sebagai pilot saja dan jangan klaim generalisasi.
+- Model produksi, evaluasi lintas signer, `reference-poses.json`, dan uji H-A-L-O tetap
+  menunggu label ditinjau, sesi/kondisi lebih beragam, signer tambahan, dan validasi manual.
+
+### 13.5 Verifikasi
+
+| Perintah / pemeriksaan | Hasil |
+| --- | --- |
+| `pnpm format:check` | Lulus |
+| `pnpm lint` | Lulus |
+| `pnpm typecheck` | Lulus |
+| `pnpm test` | **87/87 lulus** dalam 15 file |
+| `python -m unittest discover -s ml/tests -v` | **6/6 lulus**; mencakup parity fitur, validasi dataset, split deterministik, metrik, dan override training |
+| `python -m ml.validate_dataset ml/datasets/bisindo/pilot-01/pilot-01.json` | Lulus: 452 sampel, 27 label, 1 signer; `trainingAllowed=false` |
+| `ml/.venv/Scripts/python.exe -m ml.train_pilot --allow-experimental-training` | Lulus; 452 sampel, TF.js diekspor ke folder eksperimen; metrik diagnostik saja |
+| `pnpm build` | Lulus; route `/dev/collect` memberi 404 pada production via guard runtime |
+| `pnpm e2e` | **4/4 lulus**, termasuk `/dev/collect` tidak tersedia pada production dan E2E kamera Batch 4 |
+| Guardrail `any`, hex di komponen/fitur, `console.log`, TODO/FIXME | 0 temuan |
+
+Batch 5 tetap **parsial** sampai data, kelas yang ditinjau, training/evaluasi, model
+produksi, dan integrasi translator yang nyata tersedia. Tidak ada commit/push.
+
+### 13.6 Tester browser eksperimen (development-only)
+
+- `/dev/translator-test` memuat LayersModel TF.js dan `meta.json` dari artefak lokal pilot
+  melalui endpoint Node development-only dengan nama file allowlist. Route halaman dan
+  endpoint sama-sama 404 di production; artefak tetap di `ml/`, tidak disalin ke `public/`
+  atau `public/models/`.
+- Kamera, landmark, ekstraksi fitur, inferensi, prediksi frame, dan commit teks berjalan di
+  browser. Halaman menampilkan skor softmax (bukan skor keyakinan yang terkalibrasi), teks
+  bebas hasil commit engine, reset/clear, serta spot-check target mandiri A–Z/`netral`.
+  Spot-check hanya membandingkan label pilihan pengguna dengan prediksi live yang stabil;
+  bukan evaluasi independen atau pengganti tinjauan label.
+- Metadata memperlihatkan versi model, jumlah signer, kondisi, status label belum ditinjau,
+  dan `notForProduction`. Banner menyebut jelas satu signer, satu kondisi, potensi leakage,
+  bukan akurasi representatif, dan bukan production. Halaman terpisah; tidak mengubah atau
+  menghubungkan route `/translator`.
+- Dependency `@tensorflow/tfjs@4.22.0` ditambahkan untuk memuat dan menjalankan artefak
+  TF.js hasil ekspor di tester browser. Import TF.js hanya dilakukan secara dinamis di
+  halaman tester, bukan landing bundle. Alasan: menguji jalur ekspor/inferensi browser yang
+  sebelumnya belum diverifikasi.
+- Smoke test pada server development: halaman tester terbuka tanpa error browser; endpoint
+  metadata/model/shard menjawab 200 dan berisi modelVersion/27 label; nama file di luar
+  allowlist menjawab 404. E2E production memastikan halaman tester dan endpoint metadata
+  sama-sama 404. Ini memverifikasi pemuatan artefak dan guard route, bukan inferensi kamera
+  dengan tangan nyata atau akurasi model.
+
+### 13.7 Verifikasi tester development
+
+| Perintah / pemeriksaan | Hasil |
+| --- | --- |
+| `pnpm format:check` | Lulus |
+| `pnpm lint` | Lulus |
+| `pnpm typecheck` | Lulus |
+| `pnpm test` | **90/90 lulus** dalam 16 file |
+| `pnpm build` | Lulus; halaman dev-only dan endpoint artifact dinamis terbangun |
+| `pnpm e2e` | **4/4 lulus**; page dan endpoint tester tidak tersedia di production |
+| Dev browser smoke test | Halaman 200 tanpa page error; metadata/model/shard 200; file tidak di-allowlist 404 |
+
+---
+
+## 14. Batch 5 — Integrasi translator dan perbaikan teknis (model produksi tetap diblokir)
+
+Catatan: pernyataan di §13.4 bahwa belum ada classifier/useTranslator/UI translator sudah
+digantikan oleh bagian ini. Model produksi dan pengenalan huruf di `/translator` tetap
+belum tersedia sampai data, tinjauan label, dan evaluasi yang layak tersedia.
+
+### 14.1 Dibangun pada sesi ini
+
+- **Domain translator:** `classifier.ts` (validasi fitur, pemilihan prediksi teratas, label
+  keyakinan Yakin/Ragu/Tidak yakin), `result-text.ts` (tambah spasi manual, hapus karakter,
+  penggabungan event commit, deskripsi pengumuman), `shortcuts.ts` (pemetaan pintasan
+  Spasi/Backspace/C/Esc dan pengecualian target input). Semua diuji unit.
+- **Adapter classifier produksi:** `src/lib/ml/classifier-meta.ts` memvalidasi `meta.json`
+  dengan Zod: `signSystem` BISINDO, `inputDim: 131`, `outputDim` = jumlah label unik,
+  `trainingAllowed: true`, `notForProduction: false`, `labelsReviewed: true`,
+  `signerCount >= 3`, dan `datasetSha256` 64 hex. `src/lib/ml/classifier.ts` memuat
+  `/models/<sistem>/classifier/meta.json` (`no-store`); 404 menjadi `unavailable`, tanpa
+  fallback ke artefak pilot. TF.js diimpor dinamis setelah metadata valid, topologi model
+  dicocokkan dengan metadata, tensor dibersihkan (`tf.tidy` + `dispose`), dan `dispose()`
+  idempoten. Metadata pilot/eksperimen selalu ditolak.
+- **Hook translator:** `use-model-classifier` (state loading/ready/unavailable/error, retry,
+  dispose saat unmount), `use-speech` (deteksi `speechSynthesis`, `id-ID`, tanpa audio
+  otomatis, fallback visual), `use-translator-camera` (kamera + HandLandmarker, pencegahan
+  mulai ganda/pembatalan saat stop, `data-camera-active`, cleanup track/landmarker), dan
+  `use-translator` (landmark -> fitur -> classifier single-flight -> commit engine, reset
+  engine saat model/sensitivitas berubah, pengumuman huruf, aksi teks).
+- **UI `/translator`:** `translator-workspace`, `translator-stage`, `confidence-meter`,
+  `result-panel`, `model-status-notice`, dan `translator-settings`. Layout dua kolom desktop
+  dan tumpuk mobile, bingkai kamera 4:3 + overlay landmark, meter keyakinan dengan ikon dan
+  teks (bukan warna saja), tombol Spasi/Hapus/Bersihkan/Salin/Baca, umpan balik "Tersalin",
+  pesan gagal salin, fallback TTS, pengaturan sensitivitas/kamera/mirror, tips, bantuan
+  pintasan, layar penuh dengan fallback CSS, toolbar mobile lengket dengan area aman,
+  `aria-live="polite"` untuk huruf yang di-commit, dan satu `role="status"` untuk state
+  kamera. Saat `meta.json` belum ada, UI menampilkan "Model produksi belum tersedia" secara
+  jujur; kamera dan landmark tetap dapat dicoba, tetapi tidak ada prediksi huruf.
+  `src/features/camera/ui/camera-workspace.tsx` lama dihapus dan digantikan.
+- **Konten:** `translator.ts`/`translator.schema.ts` + validasi di `validate.ts`; teks
+  `memuat-model` menyebut "Hanya sekali, lalu tersimpan." sesuai `CONTENT.md` §D.3;
+  `ModelLoader` tidak lagi memakai `role="status"` agar status utama unik. Konten diuji
+  terhadap schema, klaim terlarang, emoji, dan kelengkapan pintasan.
+- **Collector & tooling ML:** sampel collector baru wajib memiliki `sessionId`
+  (`sesi-<base36>-<base36>`) yang di-reset saat sesi baru. Validator Python menerima dataset
+  lama tanpa `sessionId` dan melaporkan jumlah sesi/sampel lama. `ml/splits.py` menyediakan
+  split grup deterministik/disjoint untuk signer/sesi; `ml/train_pilot.py` menambah
+  `--split-by diagnostic-sample|signer|session`, menolak split signer < 3 signer atau sesi
+  < 3 sesi, dan mencatat metode/field/peringatan di laporan. Mode default tetap
+  `diagnostic-sample` agar laporan pilot lama dapat direproduksi; tidak ada angka baru yang
+  diklaim. Split grup memprioritaskan pengisian ketiga split agar tidak ada split kosong.
+- **Performa kamera:** `useHandTracking` tidak lagi memicu re-render per frame untuk
+  landmark; overlay `LandmarkCanvas` digambar imperatif lewat subscription + rAF,
+  `requestVideoFrameCallback` dengan fallback rAF, sampel luminans 1 detik dengan kanvas
+  kecil reuse (maks 64 px), dan `ResizeObserver`/`MutationObserver` tema. Refactor ini
+  menjaga perilaku lifecycle dan tetap kompatibel dengan `/dev/collect` serta
+  `/dev/translator-test`.
+- **Tes:** unit domain/adapter/hook/komponen, test konten, dan E2E translator baru
+  (state model jujur, tidak ada request pilot/pihak ketiga, kontrol aksesibel, sensitivitas,
+  tips, bantuan pintasan).
+- **Dokumentasi pemilik:** `docs/owner-requirements.md` (kebutuhan data/konten/keputusan) dan
+  `docs/device-test-checklist.md` (checklist uji perangkat nyata Batch 4 + translator).
+  `ml/README.md` diperbarui untuk `sessionId` dan `--split-by`.
+
+### 14.2 Asumsi dan keputusan
+
+- Satu dependensi ditambahkan: `@tensorflow/tfjs@4.22.0`, karena stack proyek menetapkan
+  TF.js sebagai runtime classifier di browser (WebGL, fallback CPU). Paket ini hanya diimpor
+  dinamis setelah `meta.json` produksi valid sehingga tidak masuk bundel awal `/translator`.
+  Tidak ada perubahan pada `trainingAllowed` data pilot dan tidak ada koneksi model pilot ke
+  `/translator` production.
+- `signerCount >= 3` ditegakkan di metadata produksi sebagai pengaman tambahan agar artefak
+  satu-signer tidak dapat lolos hanya dengan mengubah flag.
+- Kamera dan landmark boleh aktif tanpa model produksi; prediksi dan commit tidak berjalan
+  tanpa classifier sehingga tidak ada teks palsu.
+- Split `diagnostic-sample` dipertahankan sebagai default hanya untuk reproduksi pilot;
+  evaluasi representatif wajib memakai `--split-by signer` atau `--split-by session`.
+- Batch 6 (`learn`) dan konten/aset Batch 6–8 tidak disentuh.
+
+### 14.3 Verifikasi
+
+| Perintah / pemeriksaan | Hasil |
+| --- | --- |
+| `pnpm format:check` | Lulus |
+| `pnpm lint` | Lulus |
+| `pnpm typecheck` | Lulus |
+| `pnpm test` | **142/142 lulus** dalam 25 file |
+| `pnpm build` | Lulus (route production: `/`, `/translator`, `/dev/...` 404-guarded) |
+| `pnpm e2e` | **6/6 lulus** (termasuk alur kamera dan dua tes translator baru) |
+| `python -m unittest discover -s ml/tests -v` (venv) | **10/10 lulus** |
+| `python -m ml.validate_dataset ml/datasets/bisindo/pilot-01/pilot-01.json` | Lulus: 452 sampel, 27 label, 1 signer, 0 sesi lama; `trainingAllowed=false` |
+| `python -m ml.train_pilot --help` | Opsi `--split-by {diagnostic-sample,signer,session}` tersedia |
+| Guardrail `any`, hex di `src/components`/`src/features`, `console.log`, TODO/FIXME | 0 temuan |
+| Bundle awal `/` (chunk terdaftar manifest, gzip) | **115,8 KB** (< 150 KB) |
+| Bundle awal `/translator` (chunk terdaftar manifest, gzip) | **138,5 KB**; TF.js/MediaPipe tidak di bundel awal |
+| Pengukuran lokal LCP `/` (Playwright/CDP, mobile 390 px, CPU 4x, Slow 4G) | LCP = FCP **1,96 dtk**; bukan pengganti Lighthouse/uji perangkat nyata |
+
+### 14.4 Masih diblokir
+
+- Dataset multi-signer/multi-sesi dengan variasi kondisi, tinjauan label dan flag `dynamic`,
+  izin `trainingAllowed: true`, evaluasi lintas signer/sesi, tuning threshold berbasis
+  evaluasi, serta ekspor `public/models/bisindo/classifier/`.
+- Uji perangkat nyata dan Lighthouse resmi (checklist disiapkan di
+  `docs/device-test-checklist.md`).
+- Konten dan aset Batch 6–8 (lihat `docs/owner-requirements.md`).

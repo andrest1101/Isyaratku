@@ -50,4 +50,25 @@ export function isLowLight(
 ): boolean {
   return luminance < threshold;
 }
+
+/**
+ * Menghitung ukuran sampling kecil dengan rasio aspek tetap untuk deteksi
+ * cahaya. Tujuannya memangkas biaya `drawImage` + `getImageData` per detik.
+ */
+export function sampleDimensions(
+  width: number,
+  height: number,
+  maxDimension: number = 64,
+): { width: number; height: number } {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+    return { width: 0, height: 0 };
+  }
+
+  const limit = Math.max(1, Math.floor(maxDimension));
+  const scale = Math.min(1, limit / Math.max(width, height));
+  return {
+    width: Math.max(1, Math.round(width * scale)),
+    height: Math.max(1, Math.round(height * scale)),
+  };
+}
 import { translatorConfig } from "@/config/translator.config";

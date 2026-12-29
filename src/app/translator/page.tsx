@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 
 import { siteConfig } from "@/config/site";
-import { cameraContent } from "@/content/id/camera";
+import { translatorContent } from "@/content/id/translator";
 import { SiteFooter } from "@/features/landing/ui/site-footer";
 import { SiteHeader } from "@/features/landing/ui/site-header";
-import { CameraWorkspace } from "@/features/camera/ui/camera-workspace";
+import { TranslatorWorkspace } from "@/features/translator/ui/translator-workspace";
 
 export const metadata: Metadata = {
-  title: `${cameraContent.page.title} | ${siteConfig.name}`,
-  description: cameraContent.page.note,
+  title: `${translatorContent.page.title} | ${siteConfig.name}`,
+  description: translatorContent.page.note,
   alternates: { canonical: "/translator" },
 };
 
@@ -17,7 +17,7 @@ export default function TranslatorPage() {
     <>
       <SiteHeader />
       <main id="konten" className="min-h-[70svh] outline-none">
-        <CameraWorkspace />
+        <TranslatorWorkspace />
       </main>
       <SiteFooter />
     </>

@@ -11,13 +11,18 @@ Eksperimen training lokal hanya diagnostik pipeline; artefak Batch 0 tetap smoke
 - Protokol/persetujuan koleksi: [`collect/PROTOCOL.md`](collect/PROTOCOL.md), draf yang
   wajib ditinjau pemilik sebelum relawan diminta ikut.
 - `/dev/collect` mengekspor landmark dan fitur ke JSON lokal; semua sampel ditandai belum
-  ditinjau dan ekspor menyatakan `trainingAllowed: false`.
+  ditinjau dan ekspor menyatakan `trainingAllowed: false`. Setiap sampel membawa `sessionId`
+  (format `sesi-<base36>-<base36>`) yang dibuat ulang saat operator memulai sesi baru, sehingga
+  evaluasi dapat dikelompokkan per sesi. Dataset pilot lama tanpa `sessionId` tetap dapat
+  divalidasi sebagai data lama.
 - Parser Python menerima landmark berbentuk objek `{x, y, z}`, sama seperti JSON collector.
   Validasi ekspor lokal tanpa upload atau modifikasi file:
 
   ```bash
   python -m ml.validate_dataset path/to/pilot.json
   ```
+
+- Validasi juga melaporkan jumlah sesi (`sessionId`) dan jumlah sampel lama tanpa sesi.
 
 - Dataset `datasets/bisindo/pilot-01/pilot-01.json`: A–Z 412, `netral` 40, 1 signer
   (`pilot-01`), dan semua sampel pada kondisi terang/dekat/polos. Semua label masih
@@ -30,6 +35,23 @@ Eksperimen training lokal hanya diagnostik pipeline; artefak Batch 0 tetap smoke
 
   Untuk mengulang setelah memeriksa artefak yang ada, tambahkan `--overwrite`. JSON sumber
   tidak pernah diubah. Model tidak dipakai oleh translator dan bukan untuk production.
+
+- Mode split tersedia lewat `--split-by`:
+
+  ```bash
+  # default pilot: acak berstrata per sampel, hanya diagnostik pipeline
+  python -m ml.train_pilot --allow-experimental-training --split-by diagnostic-sample
+  # leakage-safe: satu signer tidak pernah muncul di dua split (butuh >= 3 signer)
+  python -m ml.train_pilot --allow-experimental-training --split-by signer
+  # leakage-safe: satu sesi tidak pernah muncul di dua split (butuh sessionId + >= 3 sesi)
+  python -m ml.train_pilot --allow-experimental-training --split-by session
+  ```
+
+  Split grup (`ml/splits.py`) deterministik, disjoint, dan memprioritaskan pengisian ketiga
+  split sebelum menyeimbangkan rasio. `--split-by signer` menolak dataset dengan kurang dari
+  3 signer; `--split-by session` menolak sampel tanpa `sessionId` atau sesi kurang dari 3.
+  Laporan JSON mencatat metode split, field grup, dan peringatan batas klaim. Mode grup belum
+  menghasilkan angka yang layak diklaim tanpa data multi-signer/sesi yang memadai.
 
 - Collector memakai countdown 3 detik dan menunggu pose stabil 800 ms sebelum mencatat satu
   sampel. Ia menunggu pelepasan tangan atau perubahan pose sebelum capture berikutnya; target
@@ -61,14 +83,18 @@ Mengapa bukan Python 3.13 + TensorFlow terbaru:
 
 ## Batas dan pekerjaan lanjutan
 
-- Eksperimen saat ini memakai split acak berstrata per sampel, bukan split signer/sesi.
-  Data berasal dari 1 signer, satu rentang pengambilan sekitar 82 menit, satu kondisi, dan
-  label belum ditinjau. Metrik di `reports/pilot-01-diagnostic.json` hanya diagnostik
-  pipeline; berpotensi leakage dan tidak mengukur generalisasi atau akurasi BISINDO.
+- Laporan pilot `reports/pilot-01-diagnostic.json` dibuat dengan split
+  `diagnostic-sample`, bukan split signer/sesi. Data berasal dari 1 signer, satu rentang
+  pengambilan sekitar 82 menit, satu kondisi, dan label belum ditinjau. Metriknya hanya
+  diagnostik pipeline; berpotensi leakage dan tidak mengukur generalisasi atau akurasi BISINDO.
 - Evaluasi lebih bermakna memerlukan sesi independen (`sessionId`), variasi kondisi, tinjauan
   label/flag `dynamic`, dan signer tambahan untuk evaluasi lintas signer.
-- Model production, ekspor ke `public/models/bisindo/classifier/`, dan integrasi translator
-  tetap diblokir sampai gerbang data dan evaluasi yang sesuai dipenuhi.
+- Adapter classifier produksi (`src/lib/ml/classifier.ts`) hanya menerima `meta.json` dengan
+  `trainingAllowed: true`, `notForProduction: false`, `labelsReviewed: true`, dan
+  `signerCount >= 3`; bila `/models/bisindo/classifier/meta.json` belum ada, `/translator`
+  menampilkan state jujur "Model produksi belum tersedia" tanpa fallback ke artefak pilot.
+- Model production, ekspor ke `public/models/bisindo/classifier/`, dan pengenalan huruf di
+  translator tetap diblokir sampai gerbang data dan evaluasi yang sesuai dipenuhi.
 - `reference-poses.json` dari sampel yang layak dan label yang ditinjau.
 
 Jangan menambahkan data isyarat sintetis atau karangan. Jangan menyebut eksperimen pilot

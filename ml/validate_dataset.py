@@ -19,6 +19,7 @@ LIGHT = {"terang", "sedang", "redup", "belum-dinilai"}
 DISTANCE = {"dekat", "sedang", "jauh", "belum-dinilai"}
 BACKGROUND = {"polos", "ramai", "belum-dinilai"}
 SIGNER_ID = re.compile(r"^[a-zA-Z0-9_-]{2,40}$")
+SESSION_ID = re.compile(r"^[a-z0-9][a-z0-9-]{3,63}$")
 
 
 def validate_dataset(data: Any) -> list[str]:
@@ -52,6 +53,11 @@ def validate_dataset(data: Any) -> list[str]:
         signer_id = sample.get("signerId")
         if not isinstance(signer_id, str) or not SIGNER_ID.fullmatch(signer_id):
             errors.append(f"{prefix}.signerId tidak valid")
+        # sessionId wajib untuk ekspor baru; file pilot lama tanpa sessionId tetap valid.
+        if "sessionId" in sample:
+            session_id = sample.get("sessionId")
+            if not isinstance(session_id, str) or not SESSION_ID.fullmatch(session_id):
+                errors.append(f"{prefix}.sessionId tidak valid")
 
         conditions = sample.get("conditions")
         if not isinstance(conditions, dict):
@@ -131,9 +137,13 @@ def main() -> int:
     samples = data["samples"]
     counts = Counter(sample["label"] for sample in samples)
     signers = {sample["signerId"] for sample in samples}
+    sessions = {sample["sessionId"] for sample in samples if "sessionId" in sample}
+    legacy_count = sum(1 for sample in samples if "sessionId" not in sample)
     print(
         f"Dataset valid: {len(samples)} sampel, {len(counts)} label, "
-        f"{len(signers)} signer; trainingAllowed=false"
+        f"{len(signers)} signer, {len(sessions)} sesi"
+        + (f" ({legacy_count} sampel lama tanpa sessionId)" if legacy_count else "")
+        + "; trainingAllowed=false"
     )
     for label, count in sorted(counts.items()):
         print(f"{label}: {count}")

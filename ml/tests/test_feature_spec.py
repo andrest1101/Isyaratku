@@ -75,6 +75,13 @@ class DatasetValidationTest(unittest.TestCase):
         }
         self.assertEqual(validate_dataset(data), [])
 
+        # Ekspor baru dengan sessionId valid tetap lolos; format salah ditolak.
+        data["samples"][0]["sessionId"] = "sesi-uji-0001"
+        self.assertEqual(validate_dataset(data), [])
+        data["samples"][0]["sessionId"] = "ID TIDAK VALID"
+        self.assertTrue(any("sessionId" in error for error in validate_dataset(data)))
+        del data["samples"][0]["sessionId"]
+
         data["samples"][0]["signerId"] = "Nama Lengkap"
         data["samples"][0]["conditions"]["light"] = "unknown"
         errors = validate_dataset(data)

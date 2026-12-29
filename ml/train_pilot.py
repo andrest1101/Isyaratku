@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from ml.splits import group_split, sample_groups
 from ml.validate_dataset import validate_dataset
 
 ROOT = Path(__file__).resolve().parent
@@ -153,6 +154,39 @@ def export_tfjs(model_path: Path, output_dir: Path, convert: Any) -> list[dict[s
     return files
 
 
+SPLIT_MODES = ("diagnostic-sample", "signer", "session")
+
+
+def split_dataset(
+    samples: list[dict[str, Any]], split_by: str
+) -> tuple[tuple[list[int], list[int], list[int]], str, str | None, str]:
+    """Return (indices, method, groupField, warning) for the requested split mode."""
+    if split_by not in SPLIT_MODES:
+        raise ValueError(f"Mode split tidak dikenal: {split_by}")
+    if split_by == "diagnostic-sample":
+        labels = [sample["label"] for sample in samples]
+        return (
+            stratified_split(labels),
+            SPLIT_VERSION,
+            None,
+            "Stratified random split is by sample, not by signer/session. Same signer, same capture window and one condition cause leakage; these metrics are pipeline diagnostics only.",
+        )
+
+    field = "signerId" if split_by == "signer" else "sessionId"
+    groups = sample_groups(samples, field)
+    if split_by == "signer" and len(set(groups)) < 3:
+        raise ValueError(
+            "Split berdasarkan signer membutuhkan minimal 3 signer independen; "
+            "gunakan data tambahan sebelum evaluasi representatif"
+        )
+    indices = group_split(groups, seed=SEED)
+    warning = (
+        f"Split by {field}. Groups never span splits; report per-group coverage. "
+        "If groups have few signers/sessions, metrics remain preliminary, not a generalization claim."
+    )
+    return indices, f"group-{field}-v1", field, warning
+
+
 def run_training(
     dataset_path: Path,
     artifacts_dir: Path,
@@ -160,6 +194,7 @@ def run_training(
     *,
     allow_experimental_training: bool,
     overwrite: bool,
+    split_by: str = "diagnostic-sample",
 ) -> dict[str, Any]:
     if not allow_experimental_training:
         raise PermissionError(
@@ -191,7 +226,9 @@ def run_training(
     labels = sorted({sample["label"] for sample in data["samples"]})
     label_to_index = {label: index for index, label in enumerate(labels)}
     sample_labels = [sample["label"] for sample in data["samples"]]
-    train_indices, validation_indices, test_indices = stratified_split(sample_labels)
+    (train_indices, validation_indices, test_indices), split_method, split_field, split_warning = (
+        split_dataset(data["samples"], split_by)
+    )
 
     import keras
     import numpy as np
@@ -289,7 +326,8 @@ def run_training(
         "classes": labels,
         "classCounts": dict(sorted(counts.items())),
         "split": {
-            "method": SPLIT_VERSION,
+            "method": split_method,
+            "groupField": split_field,
             "seed": SEED,
             "fractionsTarget": {
                 "train": TRAIN_FRACTION,
@@ -298,7 +336,25 @@ def run_training(
             },
             "countsBySplit": {name: len(indices) for name, indices in (("train", train_indices), ("validation", validation_indices), ("testDiagnostic", test_indices))},
             "classCountsBySplit": split_counts,
-            "warning": "Stratified random split is by sample, not by signer/session. Same signer, same capture window and one condition cause leakage; these metrics are pipeline diagnostics only.",
+            "groupsBySplit": (
+                {
+                    name: sorted(
+                        {
+                            data["samples"][index][split_field]
+                            for index in indices
+                            if split_field is not None
+                        }
+                    )
+                    for name, indices in (
+                        ("train", train_indices),
+                        ("validation", validation_indices),
+                        ("testDiagnostic", test_indices),
+                    )
+                }
+                if split_field is not None
+                else None
+            ),
+            "warning": split_warning,
         },
         "metrics": metrics,
         "training": {
@@ -367,6 +423,12 @@ def main() -> int:
         action="store_true",
         help="Timpa hanya folder artefak/laporan eksperimen yang ditentukan; dataset tidak disentuh.",
     )
+    parser.add_argument(
+        "--split-by",
+        choices=SPLIT_MODES,
+        default="diagnostic-sample",
+        help="Metode split: diagnostic-sample (default pilot), signer, atau session (leakage-safe).",
+    )
     args = parser.parse_args()
     try:
         report = run_training(
@@ -375,6 +437,7 @@ def main() -> int:
             args.report,
             allow_experimental_training=args.allow_experimental_training,
             overwrite=args.overwrite,
+            split_by=args.split_by,
         )
     except (FileExistsError, FileNotFoundError, PermissionError, ValueError, RuntimeError) as error:
         print(f"Training pilot dihentikan: {error}", file=sys.stderr)

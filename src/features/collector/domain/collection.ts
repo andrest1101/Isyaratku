@@ -11,8 +11,28 @@ const LETTER_LABELS = Array.from({ length: 26 }, (_, index) => String.fromCharCo
 export const CANDIDATE_LABELS = [...LETTER_LABELS, "netral"] as const;
 export type CandidateLabel = (typeof CANDIDATE_LABELS)[number];
 
+export const SESSION_ID_PATTERN = /^[a-z0-9][a-z0-9-]{3,63}$/;
+
+export function isValidSessionId(value: string): boolean {
+  return SESSION_ID_PATTERN.test(value);
+}
+
+/**
+ * Membuat ID sesi pengumpulan yang samaran dan unik per sesi rekam.
+ */
+export function createSessionId(
+  timestamp: number = Date.now(),
+  random: () => number = Math.random,
+): string {
+  const timePart = Math.max(0, Math.floor(Number.isFinite(timestamp) ? timestamp : 0)).toString(36);
+  const randomValue = Math.floor(Math.min(0.999999, Math.max(0, random())) * 0xffffffff);
+  const randomPart = randomValue.toString(36).padStart(6, "0");
+  return `sesi-${timePart}-${randomPart}`;
+}
+
 export interface CollectionSampleInput extends FeatureInput {
   id: string;
+  sessionId: string;
   label: CandidateLabel;
   signerId: string;
   capturedAt: string;
@@ -24,6 +44,7 @@ export interface CollectionSampleInput extends FeatureInput {
 export interface CollectionSample {
   id: string;
   schemaVersion: typeof COLLECTION_SCHEMA_VERSION;
+  sessionId: string;
   label: CandidateLabel;
   labelStatus: "needs_owner_content";
   signerId: string;
@@ -48,11 +69,17 @@ export interface CollectionExport {
 
 export type CollectionResult =
   | { ok: true; sample: CollectionSample }
-  | { ok: false; reason: "invalid-signer" | "invalid-time" | "invalid-features" };
+  | {
+      ok: false;
+      reason: "invalid-signer" | "invalid-session" | "invalid-time" | "invalid-features";
+    };
 
 export function createCollectionSample(input: CollectionSampleInput): CollectionResult {
   if (!/^[a-zA-Z0-9_-]{2,40}$/.test(input.signerId)) {
     return { ok: false, reason: "invalid-signer" };
+  }
+  if (!isValidSessionId(input.sessionId)) {
+    return { ok: false, reason: "invalid-session" };
   }
   if (!Number.isFinite(Date.parse(input.capturedAt))) {
     return { ok: false, reason: "invalid-time" };
@@ -66,6 +93,7 @@ export function createCollectionSample(input: CollectionSampleInput): Collection
     sample: {
       id: input.id,
       schemaVersion: COLLECTION_SCHEMA_VERSION,
+      sessionId: input.sessionId,
       label: input.label,
       labelStatus: "needs_owner_content",
       signerId: input.signerId,

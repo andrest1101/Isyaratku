@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   CANDIDATE_LABELS,
   createCollectionSample,
+  createSessionId,
+  isValidSessionId,
   makeCollectionExport,
   summarizeSamples,
 } from "../collection";
@@ -14,6 +16,7 @@ const landmarks = Array.from({ length: 21 }, (_, index) => ({
 }));
 const sampleInput = {
   id: "sample-1",
+  sessionId: "sesi-uji-0001",
   label: "A" as const,
   signerId: "relawan-01",
   capturedAt: "2026-12-28T12:00:00.000Z",
@@ -32,14 +35,26 @@ describe("collection domain", () => {
     if (!result.ok) return;
 
     expect(result.sample.labelStatus).toBe("needs_owner_content");
+    expect(result.sample.sessionId).toBe("sesi-uji-0001");
     expect(result.sample.features).toHaveLength(131);
     expect(JSON.stringify(result.sample)).not.toMatch(/video|image|frameData/i);
   });
 
-  it("rejects malformed signer identifiers and invalid feature frames", () => {
+  it("creates valid, low-entropy session identifiers", () => {
+    expect(createSessionId(1700000000000, () => 0.5)).toMatch(/^sesi-[a-z0-9]+-[a-z0-9]+$/);
+    expect(isValidSessionId(createSessionId())).toBe(true);
+    expect(isValidSessionId("Sesi Besar")).toBe(false);
+    expect(isValidSessionId("abc")).toBe(false);
+  });
+
+  it("rejects malformed signer identifiers, session IDs, and invalid feature frames", () => {
     expect(createCollectionSample({ ...sampleInput, signerId: "nama lengkap" })).toEqual({
       ok: false,
       reason: "invalid-signer",
+    });
+    expect(createCollectionSample({ ...sampleInput, sessionId: "ID TIDAK VALID" })).toEqual({
+      ok: false,
+      reason: "invalid-session",
     });
     expect(
       createCollectionSample({

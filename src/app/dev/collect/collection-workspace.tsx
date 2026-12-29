@@ -2,7 +2,6 @@
 
 import { AlertTriangle, Camera, Download, LockKeyhole, Pause, Play, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { HandLandmarkerResult } from "@mediapipe/tasks-vision";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -11,6 +10,7 @@ import { collectorContent } from "@/content/id/collector";
 import {
   CANDIDATE_LABELS,
   createCollectionSample,
+  createSessionId,
   makeCollectionExport,
   summarizeSamples,
   type CollectionSample,
@@ -22,6 +22,7 @@ import {
 } from "@/features/collector/domain/stability-gate";
 import { extractFeatures } from "@/features/translator/domain/extract-features";
 import type { HandObservation } from "@/features/translator/domain/extract-features";
+import { toHandObservations } from "@/features/translator/data/hand-observations";
 import { useCamera } from "@/features/camera/hooks/use-camera";
 import { useHandTracking } from "@/features/camera/hooks/use-hand-tracking";
 import { loadHandLandmarker } from "@/lib/ml/landmarker";
@@ -34,27 +35,6 @@ type BackgroundCondition = "polos" | "ramai" | "belum-dinilai";
 type SessionStatus = "idle" | "countdown" | "active" | "paused" | "complete";
 const SESSION_TARGET = 10;
 const COUNTDOWN_SECONDS = 3;
-
-function toObservations(result: HandLandmarkerResult): HandObservation[] | null {
-  const observations: HandObservation[] = [];
-  for (let index = 0; index < result.landmarks.length; index += 1) {
-    const category = result.handedness[index]?.[0];
-    const landmarks = result.landmarks[index];
-    if (
-      !category ||
-      !landmarks ||
-      (category.categoryName !== "Left" && category.categoryName !== "Right")
-    ) {
-      return null;
-    }
-    observations.push({
-      handedness: category.categoryName,
-      score: category.score,
-      landmarks: landmarks.map(({ x, y, z }) => ({ x, y, z })),
-    });
-  }
-  return observations;
-}
 
 function downloadJson(data: unknown): void {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -124,6 +104,7 @@ export function CollectionWorkspace() {
   const gateRef = useRef(createStabilityGate(pilotStabilityConfig));
   const sessionStatusRef = useRef<SessionStatus>("idle");
   const sessionCountRef = useRef(0);
+  const sessionIdRef = useRef(createSessionId());
   const configRef = useRef({ label, signerId, light, distance, background });
   useEffect(() => {
     configRef.current = { label, signerId, light, distance, background };
@@ -143,6 +124,7 @@ export function CollectionWorkspace() {
       const config = configRef.current;
       const result = createCollectionSample({
         id: crypto.randomUUID(),
+        sessionId: sessionIdRef.current,
         label: config.label,
         signerId: config.signerId,
         capturedAt: new Date().toISOString(),
@@ -174,7 +156,7 @@ export function CollectionWorkspace() {
     landmarker: stream && !modelError ? (landmarker?.landmarker ?? null) : null,
     onFrame: (result) => {
       const video = videoRef.current;
-      const hands = toObservations(result);
+      const hands = toHandObservations(result);
       if (!video || !hands) {
         latestFrameRef.current = null;
         return;
@@ -272,6 +254,7 @@ export function CollectionWorkspace() {
       return;
     }
     sessionCountRef.current = 0;
+    sessionIdRef.current = createSessionId();
     setSessionCount(0);
     setCountdown(COUNTDOWN_SECONDS);
     gateRef.current.reset();
@@ -288,7 +271,6 @@ export function CollectionWorkspace() {
     setSamples((current) => current.filter((sample) => sample.id !== id));
   }
 
-  const visibleHands = tracking.hands;
   return (
     <>
       <a
@@ -334,7 +316,7 @@ export function CollectionWorkspace() {
                   className="absolute inset-0 size-full object-cover"
                 />
                 <div className="absolute inset-0">
-                  <LandmarkCanvas hands={visibleHands} ariaLabel={copy.captureHelp} />
+                  <LandmarkCanvas source={tracking} ariaLabel={copy.captureHelp} />
                 </div>
                 {!stream ? (
                   <div className="absolute inset-0 grid place-items-center bg-ink/65 px-8 text-center">
@@ -432,7 +414,7 @@ export function CollectionWorkspace() {
                 {copy.sessionComplete}
               </p>
             ) : null}
-            {stream && visibleHands.length === 0 ? (
+            {stream && tracking.handCount === 0 ? (
               <p className="mt-2 text-sm text-fg-muted" role="status">
                 {copy.noHand}
               </p>

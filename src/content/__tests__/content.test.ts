@@ -194,3 +194,93 @@ describe("translator and camera content", () => {
     expect(keys).toEqual(["Spasi", "Backspace", "Esc", "C"]);
   });
 });
+
+describe("learn, dictionary, emergency, settings, and static page content", () => {
+  it("validates all Batch 6-8 content with their Zod schemas", async () => {
+    const [learn, letters, dictionary, emergency, settings, guide, aboutSchema, about, privacy] =
+      await Promise.all([
+        import("@/content/id/learn"),
+        import("@/content/id/letters"),
+        import("@/content/id/dictionary"),
+        import("@/content/id/emergency"),
+        import("@/content/id/settings"),
+        import("@/content/id/guide"),
+        import("@/content/id/about.schema"),
+        import("@/content/id/about"),
+        import("@/content/id/privacy"),
+      ]);
+    const [
+      learnSchema,
+      lettersSchema,
+      dictionarySchema,
+      emergencySchema,
+      settingsSchema,
+      guideSchema,
+    ] = await Promise.all([
+      import("@/content/id/learn.schema"),
+      import("@/content/id/letters.schema"),
+      import("@/content/id/dictionary.schema"),
+      import("@/content/id/emergency.schema"),
+      import("@/content/id/settings.schema"),
+      import("@/content/id/guide.schema"),
+    ]);
+
+    expect(() => learnSchema.learnContentSchema.parse(learn.learnContent)).not.toThrow();
+    expect(() => lettersSchema.lettersContentSchema.parse(letters.lettersContent)).not.toThrow();
+    expect(() =>
+      dictionarySchema.dictionaryContentSchema.parse(dictionary.dictionaryContent),
+    ).not.toThrow();
+    expect(() =>
+      emergencySchema.emergencyContentSchema.parse(emergency.emergencyContent),
+    ).not.toThrow();
+    expect(() =>
+      settingsSchema.settingsContentSchema.parse(settings.settingsContent),
+    ).not.toThrow();
+    expect(() => guideSchema.guideContentSchema.parse(guide.guideContent)).not.toThrow();
+    expect(() => aboutSchema.aboutContentSchema.parse(about.aboutContent)).not.toThrow();
+    expect(() => aboutSchema.privacyContentSchema.parse(privacy.privacyContent)).not.toThrow();
+  });
+
+  it("has 26 ready letters A-Z with valid generic descriptions", async () => {
+    const { lettersContent } = await import("@/content/id/letters");
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const ready = lettersContent.filter((entry) => entry.status === "ready");
+    expect(ready).toHaveLength(26);
+
+    for (const [index, entry] of lettersContent.entries()) {
+      expect(entry.letter).toBe(alphabet[index]);
+      expect(entry.slug).toBe(entry.letter.toLowerCase());
+      expect(entry.reviewedBy).toBeTruthy();
+      expect(entry.description).toBe(`Peragaan huruf ${entry.letter} dalam abjad jari BISINDO.`);
+      expect(entry.imageSrc).toBe(`/signs/bisindo/letters/${entry.slug}.webp`);
+      expect(entry.dynamic).toBe(entry.letter === "J" || entry.letter === "Z");
+    }
+  });
+
+  it("keeps emergency phrases honest and the national number as text only", async () => {
+    const { emergencyContent } = await import("@/content/id/emergency");
+    expect(emergencyContent.phrases).toHaveLength(10);
+    expect(new Set(emergencyContent.phrases.map((phrase) => phrase.id)).size).toBe(10);
+    expect(emergencyContent.page.numberValue).toBe("112");
+    expect(emergencyContent.page.numberNote).toContain("tidak tersedia");
+  });
+
+  it("avoids forbidden claims, placeholders, and emojis in Batch 6-8 copy", async () => {
+    const modules = await Promise.all([
+      import("@/content/id/learn"),
+      import("@/content/id/letters"),
+      import("@/content/id/dictionary"),
+      import("@/content/id/emergency"),
+      import("@/content/id/settings"),
+      import("@/content/id/guide"),
+      import("@/content/id/about"),
+      import("@/content/id/privacy"),
+    ]);
+    const copy = JSON.stringify(modules);
+    const forbiddenPattern =
+      /menerjemahkan bahasa isyarat|menggantikan juru bahasa isyarat|akurasi 100%|solusi untuk tuli|penderita|\bSIBI\b|\[PEMILIK\]|\[DOMAIN|_\(sesuaikan/i;
+
+    expect(copy).not.toMatch(forbiddenPattern);
+    expect(copy).not.toMatch(/\p{Extended_Pictographic}/u);
+  });
+});

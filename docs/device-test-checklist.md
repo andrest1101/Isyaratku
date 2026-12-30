@@ -10,14 +10,18 @@ aksesibilitas, dan state jujur "Model produksi belum tersedia". Pengenalan huruf
 `/translator` tidak bisa diuji; jalur inferensi pilot hanya ada di `/dev/translator-test`
 (development-only).
 
+**Status 30 Desember 2026:** uji lokal kamera dan landmark sudah dijalankan pemilik (lihat
+bagian 8). Uji Android, iOS, Firefox, perangkat nyata, 4G, dan Lighthouse production
+**pending after deploy**.
+
 ## 1. Matriks perangkat minimum
 
 | ID | Perangkat / browser | Fokus |
 | --- | --- | --- |
-| D1 | Chrome Android (mid-range, HTTPS) | Izin kamera, FPS, lifecycle, layar penuh |
-| D2 | Safari iOS (iPhone, HTTPS) | Izin kamera, `playsInline`, `speechSynthesis`, safe area |
+| D1 | Chrome Android (mid-range, HTTPS) | Izin kamera, FPS, lifecycle, layar penuh — **pending after deploy** |
+| D2 | Safari iOS (iPhone, HTTPS) | Izin kamera, `playsInline`, `speechSynthesis`, safe area — **pending after deploy** |
 | D3 | Chrome desktop (laptop) | FPS, 20x buka-tutup, keyboard, multi-kamera |
-| D4 | Firefox desktop | Izin kamera, landmark, error state |
+| D4 | Firefox desktop | Izin kamera, landmark, error state — **pending after deploy** |
 | D5 | Edge desktop | Smoke test paritas Chromium |
 
 ## 2. Checklist fungsional kamera & lifecycle
@@ -54,9 +58,9 @@ aksesibilitas, dan state jujur "Model produksi belum tersedia". Pengenalan huruf
 | ID | Pengukuran | Target | Hasil |
 | --- | --- | --- | --- |
 | P1 | FPS inferensi laptop (Chrome desktop) | ≥ 20 FPS | |
-| P2 | FPS inferensi ponsel mid-range | ≥ 12 FPS | |
-| P3 | Waktu muat pertama `/mediapipe` + `/translator` pada 4G lambat | Tidak ada request ke pihak ketiga; model/mediapipe dari origin sendiri | |
-| P4 | Landing `/` mobile (Lighthouse/PageSpeed, throttling mobile) | LCP < 2,5 s; JS awal < 150 KB gzip | |
+| P2 | FPS inferensi ponsel mid-range | ≥ 12 FPS | Pending after deploy |
+| P3 | Waktu muat pertama `/mediapipe` + `/translator` pada 4G lambat | Tidak ada request ke pihak ketiga; model/mediapipe dari origin sendiri | Pending after deploy |
+| P4 | Landing `/` mobile (Lighthouse/PageSpeed, throttling mobile) | LCP < 2,5 s; JS awal < 150 KB gzip | Pending after deploy (Lighthouse production) |
 | P5 | Landing `/` scroll sampai bawah | Animasi masuk tidak tersendat; `prefers-reduced-motion` mematikan transform/marquee | |
 | P6 | Kamera aktif | `data-camera-active="true"` pada `<html>`; animasi hias/landing berhenti; tidak ada `backdrop-filter` di atas video | |
 | P7 | Buka Network tab selama kamera aktif | Tidak ada request berisi video/frame/landmark; tidak ada request pihak ketiga | |
@@ -93,3 +97,23 @@ aksesibilitas, dan state jujur "Model produksi belum tersedia". Pengenalan huruf
 - Build/commit yang diuji:
 - Perangkat & versi browser:
 - Temuan/isu:
+
+## 8. Hasil uji lokal pemilik - 30 Desember 2026
+
+- **Penguji:** Pemilik proyek
+- **Lingkup:** uji lokal kamera dan landmark di desktop (build development lokal, belum deploy)
+- **Build/commit:** working tree `dev` (belum di-commit)
+
+| # | Skenario | Hasil | Catatan |
+| --- | --- | --- | --- |
+| 1 | Cahaya terang | Lulus | Landmark stabil, tidak putus-putus |
+| 2 | Cahaya redup/gelap | Lulus | Landmark tetap stabil; pemicu state `cahaya-kurang` (L2) belum diverifikasi terpisah |
+| 3 | Latar ramai | Lulus | Deteksi tidak terganggu |
+| 4 | Latar polos | Lulus | Stabil |
+| 5 | Huruf A di latar berbeda | Lulus | Tetap terbaca A |
+| 6 | Browser lain | Lulus | Berjalan baik (browser selain yang dipakai untuk uji utama) |
+| 7 | Tangan diputar balik | Lulus (wajar) | Landmark hilang sebentar, perilaku wajar |
+
+**Ditunda sampai deploy (pending after deploy):** Chrome Android, Safari iOS, Firefox
+desktop, uji perangkat nyata, kondisi 4G lambat, dan Lighthouse production. Item terkait
+di tabel D1, D2, D4, P2, P3, P4 belum diuji dan tidak boleh diklaim lulus.

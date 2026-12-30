@@ -1267,6 +1267,14 @@ belum tersedia sampai data, tinjauan label, dan evaluasi yang layak tersedia.
   `useSyncExternalStore` + rehydrate di effect.
 - **Kamera latihan:** `LatihCameraView` diekstrak agar tidak mengakses ref saat render
   (aturan ESLint `react-hooks/refs`).
+- **Keputusan multi-sesi (30 Desember 2026):** signer tetap `pilot-01`, tetapi data akan
+  dipecah menjadi 3-5 sesi dengan `sessionId` berbeda. Split `--split-by session` boleh
+  dipakai untuk evaluasi lintas sesi, tetapi hasilnya tidak boleh diklaim sebagai
+  multi-signer atau generalisasi lintas signer.
+- **Uji lokal pemilik (30 Desember 2026):** cahaya terang, cahaya redup, latar ramai,
+  latar polos, huruf A di latar berbeda, browser lain, dan tangan diputar balik tercatat
+  di `docs/device-test-checklist.md` bagian 8. Uji Android/iOS/Firefox/perangkat nyata,
+  4G, dan Lighthouse production ditunda sampai deploy (pending after deploy).
 
 ### 15.3 Verifikasi
 
@@ -1286,7 +1294,8 @@ belum tersedia sampai data, tinjauan label, dan evaluasi yang layak tersedia.
 - Tinjauan komunitas atas `handCount`, `dynamic`, `similarTo`, deskripsi bentuk tangan
   generik, dan foto AI; unit 7-8 menunggu konten.
 - Alamat kontak resmi untuk `/privacy`.
-- Dataset multi-signer/multi-sesi, model produksi, tuning threshold berbasis evaluasi,
-  uji perangkat nyata, Lighthouse, PWA/offline penuh (Batch 10), dan Batch 9 (Polish).
+- Dataset multi-sesi untuk signer `pilot-01` (3-5 sesi), dataset multi-signer terpisah,
+  model produksi, tuning threshold berbasis evaluasi, uji perangkat nyata/Lighthouse
+  setelah deploy, PWA/offline penuh (Batch 10), dan Batch 9 (Polish).
 - Folder referensi `public/signs/bisindo/bisindo_content/` (~42 MB) sebaiknya tidak
   di-commit ke repo; simpan di luar repo atau tambahkan ke `.gitignore`.

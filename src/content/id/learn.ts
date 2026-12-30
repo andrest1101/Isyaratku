@@ -18,6 +18,7 @@ export const learnContent: LearnContent = {
     noBadges: "Belum ada lencana. Selesaikan pelajaran pertamamu untuk membuka lencana pertama.",
     badgeEarned: "Sudah didapat",
     badgeLocked: "Belum didapat",
+    badgeAria: "Lencana {name}: {status}",
     privacyNote: "Progres belajarmu tersimpan di perangkat ini saja.",
     loading: "Memuat progres belajarmu...",
     levelProgress: "Menuju {level}",

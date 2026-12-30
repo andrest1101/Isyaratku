@@ -41,46 +41,48 @@ export function LearnPath() {
           {(() => {
             const nextLesson = getNextAvailableLesson(progress);
             return (
-              <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
-                <ProgressPath progress={progress} nextLesson={nextLesson} />
-                <aside className="grid gap-5 lg:sticky lg:top-24">
-                  <section className="rounded-panel border-2 border-ink bg-signal p-5 text-on-signal shadow-hard md:p-6">
-                    <span
-                      aria-hidden="true"
-                      className="flex size-11 items-center justify-center rounded-control border-2 border-ink bg-surface text-fg"
-                    >
-                      <BookOpen className="size-5" strokeWidth={1.75} />
-                    </span>
-                    <h2 className="mt-4 font-display text-2xl font-extrabold">
-                      {nextLesson ? learnContent.path.continueStep : learnContent.path.firstStep}
-                    </h2>
-                    {nextLesson ? (
-                      <Link
-                        href={`/learn/${nextLesson.lessonId}`}
-                        prefetch={false}
-                        className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-control border-2 border-ink bg-surface px-5 text-sm font-semibold text-fg shadow-hard transition-transform active:translate-x-1 active:translate-y-1 active:shadow-none"
+              <>
+                <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+                  <ProgressPath progress={progress} nextLesson={nextLesson} />
+                  <aside className="grid gap-5 lg:sticky lg:top-24">
+                    <section className="rounded-panel border-2 border-ink bg-signal p-5 text-on-signal shadow-hard md:p-6">
+                      <span
+                        aria-hidden="true"
+                        className="flex size-11 items-center justify-center rounded-control border-2 border-ink bg-surface text-fg"
                       >
-                        {learnContent.path.actionContinue}
-                        <ArrowRight aria-hidden="true" className="size-4" />
-                      </Link>
-                    ) : (
-                      <p className="mt-3 text-sm leading-relaxed text-on-signal/85">
-                        {learnContent.units[6]?.description}
-                      </p>
-                    )}
-                  </section>
+                        <BookOpen className="size-5" strokeWidth={1.75} />
+                      </span>
+                      <h2 className="mt-4 font-display text-2xl font-extrabold">
+                        {nextLesson ? learnContent.path.continueStep : learnContent.path.firstStep}
+                      </h2>
+                      {nextLesson ? (
+                        <Link
+                          href={`/learn/${nextLesson.lessonId}`}
+                          prefetch={false}
+                          className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-control border-2 border-ink bg-surface px-5 text-sm font-semibold text-fg shadow-hard transition-transform active:translate-x-1 active:translate-y-1 active:shadow-none"
+                        >
+                          {learnContent.path.actionContinue}
+                          <ArrowRight aria-hidden="true" className="size-4" />
+                        </Link>
+                      ) : (
+                        <p className="mt-3 text-sm leading-relaxed text-on-signal/85">
+                          {learnContent.units[6]?.description}
+                        </p>
+                      )}
+                    </section>
 
-                  <BadgesPanel progress={progress} />
+                    <p className="flex items-start gap-2 rounded-card border border-border bg-surface-2 px-4 py-3 text-sm text-fg-muted">
+                      <ShieldCheck
+                        aria-hidden="true"
+                        className="mt-0.5 size-4 shrink-0 text-success"
+                      />
+                      <span>{copy.privacyNote}</span>
+                    </p>
+                  </aside>
+                </div>
 
-                  <p className="flex items-start gap-2 rounded-card border border-border bg-surface-2 px-4 py-3 text-sm text-fg-muted">
-                    <ShieldCheck
-                      aria-hidden="true"
-                      className="mt-0.5 size-4 shrink-0 text-success"
-                    />
-                    <span>{copy.privacyNote}</span>
-                  </p>
-                </aside>
-              </div>
+                <BadgesPanel progress={progress} />
+              </>
             );
           })()}
         </div>

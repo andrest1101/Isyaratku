@@ -1,7 +1,8 @@
-import { Award, Lock } from "lucide-react";
+import { Award, Check, Lock } from "lucide-react";
 
 import { learnContent } from "@/content/id/learn";
 import type { BadgeId, LearnProgress } from "@/features/learn/domain/types";
+import { formatCopy } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const BADGE_IDS: readonly BadgeId[] = [
@@ -38,25 +39,29 @@ export function BadgesPanel({ progress }: BadgesPanelProps) {
         <p className="mt-3 text-sm leading-relaxed text-fg-muted">{copy.noBadges}</p>
       ) : null}
 
-      <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
         {BADGE_IDS.map((badgeId) => {
           const badge = learnContent.badges[badgeId];
           const earned = progress.badges.includes(badgeId);
+          const statusLabel = earned ? copy.badgeEarned : copy.badgeLocked;
 
           return (
             <li
               key={badgeId}
+              tabIndex={0}
+              aria-label={formatCopy(copy.badgeAria, {
+                name: badge.name,
+                status: statusLabel,
+              })}
               className={cn(
-                "flex items-start gap-3 rounded-card border px-4 py-3",
-                earned
-                  ? "border-success/60 bg-surface-2"
-                  : "border-border bg-surface-2/60 opacity-80",
+                "flex min-w-0 flex-col gap-3 rounded-card border-2 p-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal",
+                earned ? "border-success/60 bg-surface-2" : "border-border bg-surface-2",
               )}
             >
               <span
                 aria-hidden="true"
                 className={cn(
-                  "mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-control border",
+                  "flex size-10 shrink-0 items-center justify-center rounded-control border-2",
                   earned
                     ? "border-success/50 bg-success/15 text-success"
                     : "border-border bg-surface text-fg-muted",
@@ -68,13 +73,39 @@ export function BadgesPanel({ progress }: BadgesPanelProps) {
                   <Lock className="size-4" strokeWidth={1.75} />
                 )}
               </span>
+
               <div className="min-w-0">
-                <p className="font-semibold text-fg">{badge.name}</p>
-                <p className="text-sm leading-snug text-fg-muted">{badge.description}</p>
-                <p className="mt-1 text-xs font-medium text-fg-muted">
-                  {earned ? copy.badgeEarned : copy.badgeLocked}
+                <h3 className="font-display text-base leading-snug font-bold break-words text-fg">
+                  {badge.name}
+                </h3>
+                <p className="mt-1 text-sm leading-snug break-words text-fg-muted">
+                  {badge.description}
                 </p>
               </div>
+
+              <p
+                className={cn(
+                  "mt-auto inline-flex w-fit max-w-full items-center gap-1.5 rounded-pill border px-2.5 py-1 text-xs font-semibold",
+                  earned
+                    ? "border-success/60 bg-success/15 text-fg"
+                    : "border-border bg-surface text-fg",
+                )}
+              >
+                {earned ? (
+                  <Check
+                    aria-hidden="true"
+                    className="size-3.5 shrink-0 text-success"
+                    strokeWidth={2.25}
+                  />
+                ) : (
+                  <Lock
+                    aria-hidden="true"
+                    className="size-3.5 shrink-0 text-fg-muted"
+                    strokeWidth={2}
+                  />
+                )}
+                <span className="break-words">{statusLabel}</span>
+              </p>
             </li>
           );
         })}

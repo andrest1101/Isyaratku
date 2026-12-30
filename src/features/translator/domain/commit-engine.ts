@@ -8,6 +8,7 @@ export interface CommitConfig {
   stableMs: number;
   repeatHoldMs: number;
   noHandSpaceMs: number;
+  autoSpace?: boolean;
 }
 
 export interface Prediction {
@@ -21,7 +22,7 @@ export interface CommitEvent {
   at: number;
 }
 
-export function sensitivityConfig(sensitivity: Sensitivity): CommitConfig {
+export function sensitivityConfig(sensitivity: Sensitivity, autoSpace = true): CommitConfig {
   const preset = translatorConfig.presets[sensitivity];
   return {
     smoothingWindow: translatorConfig.smoothingWindow,
@@ -29,6 +30,7 @@ export function sensitivityConfig(sensitivity: Sensitivity): CommitConfig {
     stableMs: preset.stableMs,
     repeatHoldMs: translatorConfig.repeatHoldMs,
     noHandSpaceMs: translatorConfig.noHandSpaceMs,
+    autoSpace,
   };
 }
 
@@ -64,6 +66,7 @@ export function createCommitEngine(config: CommitConfig) {
       if (prediction === null) {
         noHandSince ??= at;
         if (
+          config.autoSpace !== false &&
           lastCommitted !== null &&
           !autoSpaceCommitted &&
           at - noHandSince >= config.noHandSpaceMs

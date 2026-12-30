@@ -1,7 +1,9 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 
+import { RuntimePreferences } from "@/components/layout/runtime-preferences";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { siteConfig } from "@/config/site";
@@ -48,8 +50,12 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
     >
       <body className="min-h-dvh bg-bg font-sans text-fg antialiased">
         <ThemeProvider>
-          <MotionProvider>{children}</MotionProvider>
+          <MotionProvider>
+            <RuntimePreferences />
+            {children}
+          </MotionProvider>
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );

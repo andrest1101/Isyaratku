@@ -255,3 +255,29 @@ html[data-camera-active="true"] [data-decorative="true"] * {
 .camera-frame-scan {
   animation: camera-frame-scan 2.4s linear infinite;
 }
+
+/* Preferensi "Kurangi animasi" dari Pengaturan (selain prefers-reduced-motion). */
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Ukuran teks hasil translator sesuai Pengaturan (Normal/Besar/Sangat besar). */
+.translator-result-text {
+  font-size: clamp(2.25rem, 6vw, 3rem);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+html[data-text-size="besar"] .translator-result-text {
+  font-size: clamp(2.75rem, 8vw, 4rem);
+}
+
+html[data-text-size="sangat-besar"] .translator-result-text {
+  font-size: clamp(3.25rem, 10vw, 5rem);
+}

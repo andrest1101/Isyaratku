@@ -1,0 +1,258 @@
+"use client";
+
+import { ArrowRight, Check, Lock, Sparkles } from "lucide-react";
+import Link from "next/link";
+
+import { Badge } from "@/components/ui/badge";
+import { LetterTile } from "@/components/ui/letter-tile";
+import { learnConfig, type LearnUnitConfig } from "@/config/learn.config";
+import { lettersContent } from "@/content/id/letters";
+import { learnContent } from "@/content/id/learn";
+import {
+  getUnitProgress,
+  isUnitUnlocked,
+  type getNextAvailableLesson,
+} from "@/features/learn/domain/progress";
+import type { LearnProgress } from "@/features/learn/domain/types";
+import { formatCopy } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+export interface ProgressPathProps {
+  progress: LearnProgress;
+  nextLesson: ReturnType<typeof getNextAvailableLesson>;
+}
+
+const unitsCopy = new Map(learnContent.units.map((unit) => [unit.id, unit]));
+const lettersBySlug = new Map(lettersContent.map((letter) => [letter.slug, letter]));
+
+function unitStatus(
+  progress: LearnProgress,
+  unit: LearnUnitConfig,
+): "complete" | "progress" | "empty" {
+  const unitProgress = getUnitProgress(progress, unit);
+  if (unitProgress.complete) return "complete";
+  if (unitProgress.completed > 0) return "progress";
+  return "empty";
+}
+
+function UnitCard({
+  unit,
+  progress,
+  nextLesson,
+  offset,
+}: {
+  unit: LearnUnitConfig;
+  progress: LearnProgress;
+  nextLesson: ProgressPathProps["nextLesson"];
+  offset: boolean;
+}) {
+  const copy = learnContent.path;
+  const unitCopy = unitsCopy.get(unit.id);
+  const unlocked = isUnitUnlocked(progress, unit.id);
+  const unitProgress = getUnitProgress(progress, unit);
+  const status = unitStatus(progress, unit);
+  const isComingSoon = unit.status !== "available" || unit.lessonIds.length === 0;
+  const firstIncomplete = unit.lessonIds.find(
+    (lessonId) => !progress.completedLessonIds.includes(lessonId),
+  );
+  const targetLesson = firstIncomplete ?? unit.lessonIds[0];
+  const actionLabel = isComingSoon
+    ? copy.actionComingSoon
+    : !unlocked
+      ? copy.actionLocked
+      : unitProgress.complete
+        ? copy.actionReview
+        : status === "progress"
+          ? copy.actionContinue
+          : copy.actionStart;
+  const statusLabel =
+    status === "complete"
+      ? copy.completedLabel
+      : status === "progress"
+        ? copy.inProgressLabel
+        : copy.notStartedLabel;
+
+  const titleId = `unit-${unit.id}-title`;
+
+  return (
+    <li
+      className={cn(
+        "relative rounded-panel border bg-surface p-5 shadow-card transition-[border-color] md:p-6",
+        status === "complete" ? "border-success/60" : "border-border",
+        isComingSoon ? "bg-surface/70" : "",
+        offset ? "md:ml-10" : "md:mr-10",
+      )}
+      aria-labelledby={titleId}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <span
+            aria-hidden="true"
+            className={cn(
+              "flex size-11 shrink-0 items-center justify-center rounded-control border-2 font-display text-lg font-extrabold",
+              unlocked || status === "complete"
+                ? "border-ink bg-signal text-on-signal"
+                : "border-border bg-surface-2 text-fg-muted",
+            )}
+          >
+            {String(unit.id).padStart(2, "0")}
+          </span>
+          <div>
+            <p className="font-mono text-label tracking-[0.14em] text-fg-muted uppercase">
+              {formatCopy(copy.unitNumber, { number: unit.id })}
+            </p>
+            <h3 id={titleId} className="mt-0.5 font-display text-xl font-bold text-fg">
+              {unitCopy?.title ?? ""}
+            </h3>
+          </div>
+        </div>
+        <Badge
+          tone={status === "complete" ? "success" : unlocked ? "neutral" : "neutral"}
+          icon={status === "complete" ? Check : unlocked ? undefined : Lock}
+        >
+          {isComingSoon && unlocked === false ? copy.actionComingSoon : statusLabel}
+        </Badge>
+      </div>
+
+      <p className="mt-3 text-sm leading-relaxed text-fg-muted">{unitCopy?.description ?? ""}</p>
+
+      {!isComingSoon ? (
+        <>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span className="text-fg-muted">
+              {formatCopy(copy.progress, {
+                completed: unitProgress.completed,
+                total: unitProgress.total,
+              })}
+            </span>
+            <span className="font-mono text-xs text-fg-muted">{unitProgress.percent}%</span>
+          </div>
+          <div
+            role="progressbar"
+            aria-label={formatCopy(copy.progress, {
+              completed: unitProgress.completed,
+              total: unitProgress.total,
+            })}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={unitProgress.percent}
+            className="mt-2 h-2 w-full overflow-hidden rounded-pill border border-border bg-surface-2"
+          >
+            <div
+              className="h-full rounded-pill bg-success"
+              style={{ width: `${unitProgress.percent}%` }}
+            />
+          </div>
+
+          <ul aria-label={copy.lessonsLabel} className="mt-5 grid grid-cols-4 gap-2 sm:grid-cols-8">
+            {unit.lessonIds.map((lessonId) => {
+              const entry = lettersBySlug.get(lessonId);
+              if (!entry) {
+                return null;
+              }
+              const completed = progress.completedLessonIds.includes(lessonId);
+              const isNext = nextLesson?.lessonId === lessonId;
+              const tile = (
+                <LetterTile
+                  letter={entry.letter}
+                  size="sm"
+                  interactive={unlocked}
+                  status={
+                    completed ? "learned" : !unlocked ? "locked" : isNext ? "active" : "default"
+                  }
+                  ariaLabel={
+                    unlocked
+                      ? formatCopy(copy.lessonLinkAria, { letter: entry.letter })
+                      : formatCopy(copy.lockedLessonAria, { letter: entry.letter })
+                  }
+                />
+              );
+
+              return (
+                <li key={lessonId} className="flex flex-col gap-1">
+                  {unlocked ? (
+                    <Link
+                      href={`/learn/${entry.slug}`}
+                      prefetch={false}
+                      className="block rounded-card focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal"
+                    >
+                      {tile}
+                    </Link>
+                  ) : (
+                    tile
+                  )}
+                  {entry.dynamic ? (
+                    <span className="text-center text-[11px] leading-tight font-medium text-fg-muted">
+                      {copy.dynamicBadge}
+                    </span>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+
+          {!unlocked ? (
+            <p className="mt-4 flex items-start gap-2 rounded-control border border-border bg-surface-2 px-3 py-2 text-sm text-fg-muted">
+              <Lock aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              <span>{formatCopy(copy.lockedHint, { percent: learnConfig.unlockPercent })}</span>
+            </p>
+          ) : targetLesson ? (
+            <div className="mt-5">
+              <Link
+                href={`/learn/${targetLesson}`}
+                prefetch={false}
+                className="inline-flex min-h-12 items-center gap-2 rounded-control border-2 border-ink bg-signal px-5 text-sm font-semibold text-on-signal shadow-hard transition-transform active:translate-x-1 active:translate-y-1 active:shadow-none"
+              >
+                {actionLabel}
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+            </div>
+          ) : null}
+        </>
+      ) : (
+        <p className="mt-4 flex items-start gap-2 rounded-control border border-border bg-surface-2 px-3 py-2 text-sm text-fg-muted">
+          <Sparkles aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-signal-text" />
+          <span>{copy.comingSoon}</span>
+        </p>
+      )}
+    </li>
+  );
+}
+
+/**
+ * Peta jalur belajar vertikal: unit terkunci, sedang berjalan, dan selesai
+ * dibedakan lewat ikon, teks, dan warna. Unit menyusul tidak bisa dibuka.
+ */
+export function ProgressPath({ progress, nextLesson }: ProgressPathProps) {
+  const copy = learnContent.path;
+
+  return (
+    <section aria-labelledby="learn-path-title">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id="learn-path-title" className="font-display text-2xl font-bold text-fg md:text-3xl">
+            {learnContent.page.eyebrow}
+          </h2>
+          <p className="mt-1 text-sm text-fg-muted">
+            {nextLesson ? copy.continueStep : copy.firstStep}
+          </p>
+        </div>
+      </div>
+
+      <ol
+        aria-label={copy.ariaLabel}
+        className="relative mt-6 grid gap-5 before:absolute before:top-6 before:bottom-6 before:left-[27px] before:w-px before:bg-border md:before:left-8"
+      >
+        {learnConfig.units.map((unit, index) => (
+          <UnitCard
+            key={unit.id}
+            unit={unit}
+            progress={progress}
+            nextLesson={nextLesson}
+            offset={index % 2 === 1}
+          />
+        ))}
+      </ol>
+    </section>
+  );
+}

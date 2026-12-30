@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import type { HandLandmarkerResult } from "@mediapipe/tasks-vision";
 
 import { useHandTracking } from "@/features/camera/hooks/use-hand-tracking";
@@ -32,6 +32,8 @@ export interface UseTranslatorOptions {
   landmarker: LandmarkerLike | null;
   classifier: TranslatorClassifier | null;
   sensitivity: Sensitivity;
+  autoSpace?: boolean;
+  onCommit?: (event: CommitEvent) => void;
   onTrackingError?: (error: unknown) => void;
 }
 
@@ -66,6 +68,8 @@ export function useTranslator({
   landmarker,
   classifier,
   sensitivity,
+  autoSpace = true,
+  onCommit,
   onTrackingError,
 }: UseTranslatorOptions): TranslatorController {
   const [text, setText] = useState("");
@@ -73,11 +77,19 @@ export function useTranslator({
   const [predictionFailedState, setPredictionFailedState] = useState(false);
   const [announcement, setAnnouncement] = useState<TranslatorAnnouncement | null>(null);
 
-  const engine = useMemo(() => createCommitEngine(sensitivityConfig(sensitivity)), [sensitivity]);
+  const engine = useMemo(
+    () => createCommitEngine(sensitivityConfig(sensitivity, autoSpace)),
+    [autoSpace, sensitivity],
+  );
   const inFlightRef = useRef(false);
   const versionRef = useRef(0);
   const announcementIdRef = useRef(0);
   const contextRef = useRef<FrameContext>({ landmarker, classifier, engine });
+  const onCommitRef = useRef(onCommit);
+
+  useEffect(() => {
+    onCommitRef.current = onCommit;
+  }, [onCommit]);
 
   const applyEvents = useCallback((events: CommitEvent[]): void => {
     if (events.length === 0) {
@@ -92,6 +104,7 @@ export function useTranslator({
         type: last.type,
         value: last.value,
       });
+      onCommitRef.current?.(last);
     }
   }, []);
 

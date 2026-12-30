@@ -7,6 +7,8 @@ import { cameraContent } from "@/content/id/camera";
 import { translatorContent } from "@/content/id/translator";
 import type { CameraState } from "@/features/camera/domain/camera-state";
 import { CameraPermissionDialog } from "@/features/camera/ui/camera-permission-dialog";
+import { useSettingsStore } from "@/features/settings/data/settings-store";
+import { useSettingsHydrated } from "@/features/settings/hooks/use-settings-hydrated";
 import type { Sensitivity } from "@/features/translator/domain/commit-engine";
 import {
   classifyShortcutTarget,
@@ -27,7 +29,9 @@ export function TranslatorWorkspace() {
   const camera = useTranslatorCamera();
   const { model, retry: retryModel } = useModelClassifier();
   const [permissionOpen, setPermissionOpen] = useState(false);
-  const [sensitivity, setSensitivity] = useState<Sensitivity>("sedang");
+  const settings = useSettingsStore((state) => state.settings);
+  const updateSettings = useSettingsStore((state) => state.update);
+  const settingsHydrated = useSettingsHydrated();
   const [showTips, setShowTips] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
@@ -41,9 +45,50 @@ export function TranslatorWorkspace() {
     video: camera.videoRef,
     landmarker: camera.landmarkerActive,
     classifier: model.status === "ready" ? model.classifier : null,
-    sensitivity,
+    sensitivity: settings.sensitivity,
+    autoSpace: settings.autoSpace,
     onTrackingError: camera.markTrackingError,
   });
+
+  const setCameraMirror = camera.setMirror;
+  const setCameraDevice = camera.selectDevice;
+
+  useEffect(() => {
+    if (!settingsHydrated) return;
+    setCameraMirror(settings.mirror);
+    if (settings.cameraDeviceId) {
+      setCameraDevice(settings.cameraDeviceId);
+    }
+  }, [
+    settings.cameraDeviceId,
+    settings.mirror,
+    settingsHydrated,
+    setCameraDevice,
+    setCameraMirror,
+  ]);
+
+  const handleSensitivityChange = useCallback(
+    (next: Sensitivity): void => {
+      updateSettings({ sensitivity: next });
+    },
+    [updateSettings],
+  );
+
+  const handleMirrorChange = useCallback(
+    (next: boolean): void => {
+      setCameraMirror(next);
+      updateSettings({ mirror: next });
+    },
+    [setCameraMirror, updateSettings],
+  );
+
+  const handleSelectDevice = useCallback(
+    (deviceId: string): void => {
+      setCameraDevice(deviceId);
+      updateSettings({ cameraDeviceId: deviceId });
+    },
+    [setCameraDevice, updateSettings],
+  );
   const {
     handCount,
     lowLight,
@@ -330,13 +375,13 @@ export function TranslatorWorkspace() {
             onRead={handleRead}
           />
           <TranslatorSettings
-            sensitivity={sensitivity}
-            onSensitivityChange={setSensitivity}
+            sensitivity={settings.sensitivity}
+            onSensitivityChange={handleSensitivityChange}
             devices={camera.devices}
             selectedDeviceId={camera.selectedDeviceId}
-            onSelectDevice={camera.selectDevice}
+            onSelectDevice={handleSelectDevice}
             mirror={camera.mirror}
-            onMirrorChange={camera.setMirror}
+            onMirrorChange={handleMirrorChange}
             showTips={showTips}
             onToggleTips={() => setShowTips((current) => !current)}
             showShortcuts={showShortcuts}

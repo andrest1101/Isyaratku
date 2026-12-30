@@ -1,30 +1,21 @@
 # Progres IsyaratKu
 
-## Status saat ini — 28 Desember 2026
+## Status saat ini - 30 Desember 2026
 
-- **Tahap:** Batch 4 (Kamera dan Landmark) **sebagian teruji**; fondasi Batch 5 pilot
-  (koleksi/domain) sedang dikerjakan dan belum selesai. Uji Edge dan Brave berhasil untuk
-  membuka kamera, menampilkan landmark, mencapai status “Siap”, dan mematikan kamera.
-  Penerimaan Batch 4 belum lengkap; uji perangkat, lifecycle/error, performa, dan
-  aksesibilitas masih terbuka. Belum ada dataset berisi, classifier produk, atau aset
-  isyarat.
+- **Tahap:** Batch 6 (Learn Mode), Batch 7 (Kamus dan Kartu Darurat), dan Batch 8
+  (Pengaturan, Panduan, Tentang, Privasi, SEO) selesai dan terverifikasi. Berikutnya
+  Batch 9 (Polish). Model produksi tetap diblokir; `/translator` masih menampilkan state
+  jujur "Model produksi belum tersedia" tanpa prediksi palsu.
 - **Cabang kerja:** `dev` (menggantikan `feature/isyaratku-mvp` atas persetujuan pemilik).
   `main` tidak disentuh. Semua perubahan di-commit manual oleh pemilik; agen tidak
   menjalankan `git commit`/`git push`.
-- **Yang sudah selesai:** Batch 0 (prototipe kamera + `HandLandmarker` dua tangan, uji
-  ekspor MLP sintetis ke TF.js + golden vector, verifikasi dokumentasi MediaPipe,
-  keputusan TF.js, `docs/ml-notes.md`, investigasi 7,5 fps, keputusan PRD §14 butir 1–3),
-  Batch 1 (scaffold Next.js, konfigurasi situs/translator/sistem isyarat, font, header
-  keamanan, shadcn/ui init, Vitest, Playwright, Prettier, CI), dan Batch 2 (token desain
-  terang/gelap, tema, komponen dasar, primitif motion, komponen Radix, `HandConstellation`,
-  utilitas noise, serta halaman uji `/dev/design` khusus development), dan Batch 3
-  (landing page lengkap: hero, marquee, cara kerja sticky, bento fitur, preview
-  belajar, janji privasi, teaser darurat, FAQ, CTA akhir, metadata dan OG image
-  dinamis).
-- **Yang masih terbuka:** pengumpulan dataset oleh pemilik (setelah protokol persetujuan
-  dan pengumpulan disiapkan), aset referensi huruf, kelas final dan flag `dynamic`, uji
-  terang vs redup untuk pemicu 7,5 fps, pengukuran ponsel dan muat 4G, serta keputusan
-  domain final sebelum rilis.
+- **Yang sudah selesai:** Batch 0-5 (prototipe kamera, scaffold, desain system, landing,
+  kamera/landmark, fondasi pilot koleksi, integrasi translator dengan model produksi
+  diblokir) dan Batch 6-8 (lihat bagian 15).
+- **Yang masih terbuka:** dataset multi-signer/multi-sesi dan artefak model produksi, uji
+  perangkat nyata dan Lighthouse, tinjauan komunitas atas asumsi `handCount`/`dynamic`
+  dan deskripsi bentuk tangan, alamat kontak resmi untuk `/privacy`, serta PWA/offline
+  penuh di Batch 10.
 
 ## 1. Keputusan pemilik, konflik, dan resolusi
 
@@ -1198,3 +1189,104 @@ belum tersedia sampai data, tinjauan label, dan evaluasi yang layak tersedia.
 - Uji perangkat nyata dan Lighthouse resmi (checklist disiapkan di
   `docs/device-test-checklist.md`).
 - Konten dan aset Batch 6–8 (lihat `docs/owner-requirements.md`).
+
+---
+
+## 15. Batch 6-8 - Learn, Kamus, Kartu Darurat, Pengaturan, dan Halaman Statis (30 Desember 2026)
+
+### 15.1 Yang dibangun
+
+- **Aset 26 huruf:** foto AI Gemini berdasarkan referensi pose BISINDO dari pemilik
+  (folder referensi `public/signs/bisindo/bisindo_content/` tidak diubah) dikonversi ke
+  WebP 1024x1024 di `public/signs/bisindo/letters/{a..z}.webp`. Semua entri
+  `status: "ready"`, `reviewedBy: "Pemilik proyek"`, `source` menyebut AI Gemini +
+  referensi pose BISINDO pemilik, lisensi aset milik proyek, deskripsi bentuk tangan
+  generik.
+- **Konten + skema Zod:** `learn`, `dictionary`, `letters`, `emergency`, `settings`,
+  `guide`, `about` (termasuk privasi) di `src/content/id/*` dan divalidasi
+  `validateSiteContent()`; test konten mencakup skema, 26 huruf, frasa darurat, klaim
+  terlarang, dan emoji.
+- **Learn Mode:** domain murni `progress.ts` (XP, streak harian zona waktu perangkat,
+  level, badge permanen, unlock 70% unit sebelumnya, `learnedLetters`) dan `quiz.ts`
+  (3 soal per huruf), store Zustand + persist + skema Zod termigrasi, hook hidrasi,
+  halaman `/learn` (header XP/streak/level, lencana, peta jalur 8 unit), halaman
+  `/learn/[letter]` (Kenali, Latih kamera memakai classifier + commit engine yang sama
+  dengan translator dengan opsi `autoSpace` dan callback `onCommit`, Kuis 3 soal, layar
+  selesai dengan rincian XP, badge, streak, dan tautan pelajaran berikutnya). Huruf
+  dinamis melewati latihan kamera dengan penjelasan "lihat peragaan"; latihan yang
+  dilewati tidak memberi XP; pelajaran ulang tidak memberi XP tambahan.
+- **Kamus:** `/dictionary` (grid 26 huruf, pencarian, saring Semua/Sudah dipelajari/Belum,
+  penanda dipelajari dari `learnedLetters`), `/dictionary/[slug]` (detail, jumlah tangan,
+  catatan huruf dinamis, huruf mirip, tombol "Tandai sudah/belum dipelajari", tautan
+  "Latih huruf ini"), `generateStaticParams` + metadata per huruf, fallback jujur
+  "Peragaan untuk huruf ini menyusul" bila aset belum siap.
+- **Kartu Darurat:** `/emergency` (10 frasa resmi `CONTENT.md`, nomor 112 sebagai teks
+  dengan catatan, frasa buatan sendiri dengan validasi Zod/batas panjang/jumlah, status
+  simpan/hapus), pembaca layar penuh (fokus, kunci scroll, Escape, tombol "Balik layar"
+  rotasi 180 derajat, TTS dengan fallback visual), store lokal sendiri.
+- **Pengaturan:** `/settings` (tema terang/gelap/ikuti perangkat, kurangi animasi, suara
+  default mati, ukuran teks hasil, sensitivitas, pilih kamera, cerminkan kamera, spasi
+  otomatis, "Hapus semua data saya" dengan dialog konfirmasi yang menghapus tiga store
+  lokal + tema tanpa menyentuh kunci lain). Pengaturan diterapkan lintas fitur lewat
+  `RuntimePreferences` dan dibaca translator workspace serta latih-step.
+- **Halaman lain:** `/guide`, `/about`, `/privacy`, 404 kustom `not-found.tsx`,
+  `robots.ts`, `sitemap.ts` (semua route + 26 huruf kamus), `lang="id"`, metadata per
+  halaman, `<Analytics />` cookieless Vercel di root layout.
+- **Tes:** unit test domain (learn, kuis, frasa kustom, settings), test komponen Learn,
+  Kamus, Kartu Darurat, Pengaturan, test konten, dan E2E baru
+  `e2e/batch6-8.spec.ts` (alur learn, kamus, frasa darurat + reload + balik layar,
+  persistensi pengaturan + hapus data, halaman statis/metadata/404). Total 189 unit test
+  di 33 file dan 11 E2E.
+
+### 15.2 Asumsi dan keputusan
+
+- **Foto huruf:** pemilik mengizinkan 26 foto AI Gemini (berdasarkan referensi pose
+  BISINDO pemilik) dipakai langsung sebagai aset `ready` tanpa menunggu tinjauan komunitas
+  tambahan.
+- **Urutan unit:** 1 E,I,L,O,U,V,X,Y; 2 C,F,K,R,T; 3 A,B,D,S; 4 G,H,M,N; 5 P,Q,W; 6 J,Z
+  (butuh gerakan); 7 Ejaan kata pendek dan 8 Angka 0-9 berstatus `coming_soon`.
+  `handCount`, `dynamic`, dan `similarTo` mengikuti rekomendasi unit yang disetujui pemilik
+  dan dicatat sebagai asumsi untuk tinjauan komunitas.
+- **Ambang Learn (`learnConfig`):** unlock 70%, kuis 3 soal, XP latihan pertama +10,
+  kuis +5 per jawaban benar pertama, bonus unit +30, level Pemula 0 / Terampil 150 /
+  Mahir 400 / Ahli 700. Badge permanen memakai `streak.best` dan union badge lama.
+- **`learnedLetters`:** field baru di `LearnProgress` untuk penanda kamus; diisi saat
+  pelajaran pertama selesai dan dapat diubah manual dari detail kamus.
+- **Dependensi baru (dengan alasan):** `@vercel/analytics@2.0.1` untuk statistik kunjungan
+  tanpa cookie sesuai Batch 8; `@types/canvas-confetti@1.9.0` untuk tipe umpan balik
+  konfeti yang sudah ada di stack. Keduanya ringan dan tidak memuat data kamera.
+- **Translator:** `commit-engine`/`useTranslator` menerima `autoSpace` dan `onCommit`
+  agar latih-step memakai logika commit yang sama; perilaku default tidak berubah.
+- **Route dinamis:** `/learn/[letter]` dan `/dictionary/[slug]` tidak memakai
+  `dynamicParams = false` karena tidak kompatibel dengan `cacheComponents: true` di
+  Next.js 16.5.3; huruf/slug tak dikenal ditangani `notFound()` di halaman.
+- **Frasa kustom:** `parseCustomPhrases` memvalidasi per item agar item rusak/duplikat/
+  melebihi batas dibuang tanpa membuang frasa valid lain.
+- **Warna umpan balik:** `src/lib/feedback/feedback.ts` membaca `--signal` dan `--on-ink`
+  dari CSS, tanpa hex literal; hook hidrasi Learn/Emergency/Settings memakai
+  `useSyncExternalStore` + rehydrate di effect.
+- **Kamera latihan:** `LatihCameraView` diekstrak agar tidak mengakses ref saat render
+  (aturan ESLint `react-hooks/refs`).
+
+### 15.3 Verifikasi
+
+| Perintah / pemeriksaan | Hasil |
+| --- | --- |
+| `pnpm format:check` | Lulus |
+| `pnpm lint` | Lulus |
+| `pnpm typecheck` | Lulus |
+| `pnpm test` | **189/189 lulus** dalam 33 file |
+| `pnpm build` | Lulus (70 halaman statis termasuk 26 `/dictionary/[slug]` dan 26 `/learn/[letter]`; `/dev/*` 404-guarded) |
+| `pnpm e2e` | **11/11 lulus** (termasuk 5 tes Batch 6-8) |
+| `python -m unittest discover -s ml/tests -v` (venv) | **10/10 lulus** |
+| Guardrail `any`, hex di `src/components`/`src/features`, `console.log`, TODO/FIXME | 0 temuan |
+
+### 15.4 Masih terbuka
+
+- Tinjauan komunitas atas `handCount`, `dynamic`, `similarTo`, deskripsi bentuk tangan
+  generik, dan foto AI; unit 7-8 menunggu konten.
+- Alamat kontak resmi untuk `/privacy`.
+- Dataset multi-signer/multi-sesi, model produksi, tuning threshold berbasis evaluasi,
+  uji perangkat nyata, Lighthouse, PWA/offline penuh (Batch 10), dan Batch 9 (Polish).
+- Folder referensi `public/signs/bisindo/bisindo_content/` (~42 MB) sebaiknya tidak
+  di-commit ke repo; simpan di luar repo atau tambahkan ke `.gitignore`.

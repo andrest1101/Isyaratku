@@ -68,7 +68,7 @@ export function ResultPanel({
         className={
           textEmpty
             ? "mt-4 min-h-24 font-display text-2xl text-fg-muted"
-            : "mt-4 min-h-24 font-display text-4xl leading-tight font-bold break-words whitespace-pre-wrap text-fg md:text-5xl"
+            : "translator-result-text mt-4 min-h-24 font-display font-bold text-fg"
         }
       >
         {textEmpty ? copy.result.empty : text}

@@ -52,15 +52,28 @@ Saat data dan evaluasi sudah memenuhi gerbang:
    "Model produksi belum tersedia" tanpa fallback pilot.
 5. Uji H-A-L-O dan uji perangkat nyata sebelum rilis.
 
-## 4. Konten & aset Batch 6–8
+## 4. Konten & aset Batch 6-8
 
-- **Kamus/abjad**: deskripsi bentuk tangan, gambar/video peragaan, sumber, lisensi,
-  peninjau untuk setiap huruf; entri tanpa aset tetap memakai fallback "Peragaan menyusul".
-- **Belajar**: urutan unit, prasyarat unlock, isi pelajaran per huruf, `reference-poses.json`
-  untuk mesin petunjuk (hanya dari sampel/pose yang layak dan ditinjau), daftar frasa latihan.
-- **Darurat**: daftar frasa resmi dari pemilik/bahasa yang diverifikasi; jangan mengarang frasa.
-- **Teks-ke-isyarat**: daftar kosakata yang didukung dan aset peragaannya.
-- **Panduan/Tentang/Privasi**: konten final dan keputusan klaim yang boleh ditulis.
+Status per 30 Desember 2026:
+
+- **Kamus/abjad (sudah diisi, perlu tinjauan komunitas)**: 26 aset WebP di
+  `public/signs/bisindo/letters/` berasal dari foto AI Gemini berdasarkan referensi pose
+  BISINDO pemilik; semua entri `status: "ready"`, `reviewedBy: "Pemilik proyek"`, source
+  dan lisensi tercatat. Deskripsi bentuk tangan masih generik, `handCount`/`dynamic`/
+  `similarTo` mengikuti rekomendasi unit yang disetujui pemilik. Entri tanpa aset tetap
+  memakai fallback "Peragaan menyusul". Mohon tinjau ulang bersama komunitas; foto asli
+  atau koreksi dapat menggantikan aset/deskripsi.
+- **Belajar (sudah berjalan, sebagian asumsi)**: urutan unit dan ambang XP/level/unlock
+  ada di `src/config/learn.config.ts`. Unit 7 (Ejaan kata pendek) dan 8 (Angka 0-9)
+  berstatus `coming_soon` dan menunggu konten. `reference-poses.json` untuk mesin petunjuk
+  (Batch 10) dan daftar frasa latihan belum tersedia.
+- **Darurat (sudah berisi 10 frasa dari `CONTENT.md`)**: daftar frasa resmi berasal dari
+  `CONTENT.md` yang disetujui pemilik; frasa tambahan buatan pengguna tersimpan lokal.
+  Bila pemilik ingin frasa resmi lain, perlu ditambahkan ke `CONTENT.md` dan konten.
+- **Teks-ke-isyarat**: daftar kosakata yang didukung dan aset peragaannya belum tersedia
+  (Batch 10).
+- **Panduan/Tentang/Privasi**: teks sudah tersedia di `src/content/id/*` sesuai
+  `CONTENT.md`; alamat kontak resmi untuk `/privacy` masih ditunggu pemilik.
 
 ## 5. Keputusan produk/UI yang masih terbuka
 

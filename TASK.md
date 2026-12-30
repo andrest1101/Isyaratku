@@ -149,42 +149,48 @@
 
 ## Batch 6: Learn Mode
 
-- [ ] Domain: struktur unit/pelajaran dari `labels.json`, aturan buka unit, XP, streak harian (zona waktu perangkat), level, badge (semua unit test)
-- [ ] Zustand store dengan `persist`, skema Zod, migrasi versi
-- [ ] Halaman `/learn`: peta jalur (`ProgressPath`), header XP/streak/level
-- [ ] Halaman pelajaran: langkah Kenali (kartu referensi), Latih (kamera + validasi memakai commit engine), Kuis (3 soal)
-- [ ] Umpan balik: konfeti, centang, bunyi opsional, getar; salah: getar bingkai + panel referensi
-- [ ] Huruf `needs_owner_content` ditampilkan jujur (tanpa karangan)
-- [ ] Layar selesai pelajaran dan unit, banner badge
-- [ ] Reset progres dari Pengaturan
+- [x] Domain: struktur unit/pelajaran dari `labels.json`, aturan buka unit, XP, streak harian (zona waktu perangkat), level, badge (semua unit test)
+- [x] Zustand store dengan `persist`, skema Zod, migrasi versi
+- [x] Halaman `/learn`: peta jalur (`ProgressPath`), header XP/streak/level
+- [x] Halaman pelajaran: langkah Kenali (kartu referensi), Latih (kamera + validasi memakai commit engine), Kuis (3 soal)
+- [x] Umpan balik: konfeti, centang, bunyi opsional, getar; salah: getar bingkai + panel referensi
+- [x] Huruf `needs_owner_content` ditampilkan jujur (tanpa karangan)
+- [x] Layar selesai pelajaran dan unit, banner badge
+- [x] Reset progres dari Pengaturan
 
 **Selesai bila:** alur lengkap berjalan, progres bertahan setelah muat ulang, aturan XP/streak lolos unit test.
+
+**Catatan (30 Desember 2026):** urutan unit, `handCount`, dan flag `dynamic` memakai asumsi yang disetujui pemilik dan masih perlu tinjauan komunitas. Unit 7 (ejaan kata) dan 8 (angka) berstatus `coming_soon`.
 
 ---
 
 ## Batch 7: Kamus dan Kartu Darurat
 
-- [ ] `/dictionary`: grid A–Z, pencarian, filter, penanda dipelajari
-- [ ] `/dictionary/[slug]`: detail, referensi, "Latih huruf ini"
-- [ ] `generateStaticParams`, metadata per huruf
-- [ ] `/emergency`: daftar kartu, tampilan layar penuh, TTS, "Balik layar" (rotasi 180°)
-- [ ] Frasa kustom tersimpan lokal (validasi Zod, batas panjang)
-- [ ] Pastikan keduanya terbuka tanpa kamera dan tanpa model
+- [x] `/dictionary`: grid A-Z, pencarian, filter, penanda dipelajari
+- [x] `/dictionary/[slug]`: detail, referensi, "Latih huruf ini"
+- [x] `generateStaticParams`, metadata per huruf
+- [x] `/emergency`: daftar kartu, tampilan layar penuh, TTS, "Balik layar" (rotasi 180°)
+- [x] Frasa kustom tersimpan lokal (validasi Zod, batas panjang)
+- [x] Pastikan keduanya terbuka tanpa kamera dan tanpa model
 
 **Selesai bila:** keduanya berjalan tanpa internet setelah kunjungan pertama (verifikasi manual, PWA penuh di Batch 10).
+
+**Catatan (30 Desember 2026):** kedua halaman tidak memuat kamera/model; cache offline setelah kunjungan pertama menunggu PWA di Batch 10. 26 aset huruf memakai foto AI Gemini berdasarkan referensi pose BISINDO pemilik (`status: "ready"`, `reviewedBy: "Pemilik proyek"`), dengan deskripsi bentuk tangan generik yang masih perlu tinjauan komunitas.
 
 ---
 
 ## Batch 8: Pengaturan, Panduan, Tentang, Privasi, SEO
 
-- [ ] `/settings` (atau panel) sesuai `CONTENT.md` bagian H, semua tersimpan lokal
-- [ ] "Hapus semua data saya" dengan konfirmasi
-- [ ] `/guide`, `/about`, `/privacy` sesuai `CONTENT.md`
-- [ ] Sitemap, robots, 404 kustom, `lang="id"`
-- [ ] Vercel Analytics tanpa cookie
-- [ ] Audit: tidak ada pelacak pihak ketiga, tidak ada permintaan jaringan berisi data kamera (periksa tab Network)
+- [x] `/settings` (atau panel) sesuai `CONTENT.md` bagian H, semua tersimpan lokal
+- [x] "Hapus semua data saya" dengan konfirmasi
+- [x] `/guide`, `/about`, `/privacy` sesuai `CONTENT.md`
+- [x] Sitemap, robots, 404 kustom, `lang="id"`
+- [x] Vercel Analytics tanpa cookie
+- [x] Audit: tidak ada pelacak pihak ketiga, tidak ada permintaan jaringan berisi data kamera (periksa tab Network)
 
-**Selesai bila:** checklist F6–F8 hijau.
+**Selesai bila:** checklist F6-F8 hijau.
+
+**Catatan (30 Desember 2026):** audit Network di E2E memastikan `/translator` tidak memanggil pihak ketiga; halaman fitur tidak memuat kamera/model kecuali saat latihan kamera dijalankan. Teks kontak resmi di `/privacy` masih menunggu alamat kontak dari pemilik.
 
 ---
 

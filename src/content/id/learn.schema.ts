@@ -25,6 +25,7 @@ export const learnContentSchema = z.object({
     noBadges: copyLine,
     badgeEarned: copyLine,
     badgeLocked: copyLine,
+    badgeAria: copyLine,
     privacyNote: copyLine,
     loading: copyLine,
     levelProgress: copyLine,

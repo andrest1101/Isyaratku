@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/features/translator/hooks/use-model-classifier", () => ({
@@ -107,6 +107,18 @@ describe("Learn UI", () => {
     ).toBeInTheDocument();
     expect(screen.getAllByText(learnContent.path.comingSoon).length).toBeGreaterThan(0);
     expect(screen.getByText(learnContent.page.noBadges)).toBeInTheDocument();
+
+    const lockedBadge = screen.getByRole("listitem", {
+      name: "Lencana Tiga Hari: Belum didapat",
+    });
+    expect(lockedBadge).toHaveAttribute("tabindex", "0");
+    expect(
+      within(lockedBadge).getByRole("heading", { level: 3, name: "Tiga Hari" }),
+    ).toBeInTheDocument();
+    expect(
+      within(lockedBadge).getByText(learnContent.badges["tiga-hari"].description),
+    ).toBeInTheDocument();
+    expect(within(lockedBadge).getByText(learnContent.page.badgeLocked)).toBeInTheDocument();
   });
 
   it("keeps a locked lesson closed and explains the unlock rule", async () => {
@@ -265,6 +277,9 @@ describe("Learn UI", () => {
       ).toBeInTheDocument();
     });
     expect(screen.getByText(learnContent.page.badgeEarned)).toBeInTheDocument();
+    expect(
+      screen.getByRole("listitem", { name: "Lencana Langkah Pertama: Sudah didapat" }),
+    ).toBeInTheDocument();
     const continueLinks = screen.getAllByRole("link", {
       name: learnContent.path.actionContinue,
     });

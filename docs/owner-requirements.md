@@ -10,7 +10,7 @@ atau frasa. Semua yang belum tersedia harus tetap berstatus `needs_owner_content
 | Kebutuhan | Minimal sekarang | Target ideal | Catatan |
 | --- | --- | --- | --- |
 | Signer independen | 3 signer | 5–10 signer | Saat ini `pilot-01` hanya 1 signer; split `signer` menolak < 3 signer |
-| Sesi per signer | ≥ 3 sesi total, sebaiknya ≥ 2 sesi/signer | multi-sesi per signer | Collector sudah mengisi `sessionId` otomatis per sesi; split `session` menolak < 3 sesi |
+| Sesi per signer | 3-5 sesi dengan `sessionId` berbeda untuk `pilot-01` | multi-sesi per signer + signer tambahan | Keputusan pemilik 30 Desember 2026: signer tetap `pilot-01`, data dipecah menjadi 3-5 sesi; split `session` menerima minimal 3 sesi |
 | Sampel per huruf | cukup untuk uji pipeline | bervariasi, jangan hanya 10 | Semua A–Z + `netral`; `dynamic` dan dua tangan perlu dicatat terpisah |
 | Variasi kondisi | terang/dekat/polos (pilot) | terang & redup, dekat & jauh, latar polos & ramai | Kondisi dicatat per sampel di collector |
 | Persetujuan & lisensi | tertulis di luar aplikasi | formulir `ml/collect/PROTOCOL.md` ditinjau & ditandatangani | Simpan bukti persetujuan terpisah dari dataset |
@@ -23,6 +23,11 @@ Catatan penting:
 - Untuk data baru, jalankan `python -m ml.validate_dataset <file>` sebelum training.
 - Evaluasi representatif wajib memakai split grup (`--split-by signer` atau `--split-by session`)
   dan melaporkan metrik per signer/sesi; angka split acak per sampel bukan klaim akurasi.
+- **Keputusan multi-sesi (30 Desember 2026):** signer tetap `pilot-01`, tetapi data akan
+  dipecah menjadi 3-5 sesi dengan `sessionId` berbeda. Evaluasi dapat memakai
+  `--split-by session`, namun tetap satu signer sehingga hasilnya **tidak boleh diklaim
+  sebagai multi-signer** atau generalisasi lintas signer. Multi-signer tetap kebutuhan
+  terpisah untuk model produksi.
 
 ## 2. Tinjauan label & kelas
 

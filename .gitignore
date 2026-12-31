@@ -61,3 +61,6 @@ Thumbs.db
 /ml/**/*.pyc
 /ml/experiments/export-smoke/artifacts/
 /ml/experiments/pilot-01/artifacts/
+
+# Lighthouse CI output
+.lighthouseci/

@@ -12,7 +12,7 @@ import {
   Sparkles,
   Trophy,
 } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -22,6 +22,7 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { Container } from "@/components/ui/container";
 import { gameConfig } from "@/config/game.config";
 import { gameContent } from "@/content/id/game";
+import { usePrefersReducedMotion } from "@/lib/a11y/use-prefers-reduced-motion";
 import type { LetterEntry } from "@/content/id/letters.schema";
 import {
   calculateScore,
@@ -62,7 +63,7 @@ function toGameLetters(letters: readonly LetterEntry[]): GameLetter[] {
 }
 
 export function GuessGame({ letters }: GuessGameProps) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
   const [phase, setPhase] = useState<Phase>("idle");
   const [seed, setSeed] = useState(1);
   const [questions, setQuestions] = useState<GameQuestion[]>([]);
@@ -134,7 +135,7 @@ export function GuessGame({ letters }: GuessGameProps) {
   return (
     <Container className="pt-28 pb-20 md:pt-32">
       <header className="max-w-3xl">
-        <p className="font-mono text-label font-medium tracking-[0.14em] text-signal-text uppercase">
+        <p className="font-mono text-label font-medium tracking-[0.14em] text-fg-muted uppercase">
           {COPY.page.eyebrow}
         </p>
         <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-fg md:text-6xl">
@@ -326,14 +327,14 @@ export function GuessGame({ letters }: GuessGameProps) {
                         delay: reducedMotion ? 0 : optionIndex * 0.05,
                       }}
                       className={cn(
-                        "flex min-h-20 cursor-pointer items-center justify-center gap-2 rounded-card border-2 font-display text-4xl font-extrabold text-fg transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal disabled:cursor-default",
+                        "flex min-h-20 cursor-pointer items-center justify-center gap-2 rounded-card border-2 font-display text-4xl font-extrabold text-fg transition-[border-color,background-color,transform,box-shadow] duration-200 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal disabled:cursor-default",
                         showCorrect
                           ? "border-success bg-success/15"
                           : showWrong
                             ? "border-danger/60 bg-danger/10 text-fg-muted line-through"
                             : answered
                               ? "border-border bg-surface-2 opacity-55"
-                              : "border-border bg-surface-2 hover:border-signal hover:bg-surface",
+                              : "border-border bg-surface-2 hover:-translate-y-0.5 hover:border-signal hover:bg-surface hover:shadow-card",
                       )}
                     >
                       {option.letter}

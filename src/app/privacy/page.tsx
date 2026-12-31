@@ -2,6 +2,7 @@ import { ArrowRight, Check, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { Reveal } from "@/components/motion/reveal";
 import { Container } from "@/components/ui/container";
 import { siteConfig } from "@/config/site";
 import { privacyContent } from "@/content/id/privacy";
@@ -23,19 +24,24 @@ export default function PrivacyPage() {
       <SiteHeader />
       <main id="konten" className="min-h-[70svh] outline-none">
         <Container className="pt-28 pb-20 md:pt-32">
-          <header className="max-w-3xl">
-            <p className="font-mono text-label font-medium tracking-[0.14em] text-signal-text uppercase">
-              {privacyContent.eyebrow}
-            </p>
-            <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-fg md:text-6xl">
-              {privacyContent.title}
-            </h1>
-            <p className="mt-4 max-w-xl text-xl leading-relaxed font-medium text-fg">
-              {privacyContent.lead}
-            </p>
-          </header>
+          <Reveal>
+            <header className="max-w-3xl">
+              <p className="font-mono text-label font-medium tracking-[0.14em] text-fg-muted uppercase">
+                {privacyContent.eyebrow}
+              </p>
+              <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-fg md:text-6xl">
+                {privacyContent.title}
+              </h1>
+              <p className="mt-4 max-w-xl text-xl leading-relaxed font-medium text-fg">
+                {privacyContent.lead}
+              </p>
+            </header>
+          </Reveal>
 
-          <section className="mt-8 max-w-3xl rounded-panel border border-border bg-surface p-5 shadow-card md:p-6">
+          <Reveal
+            delay={0.08}
+            className="mt-8 max-w-3xl rounded-panel border border-border bg-surface p-5 shadow-card md:p-6"
+          >
             <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-fg">
               <ShieldCheck aria-hidden="true" className="size-5 text-success" />
               {privacyContent.title}
@@ -71,7 +77,7 @@ export default function PrivacyPage() {
             <p className="mt-5 border-t border-border pt-4 text-sm leading-relaxed text-fg-muted">
               {privacyContent.contactNote}
             </p>
-          </section>
+          </Reveal>
         </Container>
       </main>
       <SiteFooter />

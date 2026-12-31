@@ -1,6 +1,7 @@
 import { Info, ShieldCheck, UserRound, Wrench } from "lucide-react";
 import type { Metadata } from "next";
 
+import { Reveal } from "@/components/motion/reveal";
 import { Container } from "@/components/ui/container";
 import { siteConfig } from "@/config/site";
 import { aboutContent } from "@/content/id/about";
@@ -22,27 +23,29 @@ export default function AboutPage() {
       <SiteHeader />
       <main id="konten" className="min-h-[70svh] outline-none">
         <Container className="pt-28 pb-20 md:pt-32">
-          <header className="max-w-3xl">
-            <p className="font-mono text-label font-medium tracking-[0.14em] text-signal-text uppercase">
-              {aboutContent.eyebrow}
-            </p>
-            <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-fg md:text-6xl">
-              {aboutContent.title}
-            </h1>
-          </header>
+          <Reveal>
+            <header className="max-w-3xl">
+              <p className="font-mono text-label font-medium tracking-[0.14em] text-fg-muted uppercase">
+                {aboutContent.eyebrow}
+              </p>
+              <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-fg md:text-6xl">
+                {aboutContent.title}
+              </h1>
+            </header>
+          </Reveal>
 
           <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)] lg:items-start">
             <div className="grid gap-6">
-              <div className="rounded-panel border border-border bg-surface p-5 shadow-card md:p-6">
+              <Reveal className="rounded-panel border border-border bg-surface p-5 shadow-card md:p-6">
                 {aboutContent.paragraphs.map((paragraph) => (
                   <p key={paragraph} className="mt-3 text-base leading-relaxed text-fg first:mt-0">
                     {paragraph}
                   </p>
                 ))}
-              </div>
+              </Reveal>
 
-              <section
-                aria-labelledby="about-limitations"
+              <Reveal
+                delay={0.06}
                 className="rounded-panel border border-border bg-surface p-5 shadow-card md:p-6"
               >
                 <h2
@@ -66,10 +69,10 @@ export default function AboutPage() {
                     </li>
                   ))}
                 </ul>
-              </section>
+              </Reveal>
 
-              <section
-                aria-labelledby="about-technical"
+              <Reveal
+                delay={0.1}
                 className="rounded-panel border border-border bg-surface p-5 shadow-card md:p-6"
               >
                 <h2
@@ -86,11 +89,15 @@ export default function AboutPage() {
                   <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                   <span>{aboutContent.technicalPending}</span>
                 </p>
-              </section>
+              </Reveal>
             </div>
 
             <aside className="grid gap-5">
-              <section className="rounded-panel border-2 border-ink bg-signal p-5 text-on-signal shadow-hard md:p-6">
+              <Reveal
+                variant="scale"
+                delay={0.08}
+                className="rounded-panel border-2 border-ink bg-signal p-5 text-on-signal shadow-hard md:p-6"
+              >
                 <span
                   aria-hidden="true"
                   className="flex size-11 items-center justify-center rounded-control border-2 border-ink bg-surface text-fg"
@@ -106,16 +113,20 @@ export default function AboutPage() {
                 <p className="mt-1 text-sm leading-relaxed text-on-signal/90">
                   {aboutContent.creatorText}
                 </p>
-              </section>
+              </Reveal>
 
-              <section className="rounded-panel border border-border bg-surface p-5 shadow-card">
+              <Reveal
+                variant="scale"
+                delay={0.14}
+                className="rounded-panel border border-border bg-surface p-5 shadow-card"
+              >
                 <h2 className="font-display text-xl font-bold text-fg">
                   {aboutContent.ethicsTitle}
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-fg-muted">
                   {aboutContent.ethicsText}
                 </p>
-              </section>
+              </Reveal>
             </aside>
           </div>
         </Container>

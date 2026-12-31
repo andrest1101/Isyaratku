@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertTriangle, Keyboard, Pause, Play, RotateCcw, Sparkles, Trash2 } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import {
 } from "@/config/text-to-sign.config";
 import { lettersContent } from "@/content/id/letters";
 import { textToSignContent } from "@/content/id/text-to-sign";
+import { usePrefersReducedMotion } from "@/lib/a11y/use-prefers-reduced-motion";
 import {
   advanceLetterIndex,
   isSequenceComplete,
@@ -47,7 +48,7 @@ function groupSequenceWords(words: readonly string[]): SequenceWord[] {
 }
 
 export function TextToSignStudio() {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
   const [input, setInput] = useState("");
   const [speed, setSpeed] = useState<TextToSignSpeedId>(textToSignConfig.defaultSpeed);
   const [index, setIndex] = useState(0);
@@ -132,7 +133,7 @@ export function TextToSignStudio() {
   return (
     <Container className="pt-28 pb-20 md:pt-32">
       <header className="max-w-3xl">
-        <p className="font-mono text-label font-medium tracking-[0.14em] text-signal-text uppercase">
+        <p className="font-mono text-label font-medium tracking-[0.14em] text-fg-muted uppercase">
           {COPY.page.eyebrow}
         </p>
         <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-fg md:text-6xl">
@@ -166,7 +167,7 @@ export function TextToSignStudio() {
             autoComplete="off"
             spellCheck={false}
             aria-describedby={`${HINT_ID} ${COUNT_ID}`}
-            className="mt-4 min-h-14 w-full rounded-control border-2 border-border bg-surface-2 px-4 font-display text-xl font-bold tracking-wide text-fg uppercase placeholder:font-sans placeholder:text-base placeholder:font-normal placeholder:text-fg-muted placeholder:normal-case focus-visible:border-signal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal"
+            className="mt-4 min-h-14 w-full rounded-control border-2 border-border-strong bg-surface-2 px-4 font-display text-xl font-bold tracking-wide text-fg uppercase transition-[border-color,box-shadow] duration-200 placeholder:font-sans placeholder:text-base placeholder:font-normal placeholder:text-fg-muted placeholder:normal-case hover:border-fg-muted focus-visible:border-signal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal"
           />
           <p id={HINT_ID} className="mt-2 text-sm text-fg-muted">
             {COPY.input.hint}

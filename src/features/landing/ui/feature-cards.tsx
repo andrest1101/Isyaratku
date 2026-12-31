@@ -1,9 +1,9 @@
 "use client";
 
 import {
+  ArrowRight,
   BookOpen,
   Check,
-  Clock,
   GraduationCap,
   Hand,
   Keyboard,
@@ -11,9 +11,11 @@ import {
   RotateCw,
   ShieldCheck,
   Siren,
+  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -296,7 +298,7 @@ export function TextToSignCard({ item, index }: FeatureCardProps) {
         <span className="flex size-12 items-center justify-center rounded-control border-2 border-border bg-surface-2 text-fg">
           <Keyboard aria-hidden="true" size={22} strokeWidth={1.9} />
         </span>
-        <Badge tone="signal" icon={Clock} className="normal-case">
+        <Badge tone="signal" icon={Sparkles} className="normal-case">
           {item.note ?? content.comingSoonLabel}
         </Badge>
       </div>
@@ -322,6 +324,19 @@ export function TextToSignCard({ item, index }: FeatureCardProps) {
           {index}
         </span>
       </div>
+      <Link
+        href="/text-to-sign"
+        prefetch={false}
+        className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-control text-sm font-semibold text-fg underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal"
+      >
+        {content.labels.openTextToSign}
+        <ArrowRight
+          aria-hidden="true"
+          size={16}
+          strokeWidth={2.25}
+          className="transition-transform duration-200 ease-expo group-hover:translate-x-1"
+        />
+      </Link>
     </Card>
   );
 }

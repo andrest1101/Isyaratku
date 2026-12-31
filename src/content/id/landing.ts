@@ -29,7 +29,7 @@ export const landingContent: LandingContent = {
     privacyNote: "Videomu tidak pernah keluar dari perangkatmu.",
     scrollHint: "Gulir untuk lihat caranya",
     constellationLabel: "Konstelasi 21 titik tangan yang bergerak mengikuti kursor",
-    constellationMeta: "21 titik · 20 garis",
+    constellationMeta: "21 titik Â· 20 garis",
     constellationKicker: "ABJAD JARI BISINDO",
     constellationPoses: [
       { id: "open", label: "Bentuk terbuka" },
@@ -85,6 +85,7 @@ export const landingContent: LandingContent = {
       dictionaryBack: "Contoh huruf abjad A sampai I",
       dictionaryFlip: "Balik kartu kamus",
       textToSignDemo: "Contoh kata HALO dipecah menjadi huruf",
+      openTextToSign: "Buka Teks ke Abjad Jari",
     },
     items: [
       {
@@ -115,8 +116,8 @@ export const landingContent: LandingContent = {
       {
         id: "text-to-sign",
         title: "Ketik jadi isyarat",
-        body: "Ketik kata dan lihat urutan abjad jarinya.",
-        note: "Segera hadir",
+        body: "Ketik kata dan lihat urutan abjad jarinya, huruf demi huruf.",
+        note: "Baru",
       },
     ],
   },
@@ -215,13 +216,16 @@ export const landingContent: LandingContent = {
       { href: "/learn", label: "Belajar" },
       { href: "/dictionary", label: "Kamus" },
       { href: "/emergency", label: "Darurat" },
+      { href: "/text-to-sign", label: "Teks ke Isyarat" },
+      { href: "/conversation", label: "Percakapan" },
+      { href: "/game", label: "Game Kuis" },
       { href: "/guide", label: "Panduan" },
       { href: "/about", label: "Tentang" },
       { href: "/privacy", label: "Privasi" },
     ],
     note: `${brand} mengenali abjad jari. Alat ini bukan pengganti juru bahasa isyarat.`,
     backToTop: "Kembali ke atas",
-    copyrightTemplate: `© {year} ${brand}. Dibuat oleh Andre Robert Silitonga.`,
+    copyrightTemplate: `Â© {year} ${brand}. Dibuat oleh Andre Robert Silitonga.`,
   },
   og: {
     imageAlt: `${brand}: abjad jari BISINDO lewat kamera, langsung di browser`,

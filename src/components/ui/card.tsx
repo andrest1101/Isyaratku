@@ -1,14 +1,9 @@
 "use client";
 
-import {
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  type MotionValue,
-} from "motion/react";
+import { motion, useMotionValue, useSpring, type MotionValue } from "motion/react";
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 
+import { usePrefersReducedMotion } from "@/lib/a11y/use-prefers-reduced-motion";
 import { motionTokens } from "@/lib/motion/tokens";
 import { cn } from "@/lib/utils";
 
@@ -20,51 +15,61 @@ interface CardProps {
   children: ReactNode;
 }
 
-const SPOTLIGHT_RADIUS = 176;
+const SPOTLIGHT_SIZE = 480;
+const SPOTLIGHT_HALF = SPOTLIGHT_SIZE / 2;
+const MAX_TILT_DEG = 7;
 
 function useCardSpring(value: number): MotionValue<number> {
   return useSpring(value, motionTokens.spring.smooth);
 }
 
+function isFinePointer(): boolean {
+  return typeof window !== "undefined" && window.matchMedia("(pointer: fine)").matches;
+}
+
 export function Card({ mode = "static", className, children }: CardProps) {
-  const reducedMotion = useReducedMotion();
+  const appReduced = usePrefersReducedMotion();
+  const reducedMotion = appReduced;
   const rotateX = useCardSpring(0);
   const rotateY = useCardSpring(0);
   const spotlightX = useMotionValue(0);
   const spotlightY = useMotionValue(0);
   const spotlightOpacity = useMotionValue(0);
+  const spotlightEnabled = mode !== "static" && !reducedMotion;
   const canTilt = mode === "tilt" && !reducedMotion;
 
+  function moveSpotlight(event: ReactPointerEvent<HTMLDivElement>): void {
+    const rect = event.currentTarget.getBoundingClientRect();
+    spotlightX.set(event.clientX - rect.left - SPOTLIGHT_HALF);
+    spotlightY.set(event.clientY - rect.top - SPOTLIGHT_HALF);
+    spotlightOpacity.set(1);
+  }
+
   function handlePointerEnter(event: ReactPointerEvent<HTMLDivElement>) {
-    if (mode === "spotlight") {
-      const rect = event.currentTarget.getBoundingClientRect();
-      spotlightX.set(event.clientX - rect.left - SPOTLIGHT_RADIUS);
-      spotlightY.set(event.clientY - rect.top - SPOTLIGHT_RADIUS);
-      spotlightOpacity.set(1);
+    if (spotlightEnabled && event.pointerType !== "touch") {
+      moveSpotlight(event);
     }
   }
 
   function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
-    const rect = event.currentTarget.getBoundingClientRect();
-
-    if (mode === "spotlight") {
-      spotlightX.set(event.clientX - rect.left - SPOTLIGHT_RADIUS);
-      spotlightY.set(event.clientY - rect.top - SPOTLIGHT_RADIUS);
+    if (spotlightEnabled && event.pointerType !== "touch") {
+      moveSpotlight(event);
     }
 
-    if (!canTilt || event.pointerType !== "mouse") {
+    if (!canTilt || event.pointerType !== "mouse" || !isFinePointer()) {
       return;
     }
 
-    if (typeof window === "undefined" || !window.matchMedia("(pointer: fine)").matches) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) {
       return;
     }
 
     const relativeX = (event.clientX - rect.left) / rect.width - 0.5;
     const relativeY = (event.clientY - rect.top) / rect.height - 0.5;
 
-    rotateY.set(relativeX * 12);
-    rotateX.set(relativeY * -12);
+    rotateY.set(relativeX * MAX_TILT_DEG * 2);
+    rotateX.set(relativeY * -MAX_TILT_DEG * 2);
   }
 
   function handlePointerLeave() {
@@ -84,16 +89,17 @@ export function Card({ mode = "static", className, children }: CardProps) {
       onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
+      onPointerCancel={handlePointerLeave}
       className={cn(
-        "relative overflow-hidden rounded-card border border-border bg-surface p-6 hover:border-signal hover:shadow-card md:p-8",
+        "relative overflow-hidden rounded-card border border-border bg-surface p-6 transition-[border-color,box-shadow,transform] duration-300 ease-expo hover:border-border-strong hover:shadow-card md:p-8",
         className,
       )}
     >
-      {mode === "spotlight" ? (
+      {spotlightEnabled ? (
         <motion.div
           aria-hidden="true"
           style={{ x: spotlightX, y: spotlightY, opacity: spotlightOpacity }}
-          className="pointer-events-none absolute top-0 left-0 size-88 rounded-pill spotlight-glow"
+          className="pointer-events-none absolute top-0 left-0 size-[30rem] rounded-pill spotlight-glow"
         />
       ) : null}
       <div className="relative z-10">{children}</div>

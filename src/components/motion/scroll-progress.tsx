@@ -1,10 +1,11 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
+import { motion, useScroll, useSpring } from "motion/react";
+import { usePrefersReducedMotion } from "@/lib/a11y/use-prefers-reduced-motion";
 
 export function ScrollProgress() {
   const { scrollYProgress } = useScroll();
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 120,
     damping: 24,

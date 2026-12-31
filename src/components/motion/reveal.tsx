@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
 
+import { usePrefersReducedMotion } from "@/lib/a11y/use-prefers-reduced-motion";
 import { motionTokens } from "@/lib/motion/tokens";
 import { cn } from "@/lib/utils";
 
@@ -18,8 +19,8 @@ interface RevealProps {
 }
 
 /**
- * MotionConfig reducedMotion="user" di root menonaktifkan animasi transform
- * saat pengguna memilih reduced motion, sementara opacity tetap berjalan.
+ * Scroll reveal berbasis transform/opacity. Menonaktifkan gerak total saat
+ * prefers-reduced-motion atau preferensi "Kurangi animasi" aktif.
  */
 export function Reveal({
   variant = "rise",
@@ -29,7 +30,17 @@ export function Reveal({
   className,
   children,
 }: RevealProps) {
+  const appReduced = usePrefersReducedMotion();
+  const reduced = appReduced;
   const viewport = { once, amount: 0.2 } as const;
+
+  if (reduced) {
+    return (
+      <div data-reveal={variant} className={cn(variant === "mask" && "overflow-hidden", className)}>
+        {children}
+      </div>
+    );
+  }
 
   if (variant === "mask") {
     return (

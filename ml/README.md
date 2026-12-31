@@ -87,14 +87,21 @@ Mengapa bukan Python 3.13 + TensorFlow terbaru:
   `diagnostic-sample`, bukan split signer/sesi. Data berasal dari 1 signer, satu rentang
   pengambilan sekitar 82 menit, satu kondisi, dan label belum ditinjau. Metriknya hanya
   diagnostik pipeline; berpotensi leakage dan tidak mengukur generalisasi atau akurasi BISINDO.
-- Evaluasi lebih bermakna memerlukan sesi independen (`sessionId`), variasi kondisi, tinjauan
-  label/flag `dynamic`, dan signer tambahan untuk evaluasi lintas signer.
+- Evaluasi lebih bermakna memerlukan sesi independen (`sessionId`), variasi kondisi, dan
+  tinjauan label/flag `dynamic`. **Keputusan final 31 Desember 2026:** multi-signer
+  dibatalkan total; signer tetap `pilot-01`. Multi-sesi dengan `sessionId` berbeda tetap
+  boleh untuk diagnostik pipeline, tetapi hasilnya hanya diagnostik dan tidak boleh
+  diklaim sebagai multi-signer atau generalisasi lintas signer. `trainingAllowed` tetap
+  `false` dan model produksi tetap ditolak karena gerbang `signerCount >= 3` tidak
+  terpenuhi.
 - Adapter classifier produksi (`src/lib/ml/classifier.ts`) hanya menerima `meta.json` dengan
   `trainingAllowed: true`, `notForProduction: false`, `labelsReviewed: true`, dan
   `signerCount >= 3`; bila `/models/bisindo/classifier/meta.json` belum ada, `/translator`
   menampilkan state jujur "Model produksi belum tersedia" tanpa fallback ke artefak pilot.
 - Model production, ekspor ke `public/models/bisindo/classifier/`, dan pengenalan huruf di
-  translator tetap diblokir sampai gerbang data dan evaluasi yang sesuai dipenuhi.
+  translator tetap diblokir. Dengan keputusan final single-signer (multi-signer
+  dibatalkan), gerbang `signerCount >= 3` tidak dapat dipenuhi; tidak ada model produksi
+  yang diekspor dan tidak ada klaim H-A-L-O produksi.
 - `reference-poses.json` dari sampel yang layak dan label yang ditinjau.
 
 Jangan menambahkan data isyarat sintetis atau karangan. Jangan menyebut eksperimen pilot

@@ -201,21 +201,31 @@
 - [ ] Uji perangkat nyata: Android Chrome, iOS Safari, laptop; catat FPS dan waktu muat model
 - [ ] Optimasi: ukuran bundle, gambar, cache model dan aset
 - [ ] Verifikasi Definition of Done (di bawah)
-- [ ] Update `docs/progress.md`, README, dan `ml/README.md`
+- [x] Update `docs/progress.md`, README, dan `ml/README.md`
 - [ ] Isi bagian Hasil di `CONTENT.md` J.1 dengan hasil evaluasi nyata (dengan persetujuan pemilik)
+
+**Catatan (31 Desember 2026):** axe otomatis (WCAG A/AA) sudah ditambahkan ke E2E untuk 6
+halaman dan semua lulus; audit pembaca layar manual, uji perangkat nyata, dan verifikasi DoD
+penuh masih terbuka. Anggaran JS awal landing < 150 KB gzip belum tercapai (~312-319 KiB
+transfer skrip). `CONTENT.md` J.1 belum diisi karena belum ada evaluasi produksi yang layak
+dan persetujuan pemilik. Keputusan final: multi-signer dibatalkan total, signer tetap
+`pilot-01`; multi-sesi hanya untuk diagnostik pipeline.
 
 ---
 
 ## Batch 10: P1 Terpilih (urut prioritas)
 
-- [ ] F11 Mesin petunjuk isyarat (berbasis aturan, kalimat dari `CONTENT.md` E.4)
-- [ ] F9 Teks ke Abjad Jari
-- [ ] F10 Mode Percakapan
-- [ ] F14 PWA (manifest, service worker, cache model/aset, indikator offline)
-- [ ] F16 E2E Playwright dengan kamera palsu (`--use-fake-device-for-media-stream`), Lighthouse CI
-- [ ] F13 Game kuis
-- [ ] F12 Angka 0–9 (bila dataset siap)
-- [ ] F15 Kata sehari-hari (bila sumber terverifikasi)
+- [ ] F11 Mesin petunjuk isyarat (berbasis aturan, kalimat dari `CONTENT.md` E.4) - diblokir: `reference-poses.json` belum tersedia
+- [x] F9 Teks ke Abjad Jari
+- [ ] F10 Mode Percakapan - shell dua sisi + riwayat memori + TTS selesai; sisi kamera menunggu model produksi
+- [x] F14 PWA (manifest, service worker, cache model/aset, indikator offline) - implementasi selesai; verifikasi offline penuh di perangkat nyata belum dilakukan
+- [x] F16 E2E Playwright dengan kamera palsu (`--use-fake-device-for-media-stream`), Lighthouse CI
+- [x] F13 Game kuis - mode "Tebak Isyarat"; mode "Isyaratkan!" berstatus "Menyusul"
+- [ ] F12 Angka 0–9 (bila dataset siap) - diblokir: dataset angka belum ada
+- [ ] F15 Kata sehari-hari (bila sumber terverifikasi) - diblokir: sumber kata terverifikasi belum ada
+
+**Catatan (31 Desember 2026):** model produksi tetap ditolak/diblokir (`trainingAllowed:
+false`, `signerCount < 3`); H-A-L-O produksi dan offline penuh PWA tidak diklaim.
 
 ---
 

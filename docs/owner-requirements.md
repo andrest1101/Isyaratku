@@ -1,4 +1,4 @@
-# Kebutuhan Pemilik — Data, Konten, dan Keputusan (Batch 5–8)
+# Kebutuhan Pemilik - Data, Konten, dan Keputusan (Batch 5-10)
 
 Dokumen ini merangkum apa yang masih perlu disediakan/diputuskan pemilik agar IsyaratKu
 bisa maju dari pilot ke model produksi dan konten lengkap. Agent tidak boleh mengarang
@@ -9,7 +9,7 @@ atau frasa. Semua yang belum tersedia harus tetap berstatus `needs_owner_content
 
 | Kebutuhan | Minimal sekarang | Target ideal | Catatan |
 | --- | --- | --- | --- |
-| Signer independen | 3 signer | 5–10 signer | Saat ini `pilot-01` hanya 1 signer; split `signer` menolak < 3 signer |
+| Signer independen | 3 signer | 5–10 signer | **Keputusan final 31 Desember 2026: multi-signer dibatalkan total.** Signer tetap `pilot-01`; split `signer` mensyaratkan >= 3 signer sehingga model produksi tetap ditolak |
 | Sesi per signer | 3-5 sesi dengan `sessionId` berbeda untuk `pilot-01` | multi-sesi per signer + signer tambahan | Keputusan pemilik 30 Desember 2026: signer tetap `pilot-01`, data dipecah menjadi 3-5 sesi; split `session` menerima minimal 3 sesi |
 | Sampel per huruf | cukup untuk uji pipeline | bervariasi, jangan hanya 10 | Semua A–Z + `netral`; `dynamic` dan dua tangan perlu dicatat terpisah |
 | Variasi kondisi | terang/dekat/polos (pilot) | terang & redup, dekat & jauh, latar polos & ramai | Kondisi dicatat per sampel di collector |
@@ -26,8 +26,10 @@ Catatan penting:
 - **Keputusan multi-sesi (30 Desember 2026):** signer tetap `pilot-01`, tetapi data akan
   dipecah menjadi 3-5 sesi dengan `sessionId` berbeda. Evaluasi dapat memakai
   `--split-by session`, namun tetap satu signer sehingga hasilnya **tidak boleh diklaim
-  sebagai multi-signer** atau generalisasi lintas signer. Multi-signer tetap kebutuhan
-  terpisah untuk model produksi.
+  sebagai multi-signer** atau generalisasi lintas signer. **Keputusan final 31 Desember
+  2026:** multi-signer dibatalkan total; signer tetap `pilot-01`, multi-sesi hanya untuk
+  diagnostik pipeline, `trainingAllowed` tetap `false`, dan model produksi ditolak/tidak
+  diekspor sampai ada keputusan pemilik berikutnya.
 
 ## 2. Tinjauan label & kelas
 
@@ -57,9 +59,14 @@ Saat data dan evaluasi sudah memenuhi gerbang:
    "Model produksi belum tersedia" tanpa fallback pilot.
 5. Uji H-A-L-O dan uji perangkat nyata sebelum rilis.
 
+**Catatan 31 Desember 2026:** dengan keputusan final single-signer (multi-signer
+dibatalkan), gerbang `signerCount >= 3` tidak terpenuhi. Langkah 1-5 tidak dijalankan,
+tidak ada ekspor ke `public/models/bisindo/classifier/`, `trainingAllowed` tetap `false`,
+dan tidak ada klaim H-A-L-O produksi.
+
 ## 4. Konten & aset Batch 6-8
 
-Status per 30 Desember 2026:
+Status per 31 Desember 2026:
 
 - **Kamus/abjad (sudah diisi, perlu tinjauan komunitas)**: 26 aset WebP di
   `public/signs/bisindo/letters/` berasal dari foto AI Gemini berdasarkan referensi pose
@@ -75,8 +82,14 @@ Status per 30 Desember 2026:
 - **Darurat (sudah berisi 10 frasa dari `CONTENT.md`)**: daftar frasa resmi berasal dari
   `CONTENT.md` yang disetujui pemilik; frasa tambahan buatan pengguna tersimpan lokal.
   Bila pemilik ingin frasa resmi lain, perlu ditambahkan ke `CONTENT.md` dan konten.
-- **Teks-ke-isyarat**: daftar kosakata yang didukung dan aset peragaannya belum tersedia
-  (Batch 10).
+- **Teks-ke-isyarat (F9, 31 Desember 2026)**: sudah berjalan memakai 26 aset huruf
+  `ready` yang ada; ketikan dinormalisasi menjadi huruf A-Z dan spasi (maks. 24 huruf).
+  Tidak ada kosakata/frasa tambahan atau aset baru yang dikarang.
+- **Mode Percakapan (F10, 31 Desember 2026)**: shell dua sisi + riwayat di memori sudah
+  ada; sisi kamera/abjad jari menampilkan "Pengenal abjad jari belum tersedia" dan
+  menunggu model produksi.
+- **Game kuis (F13, 31 Desember 2026)**: "Tebak Isyarat" memakai aset huruf yang ada;
+  mode "Isyaratkan!" berstatus "Menyusul" sampai kamera/model tersedia.
 - **Panduan/Tentang/Privasi**: teks sudah tersedia di `src/content/id/*` sesuai
   `CONTENT.md`; alamat kontak resmi untuk `/privacy` masih ditunggu pemilik.
 
@@ -97,5 +110,11 @@ Status per 30 Desember 2026:
 - Hook `useTranslator` (smoothing + commit engine + single-flight inference) dan UI
   `/translator` lengkap dengan state jujur model belum tersedia.
 - `/dev/collect` mencatat `sessionId`; tooling Python mendukung `--split-by signer|session`.
-- Landing berada di bawah anggaran JS awal (< 150 KB gzip) dan pengukuran lokal LCP mobile
-  berada di bawah 2,5 s dengan throttling; tetap perlu verifikasi Lighthouse di perangkat/CI.
+- Lighthouse lokal desktop 31 Desember 2026 (3 run, median): Performance 1, Accessibility
+  1, Best Practices 0.96, SEO 1, LCP 250-254 ms, CLS 0, TBT 0. Anggaran JS awal landing
+  < 150 KB gzip **belum tercapai** (transfer skrip ~312-319 KiB, 17 request); total
+  transfer ~449-456 KiB. Uji perangkat nyata, 4G, Lighthouse production, dan offline penuh
+  PWA belum dilakukan.
+- PWA (F14): manifest, ikon, service worker (precache halaman inti + runtime cache aset
+  same-origin), dan indikator offline sudah terpasang; registrasi hanya production.
+  Offline penuh belum diklaim/diuji di perangkat nyata.

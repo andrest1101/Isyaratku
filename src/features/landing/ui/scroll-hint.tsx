@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowDown } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 
 import { usePrefersReducedMotion } from "@/lib/a11y/use-prefers-reduced-motion";
 
@@ -11,8 +11,7 @@ interface ScrollHintProps {
 
 export function ScrollHint({ label }: ScrollHintProps) {
   const reducedMotion = usePrefersReducedMotion();
-  const motionReduced = useReducedMotion();
-  const shouldAnimate = !reducedMotion && !motionReduced;
+  const shouldAnimate = !reducedMotion;
 
   return (
     <div className="flex items-center gap-3 font-mono text-label font-medium tracking-[0.14em] text-fg-muted uppercase">

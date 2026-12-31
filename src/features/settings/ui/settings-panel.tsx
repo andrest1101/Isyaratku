@@ -4,6 +4,7 @@ import { Database, Eye, Monitor, SlidersHorizontal, Trash2 } from "lucide-react"
 import { useTheme } from "next-themes";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
+import { Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { settingsContent } from "@/content/id/settings";
@@ -15,6 +16,7 @@ import {
 } from "@/features/settings/data/settings-store";
 import { useSettingsHydrated } from "@/features/settings/hooks/use-settings-hydrated";
 import { formatCopy } from "@/lib/format";
+import { applyThemeChange } from "@/lib/theme/theme-transition";
 
 import { ClearDataDialog } from "./clear-data-dialog";
 import { SettingsChoiceGroup, type ChoiceOption } from "./settings-choice-group";
@@ -127,7 +129,7 @@ export function SettingsPanel() {
   return (
     <Container className="pt-28 pb-20 md:pt-32">
       <header className="max-w-3xl">
-        <p className="font-mono text-label font-medium tracking-[0.14em] text-signal-text uppercase">
+        <p className="font-mono text-label font-medium tracking-[0.14em] text-fg-muted uppercase">
           {COPY.page.eyebrow}
         </p>
         <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-fg md:text-6xl">
@@ -146,10 +148,7 @@ export function SettingsPanel() {
         </p>
       ) : (
         <div className="mt-2 grid gap-6">
-          <section
-            aria-labelledby="settings-appearance"
-            className="rounded-panel border border-border bg-surface p-5 shadow-card md:p-6"
-          >
+          <Reveal className="rounded-panel border border-border bg-surface p-5 shadow-card transition-[border-color,box-shadow] duration-300 hover:border-border-strong hover:shadow-lift md:p-6">
             <h2
               id="settings-appearance"
               className="flex items-center gap-2 font-display text-2xl font-bold text-fg"
@@ -167,7 +166,7 @@ export function SettingsPanel() {
                 options={THEME_OPTIONS}
                 disabled={!mounted}
                 onChange={(value) => {
-                  setTheme(value);
+                  applyThemeChange(setTheme, value);
                   setStatus(COPY.page.savedStatus);
                 }}
               />
@@ -202,11 +201,11 @@ export function SettingsPanel() {
                 />
               </div>
             </div>
-          </section>
+          </Reveal>
 
-          <section
-            aria-labelledby="settings-translator"
-            className="rounded-panel border border-border bg-surface p-5 shadow-card md:p-6"
+          <Reveal
+            delay={0.06}
+            className="rounded-panel border border-border bg-surface p-5 shadow-card transition-[border-color,box-shadow] duration-300 hover:border-border-strong hover:shadow-lift md:p-6"
           >
             <h2
               id="settings-translator"
@@ -234,7 +233,7 @@ export function SettingsPanel() {
                   id="settings-camera"
                   value={settings.cameraDeviceId}
                   onChange={(event) => handleChange({ cameraDeviceId: event.target.value })}
-                  className="min-h-12 w-full rounded-control border-2 border-border bg-surface-2 px-3 text-base text-fg focus-visible:border-signal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal md:max-w-md"
+                  className="min-h-12 w-full rounded-control border-2 border-border-strong bg-surface-2 px-3 text-base text-fg transition-[border-color,box-shadow] duration-200 hover:border-fg-muted focus-visible:border-signal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal md:max-w-md"
                 >
                   <option value="">{COPY.camera.defaultDevice}</option>
                   {devices.map((device) => (
@@ -268,10 +267,10 @@ export function SettingsPanel() {
                 />
               </div>
             </div>
-          </section>
+          </Reveal>
 
-          <section
-            aria-labelledby="settings-data"
+          <Reveal
+            delay={0.1}
             className="rounded-panel border-2 border-danger/50 bg-surface p-5 shadow-card md:p-6"
           >
             <h2
@@ -293,7 +292,7 @@ export function SettingsPanel() {
               <Trash2 aria-hidden="true" className="size-4" />
               {COPY.data.deleteLabel}
             </Button>
-          </section>
+          </Reveal>
 
           <p className="flex items-start gap-2 text-sm text-fg-muted">
             <Eye aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success" />

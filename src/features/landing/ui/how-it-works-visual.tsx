@@ -1,7 +1,7 @@
 "use client";
 
 import { Hand, Type, Video } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 
 import { HandConstellation } from "@/components/ui/hand-constellation";
 import { landingContent } from "@/content/id/landing";
@@ -33,10 +33,9 @@ function cornerClass(position: "top-left" | "top-right" | "bottom-left" | "botto
 
 export function HowItWorksVisual({ activeStep, drawProgress }: HowItWorksVisualProps) {
   const reducedMotion = usePrefersReducedMotion();
-  const motionReduced = useReducedMotion();
-  const scanning = activeStep === 0 && !reducedMotion && !motionReduced;
+  const scanning = activeStep === 0 && !reducedMotion;
   const currentStep = content.steps[activeStep] ?? content.steps[0];
-  const layerTransition = motionReduced
+  const layerTransition = reducedMotion
     ? { duration: 0 }
     : { duration: 0.35, ease: motionTokens.ease };
 
@@ -150,7 +149,7 @@ export function HowItWorksVisual({ activeStep, drawProgress }: HowItWorksVisualP
                 : { y: -44, opacity: 0, rotate: -8 }
             }
             transition={
-              motionReduced
+              reducedMotion
                 ? { duration: 0 }
                 : { type: "spring", stiffness: 170, damping: 15, mass: 0.9 }
             }

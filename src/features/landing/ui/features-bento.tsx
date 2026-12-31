@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
 
+import { Reveal } from "@/components/motion/reveal";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { landingContent } from "@/content/id/landing";
@@ -16,6 +17,7 @@ import {
   type FeatureCardId,
   type FeatureCardItem,
 } from "@/features/landing/ui/feature-cards";
+import { usePrefersReducedMotion } from "@/lib/a11y/use-prefers-reduced-motion";
 import { motionTokens } from "@/lib/motion/tokens";
 import { cn } from "@/lib/utils";
 
@@ -78,6 +80,9 @@ const cells: CellConfig[] = [
 ];
 
 export function FeaturesBento() {
+  const appReduced = usePrefersReducedMotion();
+  const reduced = appReduced;
+
   return (
     <section
       id="fitur"
@@ -85,12 +90,14 @@ export function FeaturesBento() {
       className="relative border-y border-border bg-surface-2/60 py-20 md:py-28"
     >
       <Container>
-        <SectionHeading
-          id="fitur-title"
-          eyebrow={content.eyebrow}
-          title={content.title}
-          description={content.description}
-        />
+        <Reveal>
+          <SectionHeading
+            id="fitur-title"
+            eyebrow={content.eyebrow}
+            title={content.title}
+            description={content.description}
+          />
+        </Reveal>
 
         <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2 lg:auto-rows-[minmax(16.5rem,auto)] lg:grid-cols-12 lg:gap-5">
           {cells.map((cell, cellIndex) => {
@@ -107,8 +114,8 @@ export function FeaturesBento() {
             return (
               <motion.div
                 key={cell.id}
-                initial={cell.from}
-                whileInView={{ opacity: 1, x: 0, y: 0, scale: 1, rotate: 0 }}
+                initial={reduced ? false : cell.from}
+                whileInView={reduced ? undefined : { opacity: 1, x: 0, y: 0, scale: 1, rotate: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{
                   duration: cell.duration,

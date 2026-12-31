@@ -1,9 +1,10 @@
 "use client";
 
-import { animate, useInView, useMotionValue, useReducedMotion } from "motion/react";
+import { animate, useInView, useMotionValue } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 import { motionTokens } from "@/lib/motion/tokens";
+import { usePrefersReducedMotion } from "@/lib/a11y/use-prefers-reduced-motion";
 
 interface CounterProps {
   from?: number;
@@ -26,7 +27,7 @@ export function Counter({
 }: CounterProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.5 });
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
   const count = useMotionValue(from);
   const [display, setDisplay] = useState(() => format(from));
   const formatRef = useRef(format);

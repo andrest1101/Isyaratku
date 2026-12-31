@@ -10,13 +10,14 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { conversationConfig } from "@/config/conversation.config";
 import { conversationContent } from "@/content/id/conversation";
+import { usePrefersReducedMotion } from "@/lib/a11y/use-prefers-reduced-motion";
 import {
   addMessage,
   clearConversation,
@@ -32,7 +33,7 @@ const HINT_ID = "conversation-hint";
 const COUNT_ID = "conversation-count";
 
 export function ConversationRoom() {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
   const { availability, speak, stop } = useSpeech();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
@@ -87,7 +88,7 @@ export function ConversationRoom() {
   return (
     <Container className="pt-28 pb-20 md:pt-32">
       <header className="max-w-3xl">
-        <p className="font-mono text-label font-medium tracking-[0.14em] text-signal-text uppercase">
+        <p className="font-mono text-label font-medium tracking-[0.14em] text-fg-muted uppercase">
           {COPY.page.eyebrow}
         </p>
         <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-fg md:text-6xl">
@@ -243,7 +244,7 @@ export function ConversationRoom() {
                           disabled={!speechReady}
                           aria-label={formatCopy(COPY.actions.readAria, { text: message.text })}
                           aria-pressed={speaking}
-                          className="inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 rounded-control border-2 border-border bg-surface px-4 text-sm font-semibold text-fg hover:border-signal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal disabled:pointer-events-none disabled:opacity-50"
+                          className="inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 rounded-control border-2 border-border-strong bg-surface px-4 text-sm font-semibold text-fg transition-colors hover:border-signal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal disabled:pointer-events-none disabled:opacity-50"
                         >
                           <Volume2 aria-hidden="true" className="size-4" />
                           {COPY.actions.read}
@@ -274,7 +275,7 @@ export function ConversationRoom() {
               rows={3}
               aria-describedby={`${HINT_ID} ${COUNT_ID}`}
               aria-invalid={error ? "true" : undefined}
-              className="mt-2 min-h-28 w-full resize-y rounded-card border-2 border-border bg-surface-2 px-4 py-3 text-base leading-relaxed text-fg placeholder:text-fg-muted focus-visible:border-signal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal"
+              className="mt-2 min-h-28 w-full resize-y rounded-card border-2 border-border-strong bg-surface-2 px-4 py-3 text-base leading-relaxed text-fg transition-[border-color,box-shadow] duration-200 placeholder:text-fg-muted hover:border-fg-muted focus-visible:border-signal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal"
             />
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
               <p id={HINT_ID} className="text-sm text-fg-muted">

@@ -5,14 +5,14 @@ import {
   useAnimationFrame,
   useInView,
   useMotionValue,
-  useReducedMotion,
   useScroll,
   useSpring,
   useVelocity,
 } from "motion/react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
+import { usePrefersReducedMotion } from "@/lib/a11y/use-prefers-reduced-motion";
 
 interface MarqueeProps {
   children: ReactNode;
@@ -35,7 +35,8 @@ export function Marquee({
   const offsetRef = useRef(0);
   const velocityRef = useRef(0);
   const inView = useInView(containerRef, { margin: "120px 0px" });
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
+  const [paused, setPaused] = useState(false);
   const x = useMotionValue(0);
   const { scrollY } = useScroll();
   const scrollVelocity = useVelocity(scrollY);
@@ -76,7 +77,7 @@ export function Marquee({
   }, [smoothVelocity]);
 
   useAnimationFrame((_, delta) => {
-    if (!inView || reducedMotion) {
+    if (!inView || reducedMotion || paused) {
       return;
     }
 
@@ -110,6 +111,10 @@ export function Marquee({
     <div
       ref={containerRef}
       aria-label={ariaLabel}
+      onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
       className={cn("relative overflow-hidden", className)}
     >
       {ariaLabel ? <span className="sr-only">{ariaLabel}</span> : null}

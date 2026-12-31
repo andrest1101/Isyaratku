@@ -63,7 +63,7 @@ export function EmergencyBoard() {
   return (
     <Container className="pt-28 pb-20 md:pt-32">
       <header className="max-w-3xl">
-        <p className="font-mono text-label font-medium tracking-[0.14em] text-signal-text uppercase">
+        <p className="font-mono text-label font-medium tracking-[0.14em] text-fg-muted uppercase">
           {COPY.page.eyebrow}
         </p>
         <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-fg md:text-6xl">
@@ -119,7 +119,7 @@ export function EmergencyBoard() {
           {COPY.phrases.map((phrase) => (
             <li
               key={phrase.id}
-              className="flex flex-col justify-between gap-4 rounded-panel border border-border bg-surface p-5 shadow-card"
+              className="flex flex-col justify-between gap-4 rounded-panel border border-border bg-surface p-5 shadow-card transition-[border-color,transform,box-shadow] duration-300 ease-expo hover:-translate-y-0.5 hover:border-border-strong hover:shadow-lift"
             >
               <p className="font-display text-xl leading-snug font-bold text-fg md:text-2xl">
                 {phrase.text}
@@ -192,7 +192,7 @@ export function EmergencyBoard() {
                 aria-invalid={formError ? true : undefined}
                 aria-describedby="custom-phrase-help"
                 maxLength={emergencyConfig.customMaxLength}
-                className="min-h-12 w-full rounded-control border-2 border-border bg-surface-2 px-3 text-base text-fg placeholder:text-fg-muted focus-visible:border-signal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal disabled:opacity-60"
+                className="min-h-12 w-full rounded-control border-2 border-border-strong bg-surface-2 px-3 text-base text-fg transition-[border-color,box-shadow] duration-200 placeholder:text-fg-muted hover:border-fg-muted focus-visible:border-signal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal disabled:opacity-60"
               />
               <p id="custom-phrase-help" className="mt-2 text-xs text-fg-muted">
                 {limitReached

@@ -10,6 +10,7 @@ const twMerge = extendTailwindMerge({
         "surface",
         "surface-2",
         "border",
+        "border-strong",
         "fg",
         "fg-muted",
         "ink",

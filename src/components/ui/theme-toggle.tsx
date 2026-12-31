@@ -5,6 +5,7 @@ import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
 
 import { commonContent } from "@/content/id/common";
+import { applyThemeChange } from "@/lib/theme/theme-transition";
 
 const themeOptions = ["system", "light", "dark"] as const;
 type ThemeOption = (typeof themeOptions)[number];
@@ -49,8 +50,8 @@ export function ThemeToggle({ compact = false }: ThemeToggleProps) {
         aria-label={commonContent.theme.label}
         className={
           compact
-            ? "inline-flex size-12 items-center justify-center rounded-pill border border-border bg-surface text-fg opacity-70"
-            : "inline-flex min-h-12 items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-medium text-fg opacity-70"
+            ? "inline-flex size-12 items-center justify-center rounded-pill border border-border-strong bg-surface text-fg opacity-70"
+            : "inline-flex min-h-12 items-center gap-2 rounded-pill border border-border-strong bg-surface px-4 text-sm font-medium text-fg opacity-70"
         }
       >
         <Monitor aria-hidden="true" size={18} strokeWidth={1.75} />
@@ -68,12 +69,18 @@ export function ThemeToggle({ compact = false }: ThemeToggleProps) {
   return (
     <button
       type="button"
-      onClick={() => setTheme(nextTheme)}
+      onClick={(event) => {
+        const rect = event.currentTarget.getBoundingClientRect();
+        applyThemeChange(setTheme, nextTheme, {
+          x: event.clientX || rect.left + rect.width / 2,
+          y: event.clientY || rect.top + rect.height / 2,
+        });
+      }}
       aria-label={`${commonContent.theme.label}: ${currentLabel}. ${commonContent.theme.changeHint}`}
       className={
         compact
-          ? "inline-flex size-12 cursor-pointer items-center justify-center rounded-pill border border-border bg-surface text-fg hover:border-signal hover:bg-surface-2"
-          : "inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill border border-border bg-surface px-4 text-sm font-medium text-fg hover:border-signal hover:bg-surface-2"
+          ? "inline-flex size-12 cursor-pointer items-center justify-center rounded-pill border border-border-strong bg-surface text-fg transition-colors hover:border-signal hover:bg-surface-2"
+          : "inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill border border-border-strong bg-surface px-4 text-sm font-medium text-fg transition-colors hover:border-signal hover:bg-surface-2"
       }
     >
       <CurrentIcon aria-hidden="true" size={18} strokeWidth={1.75} />

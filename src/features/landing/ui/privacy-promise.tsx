@@ -12,6 +12,7 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { Reveal } from "@/components/motion/reveal";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { landingContent } from "@/content/id/landing";
@@ -106,29 +107,37 @@ export function PrivacyPromise() {
       className="relative border-y border-border bg-surface-2/60 py-20 md:py-28"
     >
       <Container className="flex flex-col items-center">
-        <SectionHeading
-          id="privasi-title"
-          eyebrow={content.eyebrow}
-          title={content.title}
-          description={content.body}
-          align="center"
-        />
+        <Reveal className="w-full">
+          <SectionHeading
+            id="privasi-title"
+            eyebrow={content.eyebrow}
+            title={content.title}
+            description={content.body}
+            align="center"
+          />
+        </Reveal>
 
-        <Link
-          href={content.link.href}
-          prefetch={false}
-          className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-control text-base font-semibold text-link underline decoration-2 underline-offset-4 hover:decoration-signal"
-        >
-          {content.link.label}
-          <ArrowRight aria-hidden="true" size={18} strokeWidth={2.25} />
-        </Link>
+        <Reveal delay={0.08}>
+          <Link
+            href={content.link.href}
+            prefetch={false}
+            className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-control text-base font-semibold text-link underline decoration-2 underline-offset-4 hover:decoration-signal"
+          >
+            {content.link.label}
+            <ArrowRight aria-hidden="true" size={18} strokeWidth={2.25} />
+          </Link>
+        </Reveal>
 
-        <div
-          role="img"
-          aria-label={content.diagramLabel}
+        <Reveal
+          variant="scale"
+          delay={0.12}
           className="relative mt-12 w-full max-w-4xl rounded-panel border-2 border-dashed border-border bg-surface p-5 pb-7 md:p-8 md:pb-9"
         >
-          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-1 md:gap-4">
+          <div
+            role="img"
+            aria-label={content.diagramLabel}
+            className="relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-1 md:gap-4"
+          >
             {renderNode(0)}
             <DrawnArrow label={content.arrowLabels[0] ?? ""} delay={0.15} />
             {renderNode(1)}
@@ -148,7 +157,7 @@ export function PrivacyPromise() {
               {content.lockLabel}
             </motion.div>
           </div>
-        </div>
+        </Reveal>
       </Container>
     </section>
   );

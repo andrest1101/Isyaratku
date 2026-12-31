@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion, useSpring } from "motion/react";
+import { motion, useSpring } from "motion/react";
 import {
   forwardRef,
   useRef,
@@ -14,6 +14,7 @@ import {
   type ButtonSize,
   type ButtonVariant,
 } from "@/components/ui/button-variants";
+import { usePrefersReducedMotion } from "@/lib/a11y/use-prefers-reduced-motion";
 import { motionTokens } from "@/lib/motion/tokens";
 import { cn } from "@/lib/utils";
 
@@ -40,7 +41,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   },
   ref,
 ) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
   const pointerRef = useRef({ x: 0, y: 0 });
   const x = useSpring(0, motionTokens.spring.lively);
   const y = useSpring(0, motionTokens.spring.lively);

@@ -124,7 +124,7 @@ export function KuisStep({ letter, letters, onComplete }: KuisStepProps) {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)] lg:items-start">
       <div className="rounded-panel border border-border bg-surface p-5 shadow-card md:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="font-mono text-label tracking-[0.14em] text-signal-text uppercase">
+          <p className="font-mono text-label tracking-[0.14em] text-fg-muted uppercase">
             {formatCopy(COPY.questionCount, { current: questionIndex + 1, total })}
           </p>
           <p className="font-mono text-xs text-fg-muted">

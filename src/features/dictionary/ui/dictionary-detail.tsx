@@ -51,10 +51,10 @@ export function DictionaryDetail({ letter, similar }: DictionaryDetailProps) {
           />
         </div>
 
-        <div className="rounded-panel border border-border bg-surface p-5 shadow-card md:p-7">
+        <div className="rounded-panel border border-border bg-surface p-5 shadow-card transition-[border-color,box-shadow] duration-300 hover:border-border-strong hover:shadow-lift md:p-7">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="font-mono text-label tracking-[0.14em] text-signal-text uppercase">
+              <p className="font-mono text-label tracking-[0.14em] text-fg-muted uppercase">
                 {COPY.page.eyebrow}
               </p>
               <h1 className="mt-1 font-display text-6xl font-extrabold tracking-tight text-fg md:text-7xl">
@@ -144,7 +144,7 @@ export function DictionaryDetail({ letter, similar }: DictionaryDetailProps) {
                 <Link
                   href={`/dictionary/${item.slug}`}
                   prefetch={false}
-                  className="inline-flex min-h-14 items-center gap-3 rounded-card border-2 border-border bg-surface px-4 text-fg shadow-card transition-colors hover:border-signal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal"
+                  className="inline-flex min-h-14 items-center gap-3 rounded-card border-2 border-border bg-surface px-4 text-fg shadow-card transition-[border-color,transform,box-shadow] duration-300 ease-expo hover:-translate-y-0.5 hover:border-signal hover:shadow-lift focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal"
                 >
                   <span className="font-display text-2xl font-extrabold">{item.letter}</span>
                   <span className="text-sm text-fg-muted">{item.description}</span>

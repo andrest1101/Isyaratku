@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight, Check, Lock, Sparkles } from "lucide-react";
+import { motion } from "motion/react";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
@@ -14,7 +15,9 @@ import {
   type getNextAvailableLesson,
 } from "@/features/learn/domain/progress";
 import type { LearnProgress } from "@/features/learn/domain/types";
+import { usePrefersReducedMotion } from "@/lib/a11y/use-prefers-reduced-motion";
 import { formatCopy } from "@/lib/format";
+import { motionTokens } from "@/lib/motion/tokens";
 import { cn } from "@/lib/utils";
 
 export interface ProgressPathProps {
@@ -39,13 +42,15 @@ function UnitCard({
   unit,
   progress,
   nextLesson,
-  offset,
+  index,
 }: {
   unit: LearnUnitConfig;
   progress: LearnProgress;
   nextLesson: ProgressPathProps["nextLesson"];
-  offset: boolean;
+  index: number;
 }) {
+  const appReduced = usePrefersReducedMotion();
+  const reduced = appReduced;
   const copy = learnContent.path;
   const unitCopy = unitsCopy.get(unit.id);
   const unlocked = isUnitUnlocked(progress, unit.id);
@@ -74,13 +79,24 @@ function UnitCard({
 
   const titleId = `unit-${unit.id}-title`;
 
+  const isRight = index % 2 === 1;
+
   return (
-    <li
+    <motion.li
+      initial={reduced ? false : { opacity: 0, y: 26 }}
+      whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{
+        duration: 0.55,
+        ease: motionTokens.ease,
+        delay: (index % 3) * 0.06,
+      }}
       className={cn(
-        "relative rounded-panel border bg-surface p-5 shadow-card transition-[border-color] md:p-6",
-        status === "complete" ? "border-success/60" : "border-border",
-        isComingSoon ? "bg-surface/70" : "",
-        offset ? "md:ml-10" : "md:mr-10",
+        "relative rounded-panel border bg-surface p-5 shadow-card transition-[border-color,transform,box-shadow] duration-300 ease-expo hover:-translate-y-1 hover:shadow-lift md:p-6",
+        status === "complete" ? "border-success/60" : "border-border hover:border-border-strong",
+        "bg-surface",
+        "md:col-span-1",
+        isRight ? "md:col-start-2" : "md:col-start-1",
       )}
       aria-labelledby={titleId}
     >
@@ -211,11 +227,11 @@ function UnitCard({
         </>
       ) : (
         <p className="mt-4 flex items-start gap-2 rounded-control border border-border bg-surface-2 px-3 py-2 text-sm text-fg-muted">
-          <Sparkles aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-signal-text" />
+          <Sparkles aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-fg-muted" />
           <span>{copy.comingSoon}</span>
         </p>
       )}
-    </li>
+    </motion.li>
   );
 }
 
@@ -239,20 +255,54 @@ export function ProgressPath({ progress, nextLesson }: ProgressPathProps) {
         </div>
       </div>
 
-      <ol
-        aria-label={copy.ariaLabel}
-        className="relative mt-6 grid gap-5 before:absolute before:top-6 before:bottom-6 before:left-[27px] before:w-px before:bg-border md:before:left-8"
-      >
-        {learnConfig.units.map((unit, index) => (
-          <UnitCard
-            key={unit.id}
-            unit={unit}
-            progress={progress}
-            nextLesson={nextLesson}
-            offset={index % 2 === 1}
+      <div className="relative mt-6">
+        <svg
+          aria-hidden="true"
+          focusable="false"
+          viewBox="0 0 60 1000"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-y-0 left-0 h-full w-12 md:hidden"
+        >
+          <path
+            d="M 4 0 C 4 43 44 82 44 125 C 44 168 4 207 4 250 C 4 293 44 332 44 375 C 44 418 4 457 4 500 C 4 543 44 582 44 625 C 44 668 4 707 4 750 C 4 793 44 832 44 875 C 44 918 4 957 4 1000"
+            fill="none"
+            strokeWidth={2.5}
+            strokeLinecap="round"
+            className="stroke-border-strong"
           />
-        ))}
-      </ol>
+        </svg>
+
+        <svg
+          aria-hidden="true"
+          focusable="false"
+          viewBox="0 0 1000 1000"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 hidden h-full w-full md:block"
+        >
+          <path
+            d="M 474 0 C 474 48 526 94 526 143 C 526 191 474 238 474 286 C 474 334 526 380 526 429 C 526 477 474 524 474 571 C 474 620 526 666 526 714 C 526 763 474 810 474 857 C 474 905 526 952 526 1000"
+            fill="none"
+            strokeWidth={2.5}
+            strokeLinecap="round"
+            className="stroke-border-strong"
+          />
+        </svg>
+
+        <ol
+          aria-label={copy.ariaLabel}
+          className="relative grid gap-5 md:grid-cols-2 md:gap-x-14 md:gap-y-8"
+        >
+          {learnConfig.units.map((unit, index) => (
+            <UnitCard
+              key={unit.id}
+              unit={unit}
+              progress={progress}
+              nextLesson={nextLesson}
+              index={index}
+            />
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }

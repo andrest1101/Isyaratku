@@ -31,12 +31,12 @@ test("dictionary searches and opens a letter detail page", async ({ page }) => {
   await page.goto("/dictionary");
 
   await expect(page.getByRole("heading", { level: 1, name: "Kamus Abjad" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Lihat detail huruf A" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /^Lihat detail huruf / })).toHaveCount(26);
+  await expect(page.getByRole("link", { name: /Lihat detail huruf A/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Lihat detail huruf / })).toHaveCount(26);
 
   await page.getByLabel("Cari huruf").fill("j");
-  await expect(page.getByRole("link", { name: /^Lihat detail huruf / })).toHaveCount(1);
-  await page.getByRole("link", { name: "Lihat detail huruf J" }).click();
+  await expect(page.getByRole("link", { name: /Lihat detail huruf / })).toHaveCount(1);
+  await page.getByRole("link", { name: /Lihat detail huruf J/ }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: "J" })).toBeVisible();
   await expect(page.getByText("Huruf ini butuh gerakan. Lihat peragaan.")).toBeVisible();

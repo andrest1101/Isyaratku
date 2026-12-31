@@ -90,6 +90,7 @@ const landingContentSchema = z.object({
       dictionaryBack: z.string().trim().min(1),
       dictionaryFlip: z.string().trim().min(1),
       textToSignDemo: z.string().trim().min(1),
+      openTextToSign: z.string().trim().min(1),
     }),
     items: z
       .array(

@@ -24,7 +24,6 @@ function LetterCard({ entry, learned }: { entry: LetterEntry; learned: boolean }
     <Link
       href={`/dictionary/${entry.slug}`}
       prefetch={false}
-      aria-label={viewLabel}
       className="group relative flex flex-col overflow-hidden rounded-panel border-2 border-border bg-surface shadow-card transition-colors hover:border-signal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal"
     >
       <div className="relative aspect-square w-full overflow-hidden bg-surface-2">
@@ -63,6 +62,7 @@ function LetterCard({ entry, learned }: { entry: LetterEntry; learned: boolean }
           </Badge>
         ) : null}
       </div>
+      <span className="sr-only">{viewLabel}</span>
     </Link>
   );
 }

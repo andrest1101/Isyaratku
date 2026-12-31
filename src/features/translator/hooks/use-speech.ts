@@ -32,6 +32,7 @@ function getServerAvailability(): SpeechAvailability {
 export function useSpeech(): {
   availability: SpeechAvailability;
   speak: (text: string) => boolean;
+  stop: () => void;
 } {
   const detected = useSyncExternalStore(
     subscribeNoop,
@@ -75,5 +76,16 @@ export function useSpeech(): {
     }
   }, []);
 
-  return { availability, speak };
+  const stop = useCallback((): void => {
+    if (!detectSpeechSupport()) {
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // Penghentian suara opsional; abaikan bila API menolak.
+    }
+  }, []);
+
+  return { availability, speak, stop };
 }

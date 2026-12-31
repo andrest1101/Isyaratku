@@ -11,7 +11,7 @@ const letterA = lettersContent[0]!;
 const letterJ = lettersContent.find((entry) => entry.slug === "j")!;
 
 function detailLinks() {
-  return screen.queryAllByRole("link", { name: /^Lihat detail huruf / });
+  return screen.queryAllByRole("link", { name: /Lihat detail huruf / });
 }
 
 describe("dictionary UI", () => {
@@ -37,7 +37,7 @@ describe("dictionary UI", () => {
       target: { value: "j" },
     });
     expect(screen.getByText("1 huruf")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Lihat detail huruf J" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Lihat detail huruf J/ })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: dictionaryContent.search.clear }));
     expect(screen.getByText("26 huruf")).toBeInTheDocument();
@@ -46,11 +46,11 @@ describe("dictionary UI", () => {
       screen.getByRole("button", { name: dictionaryContent.filters.learned, pressed: false }),
     );
     expect(screen.getByText("1 huruf")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Lihat detail huruf A" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Lihat detail huruf A/ })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: dictionaryContent.filters.notLearned }));
     expect(screen.getByText("25 huruf")).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Lihat detail huruf A" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Lihat detail huruf A/ })).not.toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText(dictionaryContent.search.label), {
       target: { value: "tidak-ada" },

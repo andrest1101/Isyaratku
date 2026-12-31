@@ -1,21 +1,29 @@
 # Progres IsyaratKu
 
-## Status saat ini - 30 Desember 2026
+## Status saat ini - 31 Desember 2026
 
-- **Tahap:** Batch 6 (Learn Mode), Batch 7 (Kamus dan Kartu Darurat), dan Batch 8
-  (Pengaturan, Panduan, Tentang, Privasi, SEO) selesai dan terverifikasi. Berikutnya
-  Batch 9 (Polish). Model produksi tetap diblokir; `/translator` masih menampilkan state
-  jujur "Model produksi belum tersedia" tanpa prediksi palsu.
+- **Tahap:** Batch 6-8 selesai dan terverifikasi. Batch 9 (Polish) dikerjakan sebagian;
+  Batch 10 mengerjakan fitur yang tidak diblokir: F9 Teks ke Abjad Jari, F10 Mode
+  Percakapan (sisi teks/TTS; sisi kamera menunggu model produksi), F13 Game kuis, F14 PWA
+  (implementasi; verifikasi offline penuh di perangkat nyata belum dilakukan), dan F16
+  E2E + Lighthouse CI. Model produksi tetap ditolak/diblokir; `/translator` menampilkan
+  state jujur "Model produksi belum tersedia" tanpa prediksi palsu.
+- **Keputusan single-signer final (31 Desember 2026):** multi-signer dibatalkan total.
+  Signer tetap `pilot-01`; multi-sesi dengan `sessionId` berbeda tetap boleh untuk
+  diagnostik pipeline. Hasil evaluasi tidak boleh diklaim multi-signer/generalisasi lintas
+  signer, dan `trainingAllowed` tetap `false`.
 - **Cabang kerja:** `dev` (menggantikan `feature/isyaratku-mvp` atas persetujuan pemilik).
   `main` tidak disentuh. Semua perubahan di-commit manual oleh pemilik; agen tidak
   menjalankan `git commit`/`git push`.
 - **Yang sudah selesai:** Batch 0-5 (prototipe kamera, scaffold, desain system, landing,
   kamera/landmark, fondasi pilot koleksi, integrasi translator dengan model produksi
-  diblokir) dan Batch 6-8 (lihat bagian 15).
-- **Yang masih terbuka:** dataset multi-signer/multi-sesi dan artefak model produksi, uji
-  perangkat nyata dan Lighthouse, tinjauan komunitas atas asumsi `handCount`/`dynamic`
-  dan deskripsi bentuk tangan, alamat kontak resmi untuk `/privacy`, serta PWA/offline
-  penuh di Batch 10.
+  diblokir), Batch 6-8 (lihat bagian 15), dan Batch 9-10 yang tidak diblokir (lihat
+  bagian 16).
+- **Yang masih terbuka:** dataset multi-sesi `pilot-01` dan artefak model produksi, uji
+  perangkat nyata Android/iOS/Firefox/4G, H-A-L-O produksi, klaim offline penuh PWA, F10
+  sisi kamera, F11/F12/F15, tinjauan komunitas atas asumsi `handCount`/`dynamic` dan
+  deskripsi bentuk tangan, alamat kontak resmi untuk `/privacy`, serta anggaran JS awal
+  landing < 150 KB gzip yang belum tercapai.
 
 ## 1. Keputusan pemilik, konflik, dan resolusi
 
@@ -1299,3 +1307,110 @@ belum tersedia sampai data, tinjauan label, dan evaluasi yang layak tersedia.
   setelah deploy, PWA/offline penuh (Batch 10), dan Batch 9 (Polish).
 - Folder referensi `public/signs/bisindo/bisindo_content/` (~42 MB) sebaiknya tidak
   di-commit ke repo; simpan di luar repo atau tambahkan ke `.gitignore`.
+
+## 16. Batch 9-10 - Polish dan fitur P1 yang tidak diblokir (31 Desember 2026)
+
+### 16.1 Keputusan final dan cakupan
+
+1. **Multi-signer dibatalkan total.** Signer tetap `pilot-01`. Multi-sesi dengan
+   `sessionId` berbeda tetap boleh untuk diagnostik pipeline, tetapi evaluasi hanya
+   diagnostik dan tidak boleh diklaim multi-signer atau generalisasi lintas signer.
+   Keputusan ini menggantikan rencana penambahan signer di bagian 15.2/15.4 dan
+   `docs/owner-requirements.md`.
+2. **Model produksi tetap ditolak.** `trainingAllowed: false` tidak diubah; model pilot
+   tidak diekspor ke `public/models/bisindo/classifier/`; `/translator` tetap tanpa
+   prediksi dan H-A-L-O produksi tidak diklaim. Gerbang `signerCount >= 3` tetap ada.
+3. **F11 (hint), F12 (angka), F15 (kata sehari-hari)** tidak dikerjakan karena
+   `reference-poses.json`, dataset angka, dan sumber kata terverifikasi belum tersedia.
+4. **F10 sisi kamera** menunggu model produksi; yang dibangun hanya shell percakapan dua
+   sisi dengan riwayat di memori, input teks, dan TTS.
+5. **F14 PWA** diimplementasikan, tetapi offline penuh dan uji perangkat nyata belum
+   diuji/divonfirmasi; tidak ada klaim offline penuh.
+
+### 16.2 Yang dibangun
+
+- **F9 Teks ke Abjad Jari (`/text-to-sign`):** input teks dinormalisasi menjadi huruf
+  kapital dan spasi (maksimal 24 huruf), memakai 26 aset huruf berstatus `ready` yang
+  sudah ada. Kontrol Putar/Jeda/Ulangi/Bersihkan dan kecepatan `lambat/sedang/cepat`
+  (1200/800/500 ms) dari `textToSignConfig`. Parsing murni di
+  `src/features/text-to-sign/domain/sequence.ts`.
+- **F10 Mode Percakapan (`/conversation`):** shell dua sisi: "Sisi Tuli" dan "Sisi lawan
+  bicara" (input teks + tombol Baca/TTS). Riwayat hanya di memori (maksimal 50 pesan, 280
+  karakter per pesan) tanpa persistensi. Sisi Tuli menampilkan "Pengenal abjad jari belum
+  tersedia" secara jujur. TTS memakai `useSpeech` dengan fallback visual; `stop`
+  ditambahkan ke hook tersebut.
+- **F13 Game kuis (`/game`):** mode "Tebak Isyarat" (gambar -> pilih 1 dari 4 huruf, 10
+  soal, 10 poin per jawaban benar, tanpa batas waktu). Ambang hasil
+  `resultHighRatio: 0.8` dan `resultMidRatio: 0.5` di `gameConfig` dengan
+  `resolveResultTier`. Mode "Isyaratkan!" ditandai "Menyusul".
+- **F14 PWA:** `src/app/manifest.ts`; ikon PNG 192/512/maskable/apple-touch dan
+  `src/app/favicon.ico` 32x32 dibuat oleh `scripts/generate-pwa-icons.mjs` (Node murni);
+  `public/sw.js` melakukan precache halaman inti/ikon dengan `Promise.allSettled` dan
+  runtime cache same-origin untuk `/_next/static/`, `/signs/`, `/mediapipe/`,
+  `/models/`, `/icons/`, `/sounds/`. Navigasi network-first dengan fallback cache;
+  aset cache-first. Service worker hanya didaftarkan di production; indikator offline
+  memakai teks konten.
+- **F16 E2E dan Lighthouse CI:** `e2e/batch9-10.spec.ts` menguji F9, F10, F13, manifest/SW/
+  indikator offline, dan axe WCAG A/AA pada `/`, `/text-to-sign`, `/conversation`,
+  `/game`, `/dictionary`, `/emergency`. `lighthouserc.json` (desktop, 3 run, median,
+  ambang tidak diturunkan) dan job CI `e2e` serta `lighthouse` ditambahkan.
+- **Landing dan aksesibilitas:** kartu `text-to-sign` berstatus "Baru" dengan tautan
+  "Buka Teks ke Abjad Jari"; footer menautkan `/text-to-sign`, `/conversation`, `/game`;
+  nav utama tetap 5 tautan; sitemap memuat tiga route baru. Tautan kartu kamus memakai
+  `<span className="sr-only">` agar lolos axe `label-content-name-mismatch` (test
+  disesuaikan). `<Analytics />` hanya dirender bila `process.env.VERCEL === "1"` agar
+  tidak memicu 404 `/_vercel/insights/script.js` di lokal/CI. `.lighthouseci/` diabaikan.
+- **Perbaikan kecil:** selector alert E2E percakapan memakai `getByText`; uji axe menunggu
+  900 ms setelah `goto` agar animasi masuk selesai; `.gitkeep` di direktori yang kini
+  berisi kode dihapus.
+
+### 16.3 Asumsi dan keputusan
+
+- **Dependensi baru (dengan alasan):** `@axe-core/playwright@4.14.1` (dev) untuk uji WCAG
+  otomatis di Playwright; `@lhci/cli@0.18.0` (dev) untuk Lighthouse CI. Tidak ada
+  dependensi runtime baru: ikon dibuat dengan skrip Node, service worker berupa JS murni,
+  dan manifest memakai `MetadataRoute.Manifest`.
+- **Kecepatan F9** adalah nilai jeda UI di `textToSignConfig`, bukan hasil evaluasi.
+- **F13** memilih mode gambar -> huruf karena tidak membutuhkan kamera/model; ambang hasil
+  adalah keputusan produk, bukan kalibrasi statistik. Riwayat F10 sengaja tidak
+  dipersistensi.
+- **F14:** cache hanya same-origin GET; navigasi offline memakai fallback cache atau
+  halaman `/` yang tersimpan; belum ada uji perangkat nyata/offline penuh.
+- **Lighthouse:** pengukuran lokal sempat bervariasi (Performance 0.74-1.00; TBT 0-689
+  ms) ketika proses lain di mesin ikut berjalan. Pada run akhir tanpa kontensi (3 run
+  bersih, median): Performance 1/1/1, Accessibility 1, Best Practices 0.96, SEO 1,
+  LCP 250-254 ms, FCP 250-254 ms, CLS 0, TBT 0, total transfer 449-456 KiB. Konfigurasi
+  memakai 3 run + median agar CI tidak flaky; ambang PRD tidak diturunkan.
+- **Anggaran JS awal < 150 KB gzip belum tercapai:** transfer skrip landing pada run akhir
+  sekitar 312-319 KiB (17 request). Ini gap yang jujur dilaporkan; optimasi lanjutan
+  diperlukan.
+- **Percobaan optimasi yang dibatalkan:** memecah menu seluler dan `RuntimePreferences`
+  ke `next/dynamic` tidak menurunkan TBT secara konsisten dan menambah kompleksitas,
+  sehingga dikembalikan ke kode semula.
+- **Status aset huruf:** tetap memakai 26 foto AI Gemini berdasarkan referensi pose
+  pemilik (`status: "ready"`, `reviewedBy: "Pemilik proyek"`); deskripsi bentuk tangan
+  generik dan asumsi `handCount`/`dynamic`/`similarTo` masih perlu tinjauan komunitas.
+
+### 16.4 Verifikasi
+
+| Perintah / pemeriksaan | Hasil |
+| --- | --- |
+| `pnpm format:check` | Lulus |
+| `pnpm lint` | Lulus |
+| `pnpm typecheck` | Lulus |
+| `pnpm test` | **219/219 lulus** dalam 40 file |
+| `pnpm build` | Lulus |
+| `pnpm e2e` | **16/16 lulus** (termasuk 5 tes Batch 9-10 dan axe 6 halaman) |
+| `pnpm lighthouse` | Lulus: median Performance 1, Accessibility 1, Best Practices 0.96, SEO 1; LCP 250-254 ms; CLS 0; TBT 0 |
+| Guardrail `any`, hex di `src/components`/`src/features`, `console.log`, TODO/FIXME | 0 temuan |
+
+### 16.5 Masih terbuka
+
+- Uji perangkat nyata (Android Chrome, iOS Safari, laptop, Firefox), 4G, dan Lighthouse
+  production setelah deploy; verifikasi offline penuh PWA dan H-A-L-O produksi.
+- Dataset multi-sesi `pilot-01` (3-5 sesi) untuk diagnostik pipeline; model produksi
+  tetap tidak tersedia/ditolak, dan `trainingAllowed` tetap `false`.
+- F10 sisi kamera, F11 hint (`reference-poses.json`), F12 angka, F15 kata sehari-hari,
+  konten unit 7-8, kontak resmi `/privacy`, dan domain final.
+- Anggaran JS awal landing < 150 KB gzip (saat ini ~312-319 KiB transfer skrip).
+- Folder referensi `public/signs/bisindo/bisindo_content/` (~42 MB) belum dipindah/di-ignore.

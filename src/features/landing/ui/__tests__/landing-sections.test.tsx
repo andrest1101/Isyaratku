@@ -41,7 +41,14 @@ describe("FeaturesBento", () => {
       expect(screen.getByRole("heading", { level: 3, name: item.title })).toBeInTheDocument();
     }
 
-    expect(screen.getByText(landingContent.features.comingSoonLabel)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        landingContent.features.items.find((item) => item.id === "text-to-sign")?.note ?? "",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: landingContent.features.labels.openTextToSign }),
+    ).toHaveAttribute("href", "/text-to-sign");
 
     const flipButton = screen.getByRole("button", {
       name: landingContent.features.labels.dictionaryFlip,

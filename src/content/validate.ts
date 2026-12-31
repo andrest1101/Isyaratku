@@ -3,11 +3,15 @@ import { aboutContent } from "@/content/id/about";
 import { cameraContentSchema } from "@/content/id/camera.schema";
 import { cameraContent } from "@/content/id/camera";
 import { commonContentSchema } from "@/content/id/common.schema";
+import { conversationContentSchema } from "@/content/id/conversation.schema";
+import { conversationContent } from "@/content/id/conversation";
 import { commonContent } from "@/content/id/common";
 import { dictionaryContentSchema } from "@/content/id/dictionary.schema";
 import { dictionaryContent } from "@/content/id/dictionary";
 import { emergencyContentSchema } from "@/content/id/emergency.schema";
 import { emergencyContent } from "@/content/id/emergency";
+import { gameContentSchema } from "@/content/id/game.schema";
+import { gameContent } from "@/content/id/game";
 import { guideContentSchema } from "@/content/id/guide.schema";
 import { guideContent } from "@/content/id/guide";
 import { landingContentSchema } from "@/content/id/landing.schema";
@@ -22,6 +26,8 @@ import { settingsContentSchema } from "@/content/id/settings.schema";
 import { settingsContent } from "@/content/id/settings";
 import { siteContentSchema } from "@/content/id/site.schema";
 import { siteContent } from "@/content/id/site";
+import { textToSignContentSchema } from "@/content/id/text-to-sign.schema";
+import { textToSignContent } from "@/content/id/text-to-sign";
 import { translatorContentSchema } from "@/content/id/translator.schema";
 import { translatorContent } from "@/content/id/translator";
 
@@ -43,4 +49,7 @@ export function validateSiteContent(): void {
   guideContentSchema.parse(guideContent);
   aboutContentSchema.parse(aboutContent);
   privacyContentSchema.parse(privacyContent);
+  textToSignContentSchema.parse(textToSignContent);
+  conversationContentSchema.parse(conversationContent);
+  gameContentSchema.parse(gameContent);
 }

@@ -91,7 +91,10 @@ describe("landing content", () => {
     expect(landingContent.features.items).toHaveLength(6);
     expect(new Set(landingContent.features.items.map((item) => item.id)).size).toBe(6);
     expect(landingContent.features.items.find((item) => item.id === "text-to-sign")?.note).toBe(
-      "Segera hadir",
+      "Baru",
+    );
+    expect(landingContent.footer.links.map((link) => link.href)).toEqual(
+      expect.arrayContaining(["/text-to-sign", "/conversation", "/game"]),
     );
   });
 
@@ -118,8 +121,8 @@ describe("landing content", () => {
       /menggantikan juru bahasa isyarat|akurasi 100%|solusi untuk tuli|penderita|\[PEMILIK\]|\[DOMAIN|_\(sesuaikan/i;
 
     expect(copy).not.toMatch(forbiddenPattern);
-    // Simbol hak cipta (©) bukan emoji; abaikan sebelum memeriksa pictograph.
-    expect(copy.replaceAll("©", "")).not.toMatch(/\p{Extended_Pictographic}/u);
+    // Simbol hak cipta (Â©) bukan emoji; abaikan sebelum memeriksa pictograph.
+    expect(copy.replaceAll("Â©", "")).not.toMatch(/\p{Extended_Pictographic}/u);
     expect(landingContent.footer.copyrightTemplate).toContain("{year}");
     expect(landingContent.footer.copyrightTemplate).toContain("IsyaratKu");
     expect(landingContent.hero.subtitle).toContain("IsyaratKu");
@@ -275,6 +278,42 @@ describe("learn, dictionary, emergency, settings, and static page content", () =
       import("@/content/id/guide"),
       import("@/content/id/about"),
       import("@/content/id/privacy"),
+    ]);
+    const copy = JSON.stringify(modules);
+    const forbiddenPattern =
+      /menerjemahkan bahasa isyarat|menggantikan juru bahasa isyarat|akurasi 100%|solusi untuk tuli|penderita|\bSIBI\b|\[PEMILIK\]|\[DOMAIN|_\(sesuaikan/i;
+
+    expect(copy).not.toMatch(forbiddenPattern);
+    expect(copy).not.toMatch(/\p{Extended_Pictographic}/u);
+  });
+});
+
+describe("Batch 9-10 content", () => {
+  it("validates text-to-sign, conversation, and game content with Zod", async () => {
+    const [textToSign, textToSignSchema, conversation, conversationSchema, game, gameSchema] =
+      await Promise.all([
+        import("@/content/id/text-to-sign"),
+        import("@/content/id/text-to-sign.schema"),
+        import("@/content/id/conversation"),
+        import("@/content/id/conversation.schema"),
+        import("@/content/id/game"),
+        import("@/content/id/game.schema"),
+      ]);
+
+    expect(() =>
+      textToSignSchema.textToSignContentSchema.parse(textToSign.textToSignContent),
+    ).not.toThrow();
+    expect(() =>
+      conversationSchema.conversationContentSchema.parse(conversation.conversationContent),
+    ).not.toThrow();
+    expect(() => gameSchema.gameContentSchema.parse(game.gameContent)).not.toThrow();
+  });
+
+  it("keeps P1 copy honest and free of forbidden claims and emojis", async () => {
+    const modules = await Promise.all([
+      import("@/content/id/text-to-sign"),
+      import("@/content/id/conversation"),
+      import("@/content/id/game"),
     ]);
     const copy = JSON.stringify(modules);
     const forbiddenPattern =

@@ -1,26 +1,28 @@
 "use client";
 
 import { Maximize2, RotateCw, Siren } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { useState } from "react";
 
+import { Reveal } from "@/components/motion/reveal";
 import { Badge } from "@/components/ui/badge";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { landingContent } from "@/content/id/landing";
+import { usePrefersReducedMotion } from "@/lib/a11y/use-prefers-reduced-motion";
 import { MagneticLink } from "@/features/landing/ui/magnetic-link";
 import { motionTokens } from "@/lib/motion/tokens";
 
 const content = landingContent.emergency;
 
 export function EmergencyTeaser() {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
   const [flipped, setFlipped] = useState(false);
 
   return (
     <section id="darurat" aria-labelledby="darurat-title" className="relative py-20 md:py-28">
       <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-        <div>
+        <Reveal>
           <SectionHeading
             id="darurat-title"
             eyebrow={content.eyebrow}
@@ -29,7 +31,7 @@ export function EmergencyTeaser() {
           />
 
           <p className="mt-6 inline-flex items-center gap-2.5 text-base font-medium text-fg">
-            <span className="flex size-10 items-center justify-center rounded-pill border border-border bg-surface text-signal-text">
+            <span className="flex size-10 items-center justify-center rounded-pill border border-border bg-surface text-fg-muted">
               <RotateCw aria-hidden="true" size={18} strokeWidth={2} />
             </span>
             {content.hint}
@@ -40,9 +42,9 @@ export function EmergencyTeaser() {
               {content.cta.label}
             </MagneticLink>
           </div>
-        </div>
+        </Reveal>
 
-        <div className="mx-auto w-full max-w-md">
+        <Reveal variant="scale" delay={0.08} className="mx-auto w-full max-w-md">
           <div className="group relative [perspective:1400px]">
             <motion.div
               initial={false}
@@ -140,7 +142,7 @@ export function EmergencyTeaser() {
           <p className="sr-only" aria-live="polite">
             {flipped ? content.statusBack : content.statusFront}
           </p>
-        </div>
+        </Reveal>
       </Container>
     </section>
   );

@@ -121,8 +121,8 @@ describe("landing content", () => {
       /menggantikan juru bahasa isyarat|akurasi 100%|solusi untuk tuli|penderita|\[PEMILIK\]|\[DOMAIN|_\(sesuaikan/i;
 
     expect(copy).not.toMatch(forbiddenPattern);
-    // Simbol hak cipta (Â©) bukan emoji; abaikan sebelum memeriksa pictograph.
-    expect(copy.replaceAll("Â©", "")).not.toMatch(/\p{Extended_Pictographic}/u);
+    // Simbol hak cipta (©) bukan emoji; abaikan sebelum memeriksa pictograph.
+    expect(copy.replaceAll("©", "")).not.toMatch(/\p{Extended_Pictographic}/u);
     expect(landingContent.footer.copyrightTemplate).toContain("{year}");
     expect(landingContent.footer.copyrightTemplate).toContain("IsyaratKu");
     expect(landingContent.hero.subtitle).toContain("IsyaratKu");

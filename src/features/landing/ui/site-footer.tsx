@@ -6,10 +6,10 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { siteConfig } from "@/config/site";
 import { landingContent } from "@/content/id/landing";
 import { BackToTop } from "@/features/landing/ui/back-to-top";
-import { CurrentYear } from "@/features/landing/ui/current-year";
 
 const content = landingContent.footer;
 const [copyrightBefore = "", copyrightAfter = ""] = content.copyrightTemplate.split("{year}");
+const year = new Date().getFullYear();
 
 export function SiteFooter() {
   return (
@@ -61,7 +61,7 @@ export function SiteFooter() {
         <div className="flex flex-col gap-2 border-t border-border pt-6 text-sm text-fg-muted md:flex-row md:items-center md:justify-between">
           <p>
             {copyrightBefore}
-            <CurrentYear />
+            {year}
             {copyrightAfter}
           </p>
         </div>

@@ -4,6 +4,7 @@ import { motion, useScroll, useSpring, useTransform } from "motion/react";
 import { useRef } from "react";
 
 import { Container } from "@/components/ui/container";
+import { Reveal } from "@/components/motion/reveal";
 import { HandConstellation } from "@/components/ui/hand-constellation";
 import { landingContent } from "@/content/id/landing";
 import { MagneticLink } from "@/features/landing/ui/magnetic-link";
@@ -59,7 +60,7 @@ export function FinalCta() {
             </div>
           </motion.div>
 
-          <div className="relative">
+          <Reveal className="relative">
             <p className="sr-only">{content.constellationLabel}</p>
             <span
               aria-hidden="true"
@@ -86,7 +87,7 @@ export function FinalCta() {
                 {content.cta.label}
               </MagneticLink>
             </motion.div>
-          </div>
+          </Reveal>
         </div>
       </Container>
     </section>

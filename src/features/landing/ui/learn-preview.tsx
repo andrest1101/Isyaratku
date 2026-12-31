@@ -2,16 +2,19 @@
 
 import { BookOpen, ClipboardCheck, Clock, Hand, Sparkles, type LucideIcon } from "lucide-react";
 import { motion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import Link from "next/link";
 import { useRef } from "react";
 
-import { Counter } from "@/components/motion/counter";
+import { Reveal } from "@/components/motion/reveal";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { LetterTile } from "@/components/ui/letter-tile";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { landingContent } from "@/content/id/landing";
 import { MagneticLink } from "@/features/landing/ui/magnetic-link";
 import { usePrefersReducedMotion } from "@/lib/a11y/use-prefers-reduced-motion";
+import { formatCopy } from "@/lib/format";
 import { motionTokens } from "@/lib/motion/tokens";
 import { cn } from "@/lib/utils";
 
@@ -36,20 +39,25 @@ function StackedLetter({
   reduced: boolean;
 }) {
   return (
-    <motion.div
-      style={{ y: reduced ? undefined : offset }}
-      className={cn(
-        "w-20 shrink-0 md:w-24",
-        index === 0 && "-ml-0 -rotate-6",
-        index === 1 && "-ml-5 -translate-y-2 rotate-1",
-        index === 2 && "-ml-5 rotate-6",
-      )}
-    >
-      <LetterTile
-        letter={letter}
-        status={index === 0 ? "learned" : index === 1 ? "active" : "default"}
-        size="md"
-      />
+    <motion.div style={{ y: reduced ? undefined : offset }} className="w-20 shrink-0 md:w-24">
+      <Link
+        href={`/dictionary/${letter.toLowerCase()}`}
+        prefetch={false}
+        aria-label={formatCopy(content.letterLinkAria, { letter })}
+        style={{ transitionDelay: `${index * 45}ms` }}
+        className={cn(
+          "block rounded-card transition-transform duration-300 ease-expo group-hover/letters:-translate-y-2 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-signal",
+          index === 0 && "-rotate-6",
+          index === 1 && "-translate-y-2 rotate-1",
+          index === 2 && "rotate-6",
+        )}
+      >
+        <LetterTile
+          letter={letter}
+          status={index === 0 ? "learned" : index === 1 ? "active" : "default"}
+          size="md"
+        />
+      </Link>
     </motion.div>
   );
 }
@@ -84,7 +92,7 @@ export function LearnPreview() {
       className="relative py-20 md:py-28"
     >
       <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-        <div>
+        <Reveal>
           <SectionHeading
             id="belajar-title"
             eyebrow={content.eyebrow}
@@ -92,25 +100,28 @@ export function LearnPreview() {
             description={content.body}
           />
 
-          <div className="mt-8 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-6">
+          <div className="mt-8 flex flex-wrap items-center gap-4 sm:gap-5">
             <MagneticLink href={content.cta.href} size="lg" withArrow>
               {content.cta.label}
             </MagneticLink>
 
-            <div className="inline-flex items-center gap-3 rounded-card border-2 border-ink bg-signal px-5 py-4 text-on-signal shadow-hard">
-              <Sparkles aria-hidden="true" size={22} strokeWidth={2} />
+            <div className="inline-flex min-h-14 items-center gap-2.5 rounded-control border-2 border-border-strong bg-surface-2 px-4 py-2 text-fg">
+              <Sparkles aria-hidden="true" size={18} strokeWidth={2} className="text-signal" />
               <div>
-                <p className="font-display text-3xl leading-none font-extrabold">
-                  +<Counter to={content.xpValue} />
+                <p className="font-display text-lg leading-none font-extrabold">
+                  +{content.xpValue}
                 </p>
-                <p className="mt-1 text-sm font-medium">{content.xpLabel}</p>
+                <p className="mt-0.5 text-xs leading-tight font-medium">{content.xpLabel}</p>
               </div>
             </div>
           </div>
-        </div>
+        </Reveal>
 
-        <div className="relative">
-          <div className="relative overflow-hidden rounded-panel border-2 border-border bg-surface p-5 shadow-card md:p-8">
+        <Reveal variant="scale" delay={0.08} className="relative">
+          <Card
+            mode="spotlight"
+            className="rounded-panel border-2 border-border p-5 shadow-card md:p-8"
+          >
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 opacity-60"
@@ -121,7 +132,7 @@ export function LearnPreview() {
               }}
             />
 
-            <div className="relative">
+            <div>
               <div
                 role="img"
                 aria-label={content.pathLabel}
@@ -193,7 +204,7 @@ export function LearnPreview() {
                   {content.assetNote}
                 </Badge>
 
-                <div className="flex items-end">
+                <div className="group/letters flex items-end">
                   {letters.map((letter, index) => (
                     <StackedLetter
                       key={letter}
@@ -206,8 +217,8 @@ export function LearnPreview() {
                 </div>
               </div>
             </div>
-          </div>
-        </div>
+          </Card>
+        </Reveal>
       </Container>
     </section>
   );

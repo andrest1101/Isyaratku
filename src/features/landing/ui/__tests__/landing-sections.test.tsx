@@ -6,6 +6,7 @@ import { EmergencyTeaser } from "@/features/landing/ui/emergency-teaser";
 import { FaqSection } from "@/features/landing/ui/faq-section";
 import { FeaturesBento } from "@/features/landing/ui/features-bento";
 import { HeroSection } from "@/features/landing/ui/hero-section";
+import { LearnPreview } from "@/features/landing/ui/learn-preview";
 
 describe("HeroSection", () => {
   it("renders the hero copy, CTAs, privacy note, and interactive constellation", () => {
@@ -49,6 +50,9 @@ describe("FeaturesBento", () => {
     expect(
       screen.getByRole("link", { name: landingContent.features.labels.openTextToSign }),
     ).toHaveAttribute("href", "/text-to-sign");
+    expect(
+      screen.getByRole("link", { name: landingContent.features.labels.openDictionary }),
+    ).toHaveAttribute("href", "/dictionary");
 
     const flipButton = screen.getByRole("button", {
       name: landingContent.features.labels.dictionaryFlip,
@@ -58,6 +62,19 @@ describe("FeaturesBento", () => {
     await waitFor(() => {
       expect(flipButton).toHaveAttribute("aria-pressed", "true");
     });
+  });
+});
+
+describe("LearnPreview", () => {
+  it("links each reference letter tile to its dictionary entry", () => {
+    render(<LearnPreview />);
+
+    for (const letter of landingContent.learnPreview.referenceLetters) {
+      const link = screen.getByRole("link", {
+        name: landingContent.learnPreview.letterLinkAria.replace("{letter}", letter),
+      });
+      expect(link).toHaveAttribute("href", `/dictionary/${letter.toLowerCase()}`);
+    }
   });
 });
 

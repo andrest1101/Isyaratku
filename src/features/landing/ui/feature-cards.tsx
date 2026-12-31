@@ -14,7 +14,7 @@ import {
   Sparkles,
   type LucideIcon,
 } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -96,8 +96,8 @@ export function TranslatorCard({ item, index }: FeatureCardProps) {
 
   return (
     <Card
-      mode="spotlight"
-      className="flex h-full flex-col justify-between border-2 border-ink bg-ink p-6 text-on-ink md:p-8 dark:border-ink-soft"
+      mode="tilt"
+      className="flex h-full flex-col justify-between border-2 border-ink bg-ink p-6 text-on-ink hover:border-ink-soft md:p-8 dark:border-ink-soft"
     >
       <CardHeader icon={Hand} index={index} tone="ink" />
       <div className="mt-8">
@@ -133,7 +133,10 @@ export function TranslatorCard({ item, index }: FeatureCardProps) {
 
 export function LearnCard({ item, index }: FeatureCardProps) {
   return (
-    <Card mode="tilt" className="flex h-full flex-col justify-between border-2 p-6">
+    <Card
+      mode="tilt"
+      className="flex h-full flex-col justify-between border-2 p-6 hover:border-border-strong"
+    >
       <CardHeader icon={GraduationCap} index={index} tone="signal" />
       <div className="mt-6">
         <h3 className="font-display text-h3 font-extrabold text-fg">{item.title}</h3>
@@ -164,14 +167,14 @@ export function LearnCard({ item, index }: FeatureCardProps) {
 }
 
 export function DictionaryCard({ item, index }: FeatureCardProps) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
   const [pinned, setPinned] = useState(false);
   const [hovered, setHovered] = useState(false);
   const flipped = pinned || hovered;
 
   return (
     <div
-      className="group relative h-full min-h-[16rem] [perspective:1200px]"
+      className="group relative h-full min-h-[19rem] transition-transform duration-300 ease-expo [perspective:1200px] hover:-translate-y-1"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
@@ -184,10 +187,10 @@ export function DictionaryCard({ item, index }: FeatureCardProps) {
           role="group"
           aria-hidden={flipped ? "true" : undefined}
           aria-label={content.labels.dictionaryFront}
-          className="absolute inset-0 flex flex-col justify-between rounded-card border border-border bg-surface p-6 [backface-visibility:hidden]"
+          className="absolute inset-0 flex flex-col justify-between rounded-card border border-border bg-surface p-6 pb-16 shadow-card [backface-visibility:hidden]"
         >
           <CardHeader icon={BookOpen} index={index} />
-          <div className="pr-12">
+          <div>
             <h3 className="font-display text-h3 font-extrabold text-fg">{item.title}</h3>
             <p className="mt-2 text-base leading-relaxed text-fg-muted">{item.body}</p>
           </div>
@@ -198,7 +201,7 @@ export function DictionaryCard({ item, index }: FeatureCardProps) {
           aria-hidden={flipped ? undefined : "true"}
           aria-label={content.labels.dictionaryBack}
           style={{ transform: "rotateY(180deg)" }}
-          className="absolute inset-0 flex flex-col justify-between rounded-card border-2 border-signal bg-ink p-6 text-on-ink [backface-visibility:hidden]"
+          className="absolute inset-0 flex flex-col justify-between rounded-card border-2 border-signal bg-ink p-6 pb-16 text-on-ink shadow-card [backface-visibility:hidden]"
         >
           <p className="font-mono text-label tracking-[0.14em] text-signal uppercase">
             {item.title}
@@ -211,8 +214,9 @@ export function DictionaryCard({ item, index }: FeatureCardProps) {
             {alphabetSample.map((letter, letterIndex) => (
               <span
                 key={letter}
+                style={{ transitionDelay: `${letterIndex * 35}ms` }}
                 className={cn(
-                  "flex h-11 items-center justify-center rounded-control border-2 font-display text-xl font-extrabold",
+                  "flex h-11 items-center justify-center rounded-control border-2 font-display text-xl font-extrabold transition-transform duration-300 ease-expo group-hover:-translate-y-0.5",
                   letterIndex === 0
                     ? "border-signal bg-signal text-on-signal"
                     : "border-ink-soft bg-ink-soft text-on-ink",
@@ -225,41 +229,49 @@ export function DictionaryCard({ item, index }: FeatureCardProps) {
         </div>
       </motion.div>
 
-      <button
-        type="button"
-        onClick={() => setPinned((current) => !current)}
-        aria-label={content.labels.dictionaryFlip}
-        aria-pressed={pinned}
-        className="absolute right-3 bottom-3 z-20 inline-flex size-12 cursor-pointer items-center justify-center rounded-pill border-2 border-border bg-surface text-fg shadow-card hover:border-signal"
-      >
-        <RotateCw
-          aria-hidden="true"
-          size={18}
-          strokeWidth={2}
-          className={cn("transition-transform duration-300", flipped && "rotate-180")}
-        />
-      </button>
+      <div className="absolute inset-x-3 bottom-3 z-20 flex items-center justify-between gap-2">
+        <Link
+          href="/dictionary"
+          prefetch={false}
+          className="inline-flex min-h-12 items-center gap-2 rounded-pill border-2 border-border-strong bg-surface px-4 text-sm font-semibold text-fg shadow-card transition-colors hover:border-signal hover:bg-surface-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal"
+        >
+          {content.labels.openDictionary}
+          <ArrowRight
+            aria-hidden="true"
+            size={16}
+            strokeWidth={2.25}
+            className="transition-transform duration-200 ease-expo group-hover:translate-x-1"
+          />
+        </Link>
+        <button
+          type="button"
+          onClick={() => setPinned((current) => !current)}
+          aria-label={content.labels.dictionaryFlip}
+          aria-pressed={pinned}
+          className="inline-flex size-12 cursor-pointer items-center justify-center rounded-pill border-2 border-border-strong bg-surface text-fg shadow-card transition-colors hover:border-signal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal"
+        >
+          <RotateCw
+            aria-hidden="true"
+            size={18}
+            strokeWidth={2}
+            className={cn("transition-transform duration-300", flipped && "rotate-180")}
+          />
+        </button>
+      </div>
     </div>
   );
 }
 
 export function EmergencyCard({ item, index }: FeatureCardProps) {
   return (
-    <Card
-      mode="static"
-      className="group h-full border-border p-6 transition-transform duration-200 ease-expo hover:-translate-y-1 hover:border-danger"
-    >
-      <span
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-1.5 bg-danger transition-[height] duration-200 group-hover:h-2.5"
-      />
+    <Card mode="tilt" className="group h-full border-border p-6 hover:-translate-y-0.5">
       <CardHeader icon={Siren} index={index} />
       <div className="mt-6">
         <h3 className="font-display text-h3 font-extrabold text-fg">{item.title}</h3>
         <p className="mt-2 text-base leading-relaxed text-fg-muted">{item.body}</p>
       </div>
       <p className="mt-5 inline-flex items-center gap-2 font-mono text-label tracking-[0.12em] text-fg-muted uppercase">
-        <span aria-hidden="true" className="h-px w-6 bg-danger" />
+        <span aria-hidden="true" className="h-px w-6 bg-fg-muted" />
         {landingContent.emergency.backBadge}
       </p>
     </Card>
@@ -268,7 +280,7 @@ export function EmergencyCard({ item, index }: FeatureCardProps) {
 
 export function PrivacyCard({ item, index }: FeatureCardProps) {
   return (
-    <Card mode="static" className="group h-full border-border p-6 hover:border-success">
+    <Card mode="tilt" className="group h-full border-border p-6 hover:border-success">
       <div className="flex h-full flex-col justify-between gap-6">
         <div>
           <span className="flex size-12 items-center justify-center rounded-control border-2 border-success/50 bg-success/15 text-success transition-transform duration-300 ease-expo group-hover:scale-110 group-hover:-rotate-6">
@@ -293,7 +305,7 @@ export function PrivacyCard({ item, index }: FeatureCardProps) {
 
 export function TextToSignCard({ item, index }: FeatureCardProps) {
   return (
-    <Card mode="static" className="group h-full border-border p-6 hover:border-signal">
+    <Card mode="tilt" className="group h-full border-border p-6 hover:border-signal">
       <div className="flex items-start justify-between gap-4">
         <span className="flex size-12 items-center justify-center rounded-control border-2 border-border bg-surface-2 text-fg">
           <Keyboard aria-hidden="true" size={22} strokeWidth={1.9} />

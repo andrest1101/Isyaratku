@@ -1,5 +1,6 @@
 import { ShieldCheck } from "lucide-react";
 
+import { Reveal } from "@/components/motion/reveal";
 import { SplitText } from "@/components/motion/split-text";
 import { Container } from "@/components/ui/container";
 import { landingContent } from "@/content/id/landing";
@@ -33,8 +34,8 @@ export function HeroSection() {
 
       <Container className="relative">
         <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-10">
-          <div className="flex flex-col items-start gap-7">
-            <p className="inline-flex items-center gap-3 font-mono text-label font-medium tracking-[0.18em] text-signal-text uppercase">
+          <Reveal className="flex flex-col items-start gap-7">
+            <p className="inline-flex items-center gap-3 font-mono text-label font-medium tracking-[0.18em] text-fg-muted uppercase">
               <span aria-hidden="true" className="relative flex size-2.5">
                 <span
                   data-decorative="true"
@@ -86,7 +87,7 @@ export function HeroSection() {
               />
               <span>{content.privacyNote}</span>
             </p>
-          </div>
+          </Reveal>
 
           <HeroConstellation />
         </div>

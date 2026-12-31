@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion, useSpring } from "motion/react";
+import { motion, useSpring } from "motion/react";
 import { useEffect, useState, type PointerEvent as ReactPointerEvent } from "react";
 
 import {
@@ -22,7 +22,6 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 
 export function HeroConstellation() {
   const reducedMotion = usePrefersReducedMotion();
-  const motionReduced = useReducedMotion();
   const [poseIndex, setPoseIndex] = useState(0);
   const x = useSpring(0, motionTokens.spring.smooth);
   const y = useSpring(0, motionTokens.spring.smooth);
@@ -30,7 +29,7 @@ export function HeroConstellation() {
   const pose = content.constellationPoses[poseIndex] ?? content.constellationPoses[0];
   const poseName: HandPoseName = pose?.id ?? "open";
   const points: readonly HandPoint[] = HAND_POSES[poseName];
-  const pointTransition = motionReduced
+  const pointTransition = reducedMotion
     ? { duration: 0 }
     : { type: "spring" as const, stiffness: 72, damping: 16, mass: 0.9 };
 

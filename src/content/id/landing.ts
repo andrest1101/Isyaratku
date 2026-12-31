@@ -2,6 +2,7 @@ import type { LandingContent } from "@/content/id/landing.schema";
 import { siteConfig } from "@/config/site";
 
 const brand = siteConfig.name;
+const middleDot = "\u00b7";
 
 export const landingContent: LandingContent = {
   nav: {
@@ -29,7 +30,7 @@ export const landingContent: LandingContent = {
     privacyNote: "Videomu tidak pernah keluar dari perangkatmu.",
     scrollHint: "Gulir untuk lihat caranya",
     constellationLabel: "Konstelasi 21 titik tangan yang bergerak mengikuti kursor",
-    constellationMeta: "21 titik Â· 20 garis",
+    constellationMeta: `21 titik ${middleDot} 20 garis`,
     constellationKicker: "ABJAD JARI BISINDO",
     constellationPoses: [
       { id: "open", label: "Bentuk terbuka" },
@@ -84,6 +85,7 @@ export const landingContent: LandingContent = {
       dictionaryFront: "Sisi depan kartu kamus",
       dictionaryBack: "Contoh huruf abjad A sampai I",
       dictionaryFlip: "Balik kartu kamus",
+      openDictionary: "Buka kamus",
       textToSignDemo: "Contoh kata HALO dipecah menjadi huruf",
       openTextToSign: "Buka Teks ke Abjad Jari",
     },
@@ -132,6 +134,7 @@ export const landingContent: LandingContent = {
     pathLabel: "Pratinjau jalur belajar",
     steps: ["Kenali", "Latih", "Kuis"],
     referenceLetters: ["A", "B", "C"],
+    letterLinkAria: "Lihat huruf {letter} di kamus",
   },
   privacy: {
     eyebrow: "Privasi",
@@ -225,7 +228,7 @@ export const landingContent: LandingContent = {
     ],
     note: `${brand} mengenali abjad jari. Alat ini bukan pengganti juru bahasa isyarat.`,
     backToTop: "Kembali ke atas",
-    copyrightTemplate: `Â© {year} ${brand}. Dibuat oleh Andre Robert Silitonga.`,
+    copyrightTemplate: `\u00a9 {year} ${brand}. Dibuat oleh Andre Robert Silitonga.`,
   },
   og: {
     imageAlt: `${brand}: abjad jari BISINDO lewat kamera, langsung di browser`,

@@ -89,6 +89,7 @@ const landingContentSchema = z.object({
       dictionaryFront: z.string().trim().min(1),
       dictionaryBack: z.string().trim().min(1),
       dictionaryFlip: z.string().trim().min(1),
+      openDictionary: z.string().trim().min(1),
       textToSignDemo: z.string().trim().min(1),
       openTextToSign: z.string().trim().min(1),
     }),
@@ -114,6 +115,7 @@ const landingContentSchema = z.object({
     pathLabel: z.string().trim().min(1),
     steps: z.array(z.string().trim().min(1)).min(1),
     referenceLetters: z.array(z.string().trim().min(1)).min(1),
+    letterLinkAria: z.string().trim().min(1),
   }),
   privacy: z.object({
     eyebrow: z.string().trim().min(1),

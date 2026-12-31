@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { Reveal } from "@/components/motion/reveal";
 import { Badge } from "@/components/ui/badge";
 import { Container } from "@/components/ui/container";
 import { dictionaryContent } from "@/content/id/dictionary";
@@ -24,8 +25,12 @@ function LetterCard({ entry, learned }: { entry: LetterEntry; learned: boolean }
     <Link
       href={`/dictionary/${entry.slug}`}
       prefetch={false}
-      className="group relative flex flex-col overflow-hidden rounded-panel border-2 border-border bg-surface shadow-card transition-colors hover:border-signal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal"
+      className="group relative flex h-full flex-col overflow-hidden rounded-panel border-2 border-border bg-surface shadow-card transition-[transform,border-color,box-shadow] duration-300 ease-expo hover:-translate-y-1.5 hover:border-signal hover:shadow-lift focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal"
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-300 spotlight-glow group-hover:opacity-100"
+      />
       <div className="relative aspect-square w-full overflow-hidden bg-surface-2">
         {entry.status === "ready" ? (
           <Image
@@ -34,13 +39,17 @@ function LetterCard({ entry, learned }: { entry: LetterEntry; learned: boolean }
             fill
             unoptimized
             sizes="(min-width: 1024px) 240px, (min-width: 640px) 30vw, 45vw"
-            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            className="object-cover transition-transform duration-[420ms] ease-expo group-hover:translate-x-0.5 group-hover:scale-[1.06] group-hover:-rotate-1"
           />
         ) : (
-          <div className="flex size-full items-center justify-center font-display text-5xl font-extrabold text-fg-muted">
+          <div className="flex size-full items-center justify-center font-display text-5xl font-extrabold text-fg-muted transition-transform duration-[420ms] ease-expo group-hover:scale-[1.06]">
             {entry.letter}
           </div>
         )}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/45 via-ink/5 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        />
       </div>
 
       <div className="flex flex-1 flex-col gap-2 border-t border-border p-3">
@@ -101,13 +110,17 @@ export function DictionaryExplorer({ letters }: { letters: readonly LetterEntry[
   return (
     <Container className="pt-28 pb-20 md:pt-32">
       <header className="max-w-3xl">
-        <p className="font-mono text-label font-medium tracking-[0.14em] text-signal-text uppercase">
-          {COPY.page.eyebrow}
-        </p>
-        <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-fg md:text-6xl">
-          {COPY.page.title}
-        </h1>
-        <p className="mt-4 max-w-xl text-lg leading-relaxed text-fg-muted">{COPY.page.subtitle}</p>
+        <Reveal>
+          <p className="font-mono text-label font-medium tracking-[0.14em] text-fg-muted uppercase">
+            {COPY.page.eyebrow}
+          </p>
+          <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-fg md:text-6xl">
+            {COPY.page.title}
+          </h1>
+          <p className="mt-4 max-w-xl text-lg leading-relaxed text-fg-muted">
+            {COPY.page.subtitle}
+          </p>
+        </Reveal>
       </header>
 
       <div className="mt-8 flex flex-col gap-4 rounded-panel border border-border bg-surface p-4 shadow-card md:flex-row md:items-end md:justify-between md:p-5">
@@ -118,10 +131,10 @@ export function DictionaryExplorer({ letters }: { letters: readonly LetterEntry[
           >
             {COPY.search.label}
           </label>
-          <div className="relative mt-2">
+          <div className="group/search relative mt-2">
             <Search
               aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-muted"
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-muted transition-colors group-focus-within/search:text-signal"
             />
             <input
               id="dictionary-search"
@@ -130,7 +143,7 @@ export function DictionaryExplorer({ letters }: { letters: readonly LetterEntry[
               onChange={(event) => setQuery(event.target.value)}
               placeholder={COPY.search.placeholder}
               autoComplete="off"
-              className="min-h-12 w-full rounded-control border-2 border-border bg-surface-2 pr-11 pl-9 text-base text-fg placeholder:text-fg-muted focus-visible:border-signal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal"
+              className="min-h-12 w-full rounded-control border-2 border-border-strong bg-surface-2 pr-11 pl-9 text-base text-fg transition-[border-color,box-shadow,background-color] duration-200 placeholder:text-fg-muted hover:border-fg-muted focus-visible:border-signal focus-visible:bg-surface focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal"
             />
             {query.length > 0 ? (
               <button
@@ -155,8 +168,15 @@ export function DictionaryExplorer({ letters }: { letters: readonly LetterEntry[
           <div
             role="group"
             aria-labelledby="dictionary-filter-label"
-            className="mt-2 inline-flex rounded-control border-2 border-border bg-surface-2 p-1"
+            className="relative mt-2 grid w-full grid-cols-3 rounded-control border-2 border-border-strong bg-surface-2 p-1 md:w-auto"
           >
+            <span
+              aria-hidden="true"
+              style={{
+                transform: `translateX(${filterOptions.findIndex((option) => option.id === filter) * 100}%)`,
+              }}
+              className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-[0.6rem] bg-ink shadow-card transition-transform duration-300 ease-expo"
+            />
             {filterOptions.map((option) => (
               <button
                 key={option.id}
@@ -164,8 +184,8 @@ export function DictionaryExplorer({ letters }: { letters: readonly LetterEntry[
                 aria-pressed={filter === option.id}
                 onClick={() => setFilter(option.id)}
                 className={cn(
-                  "min-h-10 rounded-[0.6rem] px-3 text-sm font-semibold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal",
-                  filter === option.id ? "bg-ink text-on-ink" : "text-fg-muted hover:text-fg",
+                  "relative z-10 min-h-10 rounded-[0.6rem] px-2 text-xs font-semibold whitespace-nowrap transition-colors duration-200 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal sm:px-3 sm:text-sm",
+                  filter === option.id ? "text-on-ink" : "text-fg-muted hover:text-fg",
                 )}
               >
                 {option.label}
@@ -193,9 +213,11 @@ export function DictionaryExplorer({ letters }: { letters: readonly LetterEntry[
         </div>
       ) : (
         <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-          {filtered.map((entry) => (
+          {filtered.map((entry, index) => (
             <li key={entry.slug}>
-              <LetterCard entry={entry} learned={hydrated && learnedSet.has(entry.slug)} />
+              <Reveal delay={Math.min(index, 8) * 0.04} className="h-full">
+                <LetterCard entry={entry} learned={hydrated && learnedSet.has(entry.slug)} />
+              </Reveal>
             </li>
           ))}
         </ul>

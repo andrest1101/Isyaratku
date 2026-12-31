@@ -51,7 +51,7 @@ export function LessonPlayer({ letter, letters }: LessonPlayerProps) {
           <ArrowLeft aria-hidden="true" className="size-4" />
           {copy.backToPath}
         </Link>
-        <p className="mt-2 font-mono text-label tracking-[0.14em] text-signal-text uppercase">
+        <p className="mt-2 font-mono text-label tracking-[0.14em] text-fg-muted uppercase">
           {formatCopy(learnContent.path.unitNumber, { number: letter.unit })}
         </p>
         <h1 className="mt-1 flex items-center gap-3 font-display text-3xl font-extrabold tracking-tight text-fg md:text-5xl">

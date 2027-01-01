@@ -3,6 +3,7 @@
 import { LockKeyhole } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { Reveal } from "@/components/motion/reveal";
 import { cameraContent } from "@/content/id/camera";
 import { translatorContent } from "@/content/id/translator";
 import type { CameraState } from "@/features/camera/domain/camera-state";
@@ -309,7 +310,9 @@ export function TranslatorWorkspace() {
           : "mx-auto max-w-7xl px-gutter pt-28 pb-14 md:px-8 md:pt-36 md:pb-20",
       )}
     >
-      <header
+      <Reveal
+        as="header"
+        variant="slide-right"
         className={cn(
           "relative grid gap-5 border-b border-border md:grid-cols-[1fr_auto] md:items-end",
           fullscreen ? "sr-only" : "mb-8 pb-8",
@@ -329,7 +332,7 @@ export function TranslatorWorkspace() {
           <LockKeyhole aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success" />
           <span>{page.privacy}</span>
         </div>
-      </header>
+      </Reveal>
 
       {!fullscreen ? (
         <div className="mb-6">

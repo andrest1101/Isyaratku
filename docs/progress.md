@@ -1304,7 +1304,7 @@ belum tersedia sampai data, tinjauan label, dan evaluasi yang layak tersedia.
 - Alamat kontak resmi untuk `/privacy`.
 - Dataset multi-sesi untuk signer `pilot-01` (3-5 sesi), dataset multi-signer terpisah,
   model produksi, tuning threshold berbasis evaluasi, uji perangkat nyata/Lighthouse
-  setelah deploy, PWA/offline penuh (Batch 10), dan Batch 9 (Polish).
+  setelah deploy, dan PWA/offline penuh (Batch 10).
 - Folder referensi `public/signs/bisindo/bisindo_content/` (~42 MB) sebaiknya tidak
   di-commit ke repo; simpan di luar repo atau tambahkan ke `.gitignore`.
 
@@ -1363,6 +1363,55 @@ belum tersedia sampai data, tinjauan label, dan evaluasi yang layak tersedia.
 - **Perbaikan kecil:** selector alert E2E percakapan memakai `getByText`; uji axe menunggu
   900 ms setelah `goto` agar animasi masuk selesai; `.gitkeep` di direktori yang kini
   berisi kode dihapus.
+- **Polish UI/UX lanjutan:** tema gelap memakai charcoal netral; token border/elevation dan
+  transisi tema ditambahkan dengan fallback tanpa View Transitions. Kartu fitur/CTA memakai
+  tilt terbatas untuk pointer desktop; Reveal, marquee, dan kurva jalur belajar menghormati
+  reduced-motion, sementara dekorasi berhenti saat kamera aktif. Beranda, kamus, halaman
+  `/guide`, `/about`, `/privacy`, pengaturan, dan kartu belajar dipoles tanpa menambah
+  konten isyarat atau statistik baru. Tile A-Z di landing menaut ke detail kamus; chip XP
+  dibuat lebih ringkas; teks eyebrow sekunder memakai warna muted.
+- **Hydration:** seluruh cabang render reduced-motion memakai
+  `usePrefersReducedMotion` dengan server snapshot stabil, bukan nilai awal browser-only
+  dari `motion/useReducedMotion`. Perubahan ini menghilangkan React #418 pada Lighthouse;
+  tahun footer tetap diserialisasi sebagai nilai stabil.
+- **Jalur belajar:** ikon ceklis/gembok `LetterTile` menempati baris indikator tersendiri,
+  tidak lagi menutupi huruf. Garis penghubung desktop dan mobile menjadi kontinu dengan
+  kurva Bezier bergelombang yang tangent-nya sambung halus, menghubungkan tepi unit 01 ke
+  unit 08 tanpa melintas isi kartu. Latar kartu unit yang belum tersedia dibuat opak agar
+  garis tidak tampak menembus unit 07; tes UI mengunci tata letak indikator tile.
+- **Polish UI/UX putaran kedua (1 Januari 2027):** konten kritikal tidak lagi bergantung
+  pada `opacity: 0` + `whileInView` sehingga tidak ada bagian kosong sebelum animasi
+  terpicu. Bento "Satu alat, banyak jalan." diseimbangkan (kartu Translator setinggi dua
+  kartu kanan; baris bawah tiga kartu sama tinggi) dan diisi demo kamera/konstelasi.
+  Marquee A-Z tetap berjalan saat pointer di atasnya, punya variasi bob per tile, dan
+  tombol jeda/putar aksesibel (label di `src/content/id/landing.ts` + schema Zod). Kartu
+  ABC Learn Preview menjadi fan stack tanpa parallax yang saling menutupi, dengan siklus
+  aktif A-B-C yang berhenti di luar viewport dan menghormati reduced-motion. Jalur belajar
+  memakai gelombang ganda berdekorasi (garis utama, garis putus-putus, ruas signal yang
+  digambar, titik mutiara, ornamen ujung) dengan `vector-effect="non-scaling-stroke"` dan
+  rel seluler di sisi kiri. `/translator` diberi padding atas untuk header fixed, susunan
+  panggung 7/12 + panel hasil 5/12 yang setara tinggi di desktop, notice model kontekstual,
+  control deck pengaturan tiga kolom, dan toolbar hasil yang rapi di mobile. Transisi
+  antar-halaman ringan ditambahkan lewat `src/app/template.tsx`, judul hero memakai
+  entrance bertahap, dan hook reduced-motion kini juga membaca `data-reduce-motion`.
+- **Polish UI/UX putaran ketiga (1 Januari 2027):** tata letak bento dibuat deterministik
+  agar kartu "Belajar bertahap" dan "Privasi dulu" tidak lagi berdempetan; kartu "Pengenal
+  abjad jari" memakai foto huruf asli H/A/L/O dari `src/content/id/letters.ts` dengan
+  crossfade dan sorotan huruf aktif yang sinkron (siklus hanya saat terlihat dan menghormati
+  reduced-motion). Transisi tema memakai circular reveal View Transitions melalui
+  `applyThemeChange` (`src/lib/theme/theme-transition.ts`, 5 tes) dengan fallback transisi
+  warna CSS 420 ms, origin dari tombol/tengah viewport, serta menghormati reduced-motion dan
+  `data-reduce-motion`. Navigasi header tetap 5 tautan dengan dropdown desktop (hover, klik,
+  keyboard, Escape, klik luar) untuk grup Belajar (6 halaman) dan Lainnya (3 halaman termasuk
+  `/settings`), plus sheet mobile berisi seluruh rute dan indikator aktif. Marquee A-Z miring
+  kini CSS murni (`marquee-slide`, dua salinan grup, `translate3d` ke -50%) tanpa tombol
+  jeda/putar, dengan bob per tile dan hover scale/rotate; gerak berhenti otomatis pada
+  reduced-motion dan `data-camera-active`. `/settings` dirapikan menjadi dua kolom dengan
+  pemilih tema bergambar pratinjau; padding bawah kartu "Kamus abjad" diperbaiki agar judul,
+  deskripsi, dan baris tombol tidak bertumpuk (celah 5 px pada 390-1440 px); aksen garis
+  judul section dan float halus di CTA akhir ditambahkan. Catatan: 404
+  `/models/bisindo/classifier/meta.json` pada `/translator` adalah perilaku jujur state
+  "Model produksi belum tersedia" (bukan regresi); halaman lain tidak memicu permintaan itu.
 
 ### 16.3 Asumsi dan keputusan
 
@@ -1376,11 +1425,15 @@ belum tersedia sampai data, tinjauan label, dan evaluasi yang layak tersedia.
   dipersistensi.
 - **F14:** cache hanya same-origin GET; navigasi offline memakai fallback cache atau
   halaman `/` yang tersimpan; belum ada uji perangkat nyata/offline penuh.
-- **Lighthouse:** pengukuran lokal sempat bervariasi (Performance 0.74-1.00; TBT 0-689
-  ms) ketika proses lain di mesin ikut berjalan. Pada run akhir tanpa kontensi (3 run
-  bersih, median): Performance 1/1/1, Accessibility 1, Best Practices 0.96, SEO 1,
-  LCP 250-254 ms, FCP 250-254 ms, CLS 0, TBT 0, total transfer 449-456 KiB. Konfigurasi
-  memakai 3 run + median agar CI tidak flaky; ambang PRD tidak diturunkan.
+- **Lighthouse:** setelah fix hydration, Best Practices 0.96 dan React #418 tidak muncul.
+  Retest sesudah polish jalur belajar (31 Desember 2026) sempat bervariasi/rendah pada
+  Performance: dua set run mendapat median 0.73 dan 0.74 (LCP 1.0 s, FCP 0.3 s, CLS 0,
+  TBT 570-710 ms). Retest setelah polish putaran kedua (1 Januari 2027, Chrome headless
+  lokal, desktop, 3 run median) memberi Performance 0.99 pada ketiga run, Accessibility 1,
+  Best Practices 0.96, SEO 1, LCP ~0.9 s, FCP ~0.25 s, CLS 0, TBT 0 ms; assertion lulus.
+  Angka ini berasal dari server lokal dan bukan pengganti uji perangkat nyata atau
+  Lighthouse production setelah deploy. Konfigurasi tetap 3 run + median dan ambang tidak
+  diturunkan.
 - **Anggaran JS awal < 150 KB gzip belum tercapai:** transfer skrip landing pada run akhir
   sekitar 312-319 KiB (17 request). Ini gap yang jujur dilaporkan; optimasi lanjutan
   diperlukan.
@@ -1398,10 +1451,10 @@ belum tersedia sampai data, tinjauan label, dan evaluasi yang layak tersedia.
 | `pnpm format:check` | Lulus |
 | `pnpm lint` | Lulus |
 | `pnpm typecheck` | Lulus |
-| `pnpm test` | **219/219 lulus** dalam 40 file |
+| `pnpm test` | **227/227 lulus** dalam 41 file (termasuk 5 tes transisi tema, tes marquee tanpa tombol jeda, dan tes navigasi berdropdown) |
 | `pnpm build` | Lulus |
 | `pnpm e2e` | **16/16 lulus** (termasuk 5 tes Batch 9-10 dan axe 6 halaman) |
-| `pnpm lighthouse` | Lulus: median Performance 1, Accessibility 1, Best Practices 0.96, SEO 1; LCP 250-254 ms; CLS 0; TBT 0 |
+| `pnpm lighthouse` | Lulus assertion setelah polish putaran ketiga (1 Januari 2027): median Performance 0.99 (3 run: 0.99/0.99/0.99), Accessibility 1, Best Practices 0.96, SEO 1; LCP ~0.93 s, FCP ~0.25 s, CLS 0, TBT 0-16 ms (lokal, desktop). Catatan: run pertama saat dev server audit masih berjalan sempat memberi median 0.74 (TBT 601-697 ms, long task "Unattributable"); pengulangan setelah dev server dihentikan stabil 0.99 pada ketiga run |
 | Guardrail `any`, hex di `src/components`/`src/features`, `console.log`, TODO/FIXME | 0 temuan |
 
 ### 16.5 Masih terbuka

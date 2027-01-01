@@ -20,10 +20,24 @@ const faqSchema = z.object({
   answer: z.string().trim().min(1),
 });
 
+const navLinkEntrySchema = z.object({
+  id: z.string().trim().min(1),
+  label: z.string().trim().min(1),
+  href: z.string().trim().min(1),
+});
+
+const navMenuEntrySchema = z.object({
+  id: z.string().trim().min(1),
+  label: z.string().trim().min(1),
+  items: z.array(linkSchema).min(1),
+});
+
+const navEntrySchema = z.union([navLinkEntrySchema, navMenuEntrySchema]);
+
 const landingContentSchema = z.object({
   nav: z.object({
     ariaLabel: z.string().trim().min(1),
-    links: z.array(linkSchema).min(1),
+    entries: z.array(navEntrySchema).min(1),
     cta: ctaSchema,
     menuLabel: z.string().trim().min(1),
     menuTitle: z.string().trim().min(1),

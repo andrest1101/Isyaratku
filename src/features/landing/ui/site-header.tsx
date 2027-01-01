@@ -21,6 +21,7 @@ import { siteConfig } from "@/config/site";
 import { landingContent } from "@/content/id/landing";
 import { isActiveNavHref } from "@/features/landing/domain/landing";
 import { MagneticLink } from "@/features/landing/ui/magnetic-link";
+import { SiteNav } from "@/features/landing/ui/site-nav";
 import { usePrefersReducedMotion } from "@/lib/a11y/use-prefers-reduced-motion";
 import { motionTokens } from "@/lib/motion/tokens";
 import { cn } from "@/lib/utils";
@@ -37,6 +38,7 @@ export function SiteHeader() {
   const [hidden, setHidden] = useState(false);
   const [elevated, setElevated] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [navMenuOpen, setNavMenuOpen] = useState(false);
   const lastScrollRef = useRef(0);
   const { scrollY } = useScroll();
 
@@ -45,7 +47,7 @@ export function SiteHeader() {
     lastScrollRef.current = latest;
     setElevated(latest > ELEVATE_AFTER);
 
-    if (reducedMotion || menuOpen || latest < HIDE_AFTER) {
+    if (reducedMotion || menuOpen || navMenuOpen || latest < HIDE_AFTER) {
       setHidden(false);
       return;
     }
@@ -87,33 +89,7 @@ export function SiteHeader() {
           <span>{siteConfig.name}</span>
         </Link>
 
-        <nav aria-label={content.ariaLabel} className="hidden items-center gap-0.5 lg:flex">
-          {content.links.map((link) => {
-            const active = isActiveNavHref(pathname, link.href);
-
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                prefetch={false}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "relative flex min-h-12 items-center rounded-control px-3 text-sm font-medium transition-colors",
-                  active ? "text-fg" : "text-fg-muted hover:text-fg",
-                )}
-              >
-                {link.label}
-                {active ? (
-                  <motion.span
-                    layoutId="nav-active-indicator"
-                    transition={{ duration: 0.3, ease: motionTokens.ease }}
-                    className="absolute inset-x-3 bottom-0 h-0.5 rounded-pill bg-signal"
-                  />
-                ) : null}
-              </Link>
-            );
-          })}
-        </nav>
+        <SiteNav pathname={pathname} onMenuOpenChange={setNavMenuOpen} />
 
         <div className="flex items-center gap-2">
           <div className="hidden items-center gap-2 lg:flex">
@@ -139,26 +115,59 @@ export function SiteHeader() {
                 <SheetDescription>{content.menuDescription}</SheetDescription>
               </SheetHeader>
 
-              <nav aria-label={content.mobileAriaLabel} className="flex flex-col gap-1">
-                {content.links.map((link) => {
-                  const active = isActiveNavHref(pathname, link.href);
+              <nav aria-label={content.mobileAriaLabel} className="flex flex-col gap-5">
+                {content.entries.map((entry) => {
+                  if (!("items" in entry)) {
+                    const active = isActiveNavHref(pathname, entry.href);
+
+                    return (
+                      <SheetClose asChild key={entry.id}>
+                        <Link
+                          href={entry.href}
+                          prefetch={false}
+                          aria-current={active ? "page" : undefined}
+                          className={cn(
+                            "flex min-h-12 items-center justify-between rounded-control border-2 px-4 text-base font-medium",
+                            active
+                              ? "border-signal bg-surface-2 text-fg"
+                              : "border-transparent text-fg-muted hover:border-border hover:text-fg",
+                          )}
+                        >
+                          {entry.label}
+                        </Link>
+                      </SheetClose>
+                    );
+                  }
 
                   return (
-                    <SheetClose asChild key={link.href}>
-                      <Link
-                        href={link.href}
-                        prefetch={false}
-                        aria-current={active ? "page" : undefined}
-                        className={cn(
-                          "flex min-h-12 items-center justify-between rounded-control border-2 px-4 text-base font-medium",
-                          active
-                            ? "border-signal bg-surface-2 text-fg"
-                            : "border-transparent text-fg-muted hover:border-border hover:text-fg",
-                        )}
-                      >
-                        {link.label}
-                      </Link>
-                    </SheetClose>
+                    <div key={entry.id} className="flex flex-col gap-1.5">
+                      <p className="px-1 font-mono text-label font-medium tracking-[0.14em] text-fg-muted uppercase">
+                        {entry.label}
+                      </p>
+                      <div className="flex flex-col gap-1">
+                        {entry.items.map((item) => {
+                          const active = isActiveNavHref(pathname, item.href);
+
+                          return (
+                            <SheetClose asChild key={item.href}>
+                              <Link
+                                href={item.href}
+                                prefetch={false}
+                                aria-current={active ? "page" : undefined}
+                                className={cn(
+                                  "flex min-h-12 items-center justify-between rounded-control border-2 px-4 text-base font-medium",
+                                  active
+                                    ? "border-signal bg-surface-2 text-fg"
+                                    : "border-transparent text-fg-muted hover:border-border hover:text-fg",
+                                )}
+                              >
+                                {item.label}
+                              </Link>
+                            </SheetClose>
+                          );
+                        })}
+                      </div>
+                    </div>
                   );
                 })}
               </nav>

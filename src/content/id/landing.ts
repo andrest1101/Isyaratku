@@ -7,12 +7,31 @@ const middleDot = "\u00b7";
 export const landingContent: LandingContent = {
   nav: {
     ariaLabel: "Navigasi utama",
-    links: [
-      { href: "/", label: "Beranda" },
-      { href: "/translator", label: "Terjemahkan" },
-      { href: "/learn", label: "Belajar" },
-      { href: "/dictionary", label: "Kamus" },
-      { href: "/emergency", label: "Darurat" },
+    entries: [
+      { id: "home", label: "Beranda", href: "/" },
+      { id: "translator", label: "Terjemahkan", href: "/translator" },
+      {
+        id: "learn",
+        label: "Belajar",
+        items: [
+          { href: "/learn", label: "Jalur Belajar" },
+          { href: "/dictionary", label: "Kamus Abjad" },
+          { href: "/text-to-sign", label: "Teks ke Isyarat" },
+          { href: "/game", label: "Game Kuis" },
+          { href: "/conversation", label: "Percakapan" },
+          { href: "/guide", label: "Panduan" },
+        ],
+      },
+      { id: "emergency", label: "Darurat", href: "/emergency" },
+      {
+        id: "more",
+        label: "Lainnya",
+        items: [
+          { href: "/about", label: "Tentang" },
+          { href: "/privacy", label: "Privasi" },
+          { href: "/settings", label: "Pengaturan" },
+        ],
+      },
     ],
     cta: { href: "/translator", label: "Mulai Terjemahkan" },
     menuLabel: "Buka menu",
@@ -225,6 +244,7 @@ export const landingContent: LandingContent = {
       { href: "/guide", label: "Panduan" },
       { href: "/about", label: "Tentang" },
       { href: "/privacy", label: "Privasi" },
+      { href: "/settings", label: "Pengaturan" },
     ],
     note: `${brand} mengenali abjad jari. Alat ini bukan pengganti juru bahasa isyarat.`,
     backToTop: "Kembali ke atas",

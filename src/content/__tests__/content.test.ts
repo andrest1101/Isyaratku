@@ -129,8 +129,11 @@ describe("landing content", () => {
   });
 
   it("only points to internal routes and keeps every href rooted", () => {
+    const navHrefs = landingContent.nav.entries.flatMap((entry) =>
+      "items" in entry ? entry.items.map((item) => item.href) : [entry.href],
+    );
     const hrefs = [
-      ...landingContent.nav.links.map((link) => link.href),
+      ...navHrefs,
       landingContent.nav.cta.href,
       landingContent.hero.primaryCta.href,
       landingContent.hero.secondaryCta.href,

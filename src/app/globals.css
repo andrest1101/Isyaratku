@@ -199,16 +199,18 @@
 }
 
 html.theme-transition,
+html.theme-transition body,
 html.theme-transition *,
 html.theme-transition *::before,
 html.theme-transition *::after {
   transition:
-    background-color 300ms var(--ease-expo),
-    border-color 300ms var(--ease-expo),
-    color 300ms var(--ease-expo),
-    fill 300ms var(--ease-expo),
-    stroke 300ms var(--ease-expo),
-    box-shadow 300ms var(--ease-expo) !important;
+    background-color 420ms var(--ease-expo),
+    border-color 420ms var(--ease-expo),
+    color 420ms var(--ease-expo),
+    fill 420ms var(--ease-expo),
+    stroke 420ms var(--ease-expo),
+    outline-color 420ms var(--ease-expo),
+    box-shadow 420ms var(--ease-expo) !important;
   transition-delay: 0s !important;
 }
 
@@ -226,6 +228,92 @@ html.theme-transition *::after {
 
 @utility animate-decorative-pulse {
   animation: decorative-pulse 2.4s var(--ease-expo) infinite;
+}
+
+@keyframes letter-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(0.8deg);
+  }
+}
+
+@utility animate-letter-bob {
+  animation: letter-bob 2.8s var(--ease-expo) infinite;
+}
+
+@keyframes marquee-slide {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  animation: marquee-slide var(--marquee-duration, 42s) linear infinite;
+  will-change: transform;
+}
+
+.marquee-track[data-marquee-direction="right"] {
+  animation-direction: reverse;
+}
+
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.page-enter {
+  animation: page-fade 300ms var(--ease-expo) both;
+}
+
+@keyframes line-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.section-accent {
+  animation: line-in 640ms var(--ease-expo) both;
+  transform-origin: left center;
+}
+
+@keyframes gentle-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(1.2deg);
+  }
+}
+
+@utility animate-gentle-float {
+  animation: gentle-float 5.6s var(--ease-expo) infinite;
+}
+
+@keyframes path-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.progress-path-draw {
+  animation: path-fade 560ms var(--ease-expo) both;
 }
 
 @keyframes accordion-down {
@@ -271,6 +359,11 @@ html[data-camera-active="true"] [data-decorative="true"] * {
   html.theme-transition *::after {
     transition-duration: 0.01ms !important;
   }
+
+  .marquee-track {
+    animation: none !important;
+    transform: none !important;
+  }
 }
 
 @media (prefers-contrast: more) {
@@ -311,6 +404,11 @@ html[data-reduce-motion="true"] *::after {
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
+}
+
+html[data-reduce-motion="true"] .marquee-track {
+  animation: none !important;
+  transform: none !important;
 }
 
 /* Ukuran teks hasil translator sesuai Pengaturan (Normal/Besar/Sangat besar). */

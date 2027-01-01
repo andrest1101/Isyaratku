@@ -102,7 +102,7 @@ export function Card({ mode = "static", className, children }: CardProps) {
           className="pointer-events-none absolute top-0 left-0 size-[30rem] rounded-pill spotlight-glow"
         />
       ) : null}
-      <div className="relative z-10">{children}</div>
+      <div className="relative z-10 flex h-full min-h-0 flex-col">{children}</div>
     </motion.div>
   );
 }

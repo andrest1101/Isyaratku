@@ -34,11 +34,15 @@ export function SectionHeading({
       {eyebrow ? (
         <p
           className={cn(
-            "flex items-center gap-3 font-mono text-label font-medium text-signal-text uppercase",
+            "flex items-center gap-3 font-mono text-label font-medium text-fg-muted uppercase",
             centered && "justify-center",
           )}
         >
-          <span aria-hidden="true" className="h-px w-8 bg-signal" />
+          <span
+            aria-hidden="true"
+            data-decorative="true"
+            className="section-accent h-0.5 w-8 rounded-pill bg-signal"
+          />
           {eyebrow}
         </p>
       ) : null}

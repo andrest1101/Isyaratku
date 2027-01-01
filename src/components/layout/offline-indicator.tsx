@@ -1,10 +1,11 @@
 "use client";
 
 import { WifiOff } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { useSyncExternalStore } from "react";
 
 import { commonContent } from "@/content/id/common";
+import { usePrefersReducedMotion } from "@/lib/a11y/use-prefers-reduced-motion";
 import { motionTokens } from "@/lib/motion/tokens";
 
 function subscribeOnline(callback: () => void): () => void {
@@ -30,7 +31,7 @@ function getServerOnlineSnapshot(): boolean {
  */
 export function OfflineIndicator() {
   const online = useSyncExternalStore(subscribeOnline, getOnlineSnapshot, getServerOnlineSnapshot);
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
 
   if (online) {
     return null;

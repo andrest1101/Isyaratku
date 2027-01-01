@@ -8,7 +8,7 @@ export const buttonVariants = cva(
         primary:
           "border-ink bg-signal text-on-signal shadow-hard active:translate-x-1 active:translate-y-1 active:shadow-none",
         secondary:
-          "border-border bg-transparent text-fg hover:border-signal hover:bg-surface-2 active:translate-y-0.5",
+          "border-border-strong bg-transparent text-fg transition-colors hover:border-signal hover:bg-surface-2 active:translate-y-0.5",
         ghost: "border-transparent bg-transparent text-fg hover:bg-surface-2 active:opacity-80",
       },
       size: {

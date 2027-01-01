@@ -18,7 +18,7 @@ describe("Button", () => {
     expect(primary).toHaveClass("min-h-12", "bg-signal", "shadow-hard");
 
     rerender(<Button variant="secondary">Belajar</Button>);
-    expect(screen.getByRole("button", { name: "Belajar" })).toHaveClass("border-border");
+    expect(screen.getByRole("button", { name: "Belajar" })).toHaveClass("border-border-strong");
 
     rerender(<Button variant="ghost">Lihat</Button>);
     expect(screen.getByRole("button", { name: "Lihat" })).toHaveClass("border-transparent");
@@ -91,10 +91,14 @@ describe("LetterTile", () => {
     rerender(<LetterTile letter="A" status="learned" ariaLabel="A, sudah dipelajari" />);
     expect(screen.getByRole("img", { name: "A, sudah dipelajari" })).toBeInTheDocument();
     expect(container.querySelectorAll("svg")).toHaveLength(1);
+    expect(container.querySelector(".absolute.top-2.right-2")).toBeNull();
+    expect(container.querySelector("svg")?.parentElement?.parentElement).toHaveClass("h-4");
 
     rerender(<LetterTile letter="A" status="locked" ariaLabel="A, terkunci" />);
     expect(screen.getByRole("img", { name: "A, terkunci" })).toHaveClass("opacity-60");
     expect(container.querySelectorAll("svg")).toHaveLength(1);
+    expect(container.querySelector(".absolute.top-2.right-2")).toBeNull();
+    expect(container.querySelector("svg")?.parentElement?.parentElement).toHaveClass("h-4");
   });
 
   it("marks the active tile with a signal bar", () => {

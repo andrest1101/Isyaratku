@@ -98,8 +98,8 @@ export function Reveal({
     <motion.div
       data-reveal={variant}
       className={className}
-      initial={variant === "scale" ? { opacity: 0, scale: 0.94 } : { opacity: 0, y: 28 }}
-      whileInView={variant === "scale" ? { opacity: 1, scale: 1 } : { opacity: 1, y: 0 }}
+      initial={variant === "scale" ? { scale: 0.96 } : { y: 24 }}
+      whileInView={variant === "scale" ? { scale: 1 } : { y: 0 }}
       viewport={viewport}
       transition={{
         duration: duration ?? motionTokens.duration.normal,

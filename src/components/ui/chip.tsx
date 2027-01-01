@@ -19,7 +19,7 @@ export function Chip({ selected = false, icon: Icon, className, children, ...pro
         "inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill border-2 px-4 text-sm font-medium text-fg disabled:pointer-events-none disabled:opacity-50",
         selected
           ? "border-signal bg-surface shadow-[inset_0_0_0_1px_var(--signal)]"
-          : "border-border bg-surface-2 text-fg-muted hover:border-fg-muted hover:text-fg",
+          : "border-border-strong bg-surface-2 text-fg-muted hover:border-fg-muted hover:text-fg",
         className,
       )}
       {...props}

@@ -24,7 +24,7 @@ function AccordionTrigger({
     <AccordionPrimitive.Header className="flex">
       <AccordionPrimitive.Trigger
         className={cn(
-          "group flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 py-4 text-left font-sans text-base font-semibold text-fg hover:text-link",
+          "group flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 rounded-control py-4 text-left font-sans text-base font-semibold text-fg transition-colors hover:text-link",
           className,
         )}
         {...props}

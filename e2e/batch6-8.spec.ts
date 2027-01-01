@@ -51,7 +51,7 @@ test("emergency card stores a custom phrase across reloads and flips the reader"
 
   await expect(page.getByRole("heading", { level: 1, name: "Kartu Darurat" })).toBeVisible();
   await expect(page.getByText("112", { exact: true })).toBeVisible();
-  await expect(page.getByText("Saya Teman Tuli. Saya tidak bisa mendengar.")).toBeVisible();
+  await expect(page.getByText("Saya Tuli. Saya tidak bisa mendengar.")).toBeVisible();
 
   const input = page.getByLabel("Tulis frasamu");
   await expect(input).toBeEnabled();

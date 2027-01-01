@@ -45,7 +45,9 @@ export function FinalCta() {
             className="pointer-events-none absolute -top-16 -left-14 w-72 opacity-[0.16] md:-left-10 md:w-96"
           >
             <div className="rotate-[-14deg]">
-              <HandConstellation pose="open" tone="signal" />
+              <div className="animate-gentle-float">
+                <HandConstellation pose="open" tone="signal" />
+              </div>
             </div>
           </motion.div>
 
@@ -56,7 +58,9 @@ export function FinalCta() {
             className="pointer-events-none absolute -right-14 -bottom-16 w-72 opacity-[0.14] md:-right-8 md:w-96"
           >
             <div className="rotate-[16deg]">
-              <HandConstellation pose="point" tone="signal" />
+              <div className="animate-gentle-float" style={{ animationDelay: "-2.8s" }}>
+                <HandConstellation pose="point" tone="signal" />
+              </div>
             </div>
           </motion.div>
 

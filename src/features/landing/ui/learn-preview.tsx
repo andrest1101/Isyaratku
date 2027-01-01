@@ -1,9 +1,9 @@
 "use client";
 
 import { BookOpen, ClipboardCheck, Clock, Hand, Sparkles, type LucideIcon } from "lucide-react";
-import { motion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import { motion, useInView } from "motion/react";
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Reveal } from "@/components/motion/reveal";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +16,6 @@ import { MagneticLink } from "@/features/landing/ui/magnetic-link";
 import { usePrefersReducedMotion } from "@/lib/a11y/use-prefers-reduced-motion";
 import { formatCopy } from "@/lib/format";
 import { motionTokens } from "@/lib/motion/tokens";
-import { cn } from "@/lib/utils";
 
 const content = landingContent.learnPreview;
 const PATH = "M 40 150 C 120 150 120 100 190 100 S 280 52 350 52";
@@ -26,71 +25,73 @@ const NODE_POSITIONS = [
   { left: "87.5%", top: "26%" },
 ] as const;
 const NODE_ICONS: LucideIcon[] = [BookOpen, Hand, ClipboardCheck];
+const FAN_ROTATIONS = [-7, 0, 7] as const;
+const FAN_OFFSETS = [6, 0, 6] as const;
+const LETTER_CYCLE_MS = 2100;
 
 function StackedLetter({
   letter,
   index,
-  offset,
+  activeIndex,
   reduced,
 }: {
   letter: string;
   index: number;
-  offset: MotionValue<number>;
+  activeIndex: number;
   reduced: boolean;
 }) {
+  const isActive = index === activeIndex;
+  const isLearned = index < activeIndex;
+  const baseRotation = FAN_ROTATIONS[index] ?? 0;
+  const baseOffset = FAN_OFFSETS[index] ?? 0;
+  const status = isActive ? "active" : isLearned ? "learned" : "default";
+
   return (
-    <motion.div style={{ y: reduced ? undefined : offset }} className="w-20 shrink-0 md:w-24">
+    <motion.div
+      initial={reduced ? false : { y: baseOffset + 18, rotate: baseRotation * 0.4 }}
+      animate={{
+        y: isActive ? baseOffset - 10 : baseOffset,
+        rotate: isActive ? baseRotation - 1.5 : baseRotation,
+        scale: isActive ? 1.04 : 1,
+      }}
+      transition={
+        reduced ? { duration: 0 } : { type: "spring", stiffness: 190, damping: 20, mass: 0.75 }
+      }
+      className="relative w-20 shrink-0 md:w-24"
+    >
       <Link
         href={`/dictionary/${letter.toLowerCase()}`}
         prefetch={false}
         aria-label={formatCopy(content.letterLinkAria, { letter })}
-        style={{ transitionDelay: `${index * 45}ms` }}
-        className={cn(
-          "block rounded-card transition-transform duration-300 ease-expo group-hover/letters:-translate-y-2 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-signal",
-          index === 0 && "-rotate-6",
-          index === 1 && "-translate-y-2 rotate-1",
-          index === 2 && "rotate-6",
-        )}
+        className="block rounded-card transition-transform duration-300 ease-expo group-hover/letters:-translate-y-2 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-signal"
       >
-        <LetterTile
-          letter={letter}
-          status={index === 0 ? "learned" : index === 1 ? "active" : "default"}
-          size="md"
-        />
+        <LetterTile letter={letter} status={status} size="md" />
       </Link>
     </motion.div>
   );
 }
 
 export function LearnPreview() {
-  const sectionRef = useRef<HTMLElement>(null);
   const reduced = usePrefersReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
-  const parallaxA = useSpring(
-    useTransform(scrollYProgress, [0, 1], [22, -22]),
-    motionTokens.spring.smooth,
-  );
-  const parallaxB = useSpring(
-    useTransform(scrollYProgress, [0, 1], [8, -8]),
-    motionTokens.spring.smooth,
-  );
-  const parallaxC = useSpring(
-    useTransform(scrollYProgress, [0, 1], [-18, 18]),
-    motionTokens.spring.smooth,
-  );
-  const offsets = [parallaxA, parallaxB, parallaxC];
+  const stackRef = useRef<HTMLDivElement>(null);
+  const stackInView = useInView(stackRef, { amount: 0.3 });
+  const [activeIndex, setActiveIndex] = useState(1);
   const letters = content.referenceLetters.slice(0, 3);
 
+  useEffect(() => {
+    if (reduced || !stackInView) {
+      return;
+    }
+
+    const id = window.setInterval(() => {
+      setActiveIndex((current) => (current + 1) % letters.length);
+    }, LETTER_CYCLE_MS);
+
+    return () => window.clearInterval(id);
+  }, [letters.length, reduced, stackInView]);
+
   return (
-    <section
-      ref={sectionRef}
-      id="belajar"
-      aria-labelledby="belajar-title"
-      className="relative py-20 md:py-28"
-    >
+    <section id="belajar" aria-labelledby="belajar-title" className="relative py-20 md:py-28">
       <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
         <Reveal>
           <SectionHeading
@@ -159,8 +160,8 @@ export function LearnPreview() {
                     strokeLinecap="round"
                     pathLength={1}
                     className="stroke-signal"
-                    initial={{ pathLength: 0 }}
-                    whileInView={{ pathLength: 1 }}
+                    initial={reduced ? false : { pathLength: 0 }}
+                    whileInView={reduced ? undefined : { pathLength: 1 }}
                     viewport={{ once: true, amount: 0.4 }}
                     transition={{ duration: 1.3, ease: motionTokens.ease }}
                   />
@@ -177,8 +178,8 @@ export function LearnPreview() {
                       className="absolute -translate-x-1/2 -translate-y-1/2"
                     >
                       <motion.div
-                        initial={{ opacity: 0, scale: 0.6 }}
-                        whileInView={{ opacity: 1, scale: 1 }}
+                        initial={reduced ? false : { scale: 0.72 }}
+                        whileInView={reduced ? undefined : { scale: 1 }}
                         viewport={{ once: true, amount: 0.4 }}
                         transition={{
                           duration: 0.45,
@@ -199,18 +200,21 @@ export function LearnPreview() {
                 })}
               </div>
 
-              <div className="mt-6 flex flex-wrap items-end justify-between gap-5 border-t border-border pt-4">
-                <Badge tone="neutral" icon={Clock}>
+              <div className="mt-6 flex flex-wrap items-end justify-between gap-x-5 gap-y-6 border-t border-border pt-5">
+                <Badge tone="neutral" icon={Clock} className="mb-1">
                   {content.assetNote}
                 </Badge>
 
-                <div className="group/letters flex items-end">
+                <div
+                  ref={stackRef}
+                  className="group/letters -mr-1 ml-auto flex items-end -space-x-4 pr-3 pb-1 pl-5"
+                >
                   {letters.map((letter, index) => (
                     <StackedLetter
                       key={letter}
                       letter={letter}
                       index={index}
-                      offset={offsets[index] ?? parallaxA}
+                      activeIndex={reduced ? 1 : activeIndex}
                       reduced={reduced}
                     />
                   ))}

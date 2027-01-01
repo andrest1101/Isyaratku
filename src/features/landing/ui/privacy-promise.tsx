@@ -147,8 +147,8 @@ export function PrivacyPromise() {
 
           <div className="absolute inset-x-0 -bottom-5 flex justify-center">
             <motion.div
-              initial={{ opacity: 0, scale: 0.6, y: 8 }}
-              whileInView={{ opacity: 1, scale: 1, y: 0 }}
+              initial={{ scale: 0.85, y: 8 }}
+              whileInView={{ scale: 1, y: 0 }}
               viewport={{ once: true, amount: 0.5 }}
               transition={{ type: "spring", stiffness: 220, damping: 16, delay: 0.55 }}
               className="inline-flex min-h-10 items-center gap-2 rounded-pill border-2 border-ink bg-signal px-4 py-2 text-sm font-semibold text-on-signal shadow-hard"

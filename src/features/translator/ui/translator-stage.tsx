@@ -84,7 +84,13 @@ export function TranslatorStage({
   const actions = translatorContent.actions;
 
   return (
-    <div className="min-w-0">
+    <div
+      className={
+        fullscreen
+          ? "min-w-0"
+          : "min-w-0 rounded-panel border border-border bg-surface p-3 shadow-card md:p-4"
+      }
+    >
       <CameraFrame handDetected={handCount > 0}>
         <div
           className={
@@ -126,7 +132,13 @@ export function TranslatorStage({
         </div>
       </CameraFrame>
 
-      <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div
+        className={
+          fullscreen
+            ? "mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+            : "mt-3 flex flex-col gap-4 px-1 pb-1 sm:flex-row sm:items-center sm:justify-between"
+        }
+      >
         <div className="flex min-h-12 items-center gap-3" role="status">
           <StatusMark state={state} />
           <div>

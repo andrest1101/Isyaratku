@@ -9,6 +9,7 @@ import { Container } from "@/components/ui/container";
 import { HandConstellation, type HandPoseName } from "@/components/ui/hand-constellation";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { designContent } from "@/content/id/design";
+import { resolveReducedMotion } from "@/lib/a11y/use-prefers-reduced-motion";
 
 const { constellation } = designContent;
 
@@ -41,11 +42,7 @@ function useReplayDraw() {
   }, [runId]);
 
   function replay() {
-    const reduceMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (reduceMotion) {
+    if (resolveReducedMotion()) {
       setDraw(1);
       return;
     }

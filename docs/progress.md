@@ -1,6 +1,6 @@
 # Progres IsyaratKu
 
-## Status saat ini - 31 Desember 2026
+## Status saat ini - 1 Januari 2027
 
 - **Tahap:** Batch 6-8 selesai dan terverifikasi. Batch 9 (Polish) dikerjakan sebagian;
   Batch 10 mengerjakan fitur yang tidak diblokir: F9 Teks ke Abjad Jari, F10 Mode
@@ -1304,7 +1304,7 @@ belum tersedia sampai data, tinjauan label, dan evaluasi yang layak tersedia.
 - Alamat kontak resmi untuk `/privacy`.
 - Dataset multi-sesi untuk signer `pilot-01` (3-5 sesi), dataset multi-signer terpisah,
   model produksi, tuning threshold berbasis evaluasi, uji perangkat nyata/Lighthouse
-  setelah deploy, PWA/offline penuh (Batch 10), dan Batch 9 (Polish).
+  setelah deploy, dan PWA/offline penuh (Batch 10).
 - Folder referensi `public/signs/bisindo/bisindo_content/` (~42 MB) sebaiknya tidak
   di-commit ke repo; simpan di luar repo atau tambahkan ke `.gitignore`.
 
@@ -1363,6 +1363,104 @@ belum tersedia sampai data, tinjauan label, dan evaluasi yang layak tersedia.
 - **Perbaikan kecil:** selector alert E2E percakapan memakai `getByText`; uji axe menunggu
   900 ms setelah `goto` agar animasi masuk selesai; `.gitkeep` di direktori yang kini
   berisi kode dihapus.
+- **Polish UI/UX lanjutan:** tema gelap memakai charcoal netral; token border/elevation dan
+  transisi tema ditambahkan dengan fallback tanpa View Transitions. Kartu fitur/CTA memakai
+  tilt terbatas untuk pointer desktop; Reveal, marquee, dan kurva jalur belajar menghormati
+  reduced-motion, sementara dekorasi berhenti saat kamera aktif. Beranda, kamus, halaman
+  `/guide`, `/about`, `/privacy`, pengaturan, dan kartu belajar dipoles tanpa menambah
+  konten isyarat atau statistik baru. Tile A-Z di landing menaut ke detail kamus; chip XP
+  dibuat lebih ringkas; teks eyebrow sekunder memakai warna muted.
+- **Hydration:** seluruh cabang render reduced-motion memakai
+  `usePrefersReducedMotion` dengan server snapshot stabil, bukan nilai awal browser-only
+  dari `motion/useReducedMotion`. Perubahan ini menghilangkan React #418 pada Lighthouse;
+  tahun footer tetap diserialisasi sebagai nilai stabil.
+- **Jalur belajar:** ikon ceklis/gembok `LetterTile` menempati baris indikator tersendiri,
+  tidak lagi menutupi huruf. Garis penghubung desktop dan mobile menjadi kontinu dengan
+  kurva Bezier bergelombang yang tangent-nya sambung halus, menghubungkan tepi unit 01 ke
+  unit 08 tanpa melintas isi kartu. Latar kartu unit yang belum tersedia dibuat opak agar
+  garis tidak tampak menembus unit 07; tes UI mengunci tata letak indikator tile.
+- **Polish UI/UX putaran kedua (1 Januari 2027):** konten kritikal tidak lagi bergantung
+  pada `opacity: 0` + `whileInView` sehingga tidak ada bagian kosong sebelum animasi
+  terpicu. Bento "Satu alat, banyak jalan." diseimbangkan (kartu Translator setinggi dua
+  kartu kanan; baris bawah tiga kartu sama tinggi) dan diisi demo kamera/konstelasi.
+  Marquee A-Z tetap berjalan saat pointer di atasnya, punya variasi bob per tile, dan
+  tombol jeda/putar aksesibel (label di `src/content/id/landing.ts` + schema Zod). Kartu
+  ABC Learn Preview menjadi fan stack tanpa parallax yang saling menutupi, dengan siklus
+  aktif A-B-C yang berhenti di luar viewport dan menghormati reduced-motion. Jalur belajar
+  memakai gelombang ganda berdekorasi (garis utama, garis putus-putus, ruas signal yang
+  digambar, titik mutiara, ornamen ujung) dengan `vector-effect="non-scaling-stroke"` dan
+  rel seluler di sisi kiri. `/translator` diberi padding atas untuk header fixed, susunan
+  panggung 7/12 + panel hasil 5/12 yang setara tinggi di desktop, notice model kontekstual,
+  control deck pengaturan tiga kolom, dan toolbar hasil yang rapi di mobile. Transisi
+  antar-halaman ringan ditambahkan lewat `src/app/template.tsx`, judul hero memakai
+  entrance bertahap, dan hook reduced-motion kini juga membaca `data-reduce-motion`.
+- **Polish UI/UX putaran ketiga (1 Januari 2027):** tata letak bento dibuat deterministik
+  agar kartu "Belajar bertahap" dan "Privasi dulu" tidak lagi berdempetan; kartu "Pengenal
+  abjad jari" memakai foto huruf asli H/A/L/O dari `src/content/id/letters.ts` dengan
+  crossfade dan sorotan huruf aktif yang sinkron (siklus hanya saat terlihat dan menghormati
+  reduced-motion). Transisi tema memakai circular reveal View Transitions melalui
+  `applyThemeChange` (`src/lib/theme/theme-transition.ts`, 5 tes) dengan fallback transisi
+  warna CSS 420 ms, origin dari tombol/tengah viewport, serta menghormati reduced-motion dan
+  `data-reduce-motion`. Navigasi header tetap 5 tautan dengan dropdown desktop (hover, klik,
+  keyboard, Escape, klik luar) untuk grup Belajar (6 halaman) dan Lainnya (3 halaman termasuk
+  `/settings`), plus sheet mobile berisi seluruh rute dan indikator aktif. Marquee A-Z miring
+  kini CSS murni (`marquee-slide`, dua salinan grup, `translate3d` ke -50%) tanpa tombol
+  jeda/putar, dengan bob per tile dan hover scale/rotate; gerak berhenti otomatis pada
+  reduced-motion dan `data-camera-active`. `/settings` dirapikan menjadi dua kolom dengan
+  pemilih tema bergambar pratinjau; padding bawah kartu "Kamus abjad" diperbaiki agar judul,
+  deskripsi, dan baris tombol tidak bertumpuk (celah 5 px pada 390-1440 px); aksen garis
+  judul section dan float halus di CTA akhir ditambahkan. Catatan: 404
+  `/models/bisindo/classifier/meta.json` pada `/translator` adalah perilaku jujur state
+  "Model produksi belum tersedia" (bukan regresi); halaman lain tidak memicu permintaan itu.
+- **Polish UI/UX putaran keempat (1 Januari 2027):**
+  1. Panel dropdown desktop "Belajar"/"Lainnya" dibuat tenang dan profesional: border tipis
+     `border-border`, permukaan `bg-surface/95` dengan `backdrop-blur-xl`, `shadow-card`,
+     sudut `rounded-card` (menghapus `border-2 border-ink`/`shadow-lift` yang tebal); ikon
+     item memakai border tipis dengan hover lembut tanpa rotasi mencolok.
+  2. `Marquee` ditulis ulang menjadi komponen JS berbasis `requestAnimationFrame` dengan dua
+     salinan grup dan wrap modulo yang mulus (tanpa lompatan saat loop). Pita A–Z kini
+     bergerak otomatis ke kanan (`direction="right"`, satu siklus 30 detik) dan dapat
+     digeser manual kanan-kiri dengan mouse/sentuh (pointer capture, `touch-action: pan-y`,
+     kursor grab/grabbing) plus inersia ringan; gerak otomatis berhenti saat pengguna
+     menyeret, marquee di luar viewport (IntersectionObserver), tab tersembunyi,
+     `data-camera-active="true"`, serta `prefers-reduced-motion`/`data-reduce-motion`.
+     Tidak ada tombol jeda/putar (sesuai keputusan putaran ketiga).
+  3. Transisi tema dibuat lebih hidup: jalur View Transitions 650 ms dengan circular reveal
+     dari origin klik dan animasi lapisan lama (opacity + scale halus); fallback tanpa View
+     Transitions memakai ripple radial lembut + transisi warna global 520 ms. Lapisan
+     overlay dibersihkan otomatis, `pointer-events: none`, dan tidak tampil saat reduced
+     motion.
+  4. Scroll reveal diperluas ke teks dan kartu: `Reveal` punya varian baru `fade`,
+     `slide-left`, `slide-right` serta `as="li|header|section|article"` dan dukungan atribut
+     aria. Diterapkan ke visual hero, seluruh slot bento, heading/langkah/visual Cara Kerja,
+     footer, header + kartu Learn, detail kamus (referensi, panel deskripsi, huruf mirip),
+     studio Teks-ke-Isyarat, Game Kuis, Darurat (nomor darurat, frasa bawaan dan kustom),
+     Percakapan, Pengaturan, dan header Translator. Semua lintasan reveal tetap aman:
+     reduced-motion merender konten statis (tanpa opacity 0 yang menahan konten), dan
+     elemen kritis tidak bergantung pada animasi.
+  5. Audit lanjutan: menambah `loading.tsx` (boundary Suspense + skeleton bermerek) untuk
+     `/dictionary/[slug]` dan `/learn/[letter]`; ini menghilangkan peringatan dev Next
+     "params ... outside of `<Suspense>`" dan menstabilkan kerangka halaman saat navigasi
+     antar-huruf. Audit Playwright/Chrome nyata (1440 px dan 390 px) mengonfirmasi dropdown
+     baru, gerak + drag marquee, pemakaian View Transitions dan fallback overlay, reveal
+     landing (23 elemen tampil semua setelah scroll), sheet mobile (13 tautan), tanpa
+     overflow horizontal, serta render 8 halaman dalam tanpa error konsol baru.
+  6. Perbaikan pill sensitivitas di `/translator`: fieldset mendapat `content-start` dan
+     baris chip mendapat `flex flex-wrap items-start gap-2` sehingga chip tidak tumpuk
+     pada ukuran kecil; tes E2E di `e2e/translator.spec.ts` memastikan tinggi tombol
+     Rendah/Sedang/Tinggi < 80 px setelah buka tips dan pintasan keyboard.
+  7. `ServiceWorkerRegister` (src/components/layout/service-worker-register.tsx) kini
+     membersihkan registrasi service worker lama dan cache `isyaratku-*` pada mode
+     pengembangan, karena SW produksi yang sudah terdaftar memakai cache-first untuk
+     `/_next/static` dan dapat menjalankan chunk lama saat `pnpm dev`. Build produksi
+     tetap mendaftarkan `/sw.js` untuk PWA.
+  8. Perbaikan reduced-motion: preferensi aplikasi menjadi sumber keputusan utama setelah
+     `RuntimePreferences` memasang `data-reduce-motion="true|false"`. Toggle aplikasi
+     off kini mengizinkan animasi walau OS/browser melaporkan `prefers-reduced-motion:
+     reduce`; toggle on tetap mematikan animasi. Satu resolver dipakai hook motion,
+     transisi tema, feedback, dan halaman desain dev. CSS tidak lagi memadamkan gerak
+     berdasarkan media query OS secara terpisah; pengaturan aplikasi mengendalikan aturan
+     CSS melalui atribut root.
 
 ### 16.3 Asumsi dan keputusan
 
@@ -1376,11 +1474,27 @@ belum tersedia sampai data, tinjauan label, dan evaluasi yang layak tersedia.
   dipersistensi.
 - **F14:** cache hanya same-origin GET; navigasi offline memakai fallback cache atau
   halaman `/` yang tersimpan; belum ada uji perangkat nyata/offline penuh.
-- **Lighthouse:** pengukuran lokal sempat bervariasi (Performance 0.74-1.00; TBT 0-689
-  ms) ketika proses lain di mesin ikut berjalan. Pada run akhir tanpa kontensi (3 run
-  bersih, median): Performance 1/1/1, Accessibility 1, Best Practices 0.96, SEO 1,
-  LCP 250-254 ms, FCP 250-254 ms, CLS 0, TBT 0, total transfer 449-456 KiB. Konfigurasi
-  memakai 3 run + median agar CI tidak flaky; ambang PRD tidak diturunkan.
+- **Lighthouse:** setelah fix hydration, Best Practices 0.96 dan React #418 tidak muncul.
+  Retest sesudah polish jalur belajar (31 Desember 2026) sempat bervariasi/rendah pada
+  Performance: dua set run mendapat median 0.73 dan 0.74 (LCP 1.0 s, FCP 0.3 s, CLS 0,
+  TBT 570-710 ms). Retest setelah polish putaran kedua (1 Januari 2027, Chrome headless
+  lokal, desktop, 3 run median) memberi Performance 0.99 pada ketiga run, Accessibility 1,
+  Best Practices 0.96, SEO 1, LCP ~0.9 s, FCP ~0.25 s, CLS 0, TBT 0 ms; assertion lulus.
+  Angka ini berasal dari server lokal dan bukan pengganti uji perangkat nyata atau
+  Lighthouse production setelah deploy. Konfigurasi tetap 3 run + median dan ambang tidak
+  diturunkan. Rerun dengan mesin idle (proses Chrome bersih) memberi Performance 1.00
+  pada ketiga run, TBT 0-85 ms, LCP ~0.25 s, CLS 0; assertion lulus.
+- **Marquee JS menggantikan animasi CSS (putaran keempat):** drag manual 1:1 + inersia dan
+  jeda berbasis visibilitas/`data-camera-active` sulit dilakukan andal dengan keyframes CSS,
+  sehingga `Marquee` memakai satu loop `requestAnimationFrame` yang hanya menulis
+  `transform` (komposit) dan satu `ResizeObserver`/`IntersectionObserver` per marquee.
+  Tidak ada dependensi baru. Kecepatan default 42 dtk dan pita A–Z 30 dtk per satu lebar
+  grup; angka ini preferensi visual, bukan hasil riset. Arah default pita A–Z adalah
+  `right` sesuai permintaan pemilik.
+- **Boundary `loading.tsx`:** dua rute dinamis (`/dictionary/[slug]`, `/learn/[letter]`)
+  memakai skeleton server component agar akses `params` memiliki boundary Suspense dan
+  navigasi terasa stabil; skeleton hanya memakai token dan animasi opacity (dimatikan
+  reduced-motion oleh aturan global).
 - **Anggaran JS awal < 150 KB gzip belum tercapai:** transfer skrip landing pada run akhir
   sekitar 312-319 KiB (17 request). Ini gap yang jujur dilaporkan; optimasi lanjutan
   diperlukan.
@@ -1398,10 +1512,11 @@ belum tersedia sampai data, tinjauan label, dan evaluasi yang layak tersedia.
 | `pnpm format:check` | Lulus |
 | `pnpm lint` | Lulus |
 | `pnpm typecheck` | Lulus |
-| `pnpm test` | **219/219 lulus** dalam 40 file |
-| `pnpm build` | Lulus |
-| `pnpm e2e` | **16/16 lulus** (termasuk 5 tes Batch 9-10 dan axe 6 halaman) |
-| `pnpm lighthouse` | Lulus: median Performance 1, Accessibility 1, Best Practices 0.96, SEO 1; LCP 250-254 ms; CLS 0; TBT 0 |
+| `pnpm test` | **236/236 lulus** dalam 42 file (termasuk resolver reduced-motion, override preferensi OS, tes transisi tema, marquee, dropdown, dan Reveal) |
+| `pnpm build` | Lulus (termasuk boundary `loading.tsx` baru untuk dua rute dinamis) |
+| `pnpm e2e` | **17/17 lulus** (termasuk tes OS `prefers-reduced-motion: reduce` dengan toggle aplikasi off/on/off, 5 tes Batch 9-10, axe 6 halaman, dan regresi tinggi chip sensitivitas di `/translator`) |
+| `pnpm lighthouse` | Putaran keempat (1 Januari 2027, `next start` 127.0.0.1:3200, desktop, 3 run): run pertama tepat setelah E2E memberi 0.71/0.79/0.73 (TBT 476-724 ms, bootup 229-356 ms) karena kontensi proses sisa; pengulangan setelah mesin idle memberi **1.00/1.00/1.00**, Accessibility 1, Best Practices 0.96, SEO 1, FCP ~0.25 s, LCP 0.25-0.26 s, CLS 0, TBT 0 ms — assertion lulus. Pola varians yang sama dengan putaran ketiga; rerun akhir dengan mesin idle (proses Chrome bersih) memberi 1.00/1.00/1.00, TBT 0-85 ms, LCP ~0.25 s, CLS 0 — bukan regresi kode |
+| Audit Playwright/Chrome manual putaran keempat | 19/21 pemeriksaan skrip awal lulus; 2 "gagal" drag karena koordinat marquee belum di-scroll ke viewport (bukan bug). Skrip verifikasi lanjutan mengonfirmasi drag kiri/kanan menggerakkan track (delta besar saat melintasi wrap = loop mulus), View Transitions dipakai, fallback overlay muncul/dibersihkan, dan peringatan params hilang setelah `loading.tsx`. Pemeriksaan lanjasan mengonfirmasi marquee A-Z bergerak otomatis ke kanan (transform berubah otomatis), drag memperbaiki posisi, semua reveal tampil setelah scroll (0 elemen dengan opacity 0), chip sensitivitas tetap 48 px dengan tips/pintasan terbuka, dan `/translator` tanpa overflow horizontal |
 | Guardrail `any`, hex di `src/components`/`src/features`, `console.log`, TODO/FIXME | 0 temuan |
 
 ### 16.5 Masih terbuka

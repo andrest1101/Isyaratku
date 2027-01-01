@@ -50,6 +50,28 @@ test("expands the FAQ and flips the emergency teaser", async ({ page }) => {
   await expect(page.getByText("Sisi belakang kartu ditampilkan.")).toBeVisible();
 });
 
+test("app animation preference overrides system reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+
+  await expect(page.locator("html")).toHaveAttribute("data-reduce-motion", "false");
+  const pageAnimationDuration = async () =>
+    page
+      .locator(".page-enter")
+      .evaluate((element) => Number.parseFloat(getComputedStyle(element).animationDuration));
+
+  expect(await pageAnimationDuration()).toBeGreaterThan(0.1);
+
+  await page.goto("/settings");
+  await page.getByRole("switch", { name: "Kurangi animasi" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-reduce-motion", "true");
+  expect(await pageAnimationDuration()).toBeLessThanOrEqual(0.001);
+
+  await page.getByRole("switch", { name: "Kurangi animasi" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-reduce-motion", "false");
+  expect(await pageAnimationDuration()).toBeGreaterThan(0.1);
+});
+
 test("keeps internal development tools out of production builds", async ({ request }) => {
   const designResponse = await request.get("/dev/design");
   const collectResponse = await request.get("/dev/collect");

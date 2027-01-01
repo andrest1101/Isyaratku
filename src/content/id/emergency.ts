@@ -50,7 +50,7 @@ export const emergencyContent: EmergencyContent = {
     speakingStatus: "Membacakan frasa.",
   },
   phrases: [
-    { id: "bawaan-1", text: "Saya Teman Tuli. Saya tidak bisa mendengar." },
+    { id: "bawaan-1", text: "Saya Tuli. Saya tidak bisa mendengar." },
     { id: "bawaan-2", text: "Tolong bantu saya." },
     { id: "bawaan-3", text: "Tolong panggil ambulans." },
     { id: "bawaan-4", text: "Saya butuh bantuan medis." },

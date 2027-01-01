@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 
+import { usePrefersReducedMotion } from "@/lib/a11y/use-prefers-reduced-motion";
 import { motionTokens } from "@/lib/motion/tokens";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +27,7 @@ export function SplitText({
   className,
   immediate = false,
 }: SplitTextProps) {
+  const reducedMotion = usePrefersReducedMotion();
   const words = text.split(/\s+/).filter(Boolean);
   // aria-label hanya sah pada elemen dengan peran yang mendukung penamaan
   // (mis. heading). Untuk span, teks asli disediakan sebagai teks sr-only.
@@ -41,7 +43,7 @@ export function SplitText({
         {Array.from(text).map((character, index) =>
           character === " " ? (
             <span key={`space-${index}`} aria-hidden="true" className="inline-block w-[0.25em]" />
-          ) : immediate ? (
+          ) : immediate || reducedMotion ? (
             <span key={`${character}-${index}`} aria-hidden="true" className="inline-block">
               {character}
             </span>
@@ -85,7 +87,7 @@ export function SplitText({
               index < words.length - 1 && "mr-[0.24em]",
             )}
           >
-            {immediate ? (
+            {immediate || reducedMotion ? (
               <span className={cn("inline-block", isEmphasized && "italic")}>{word}</span>
             ) : (
               <motion.span

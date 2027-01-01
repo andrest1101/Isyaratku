@@ -1,3 +1,5 @@
+import { resolveReducedMotion } from "@/lib/a11y/use-prefers-reduced-motion";
+
 /**
  * Umpan balik multisensori untuk Learn Mode. Semua fungsi aman dipanggil di
  * browser maupun test (jsdom): kegagalan API tidak pernah melempar error.
@@ -7,14 +9,7 @@ export function isReducedMotionActive(): boolean {
   if (typeof window === "undefined") {
     return false;
   }
-  if (document.documentElement.dataset.reduceMotion === "true") {
-    return true;
-  }
-  try {
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  } catch {
-    return false;
-  }
+  return resolveReducedMotion();
 }
 
 export function vibrate(pattern: number | number[]): void {

@@ -199,17 +199,38 @@
 }
 
 html.theme-transition,
+html.theme-transition body,
 html.theme-transition *,
 html.theme-transition *::before,
 html.theme-transition *::after {
   transition:
-    background-color 300ms var(--ease-expo),
-    border-color 300ms var(--ease-expo),
-    color 300ms var(--ease-expo),
-    fill 300ms var(--ease-expo),
-    stroke 300ms var(--ease-expo),
-    box-shadow 300ms var(--ease-expo) !important;
+    background-color 520ms var(--ease-expo),
+    border-color 520ms var(--ease-expo),
+    color 520ms var(--ease-expo),
+    fill 520ms var(--ease-expo),
+    stroke 520ms var(--ease-expo),
+    outline-color 520ms var(--ease-expo),
+    box-shadow 520ms var(--ease-expo),
+    text-decoration-color 520ms var(--ease-expo) !important;
   transition-delay: 0s !important;
+}
+
+/* Lapisan ripple untuk fallback transisi tema tanpa View Transitions. */
+.theme-reveal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--theme-origin-x, 50%) var(--theme-origin-y, 50%),
+    color-mix(in srgb, var(--bg) 58%, transparent) 0%,
+    transparent 62%
+  );
+  will-change: opacity, transform;
+}
+
+html[data-reduce-motion="true"] .theme-reveal-overlay {
+  display: none;
 }
 
 @keyframes decorative-pulse {
@@ -226,6 +247,74 @@ html.theme-transition *::after {
 
 @utility animate-decorative-pulse {
   animation: decorative-pulse 2.4s var(--ease-expo) infinite;
+}
+
+@keyframes letter-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(0.8deg);
+  }
+}
+
+@utility animate-letter-bob {
+  animation: letter-bob 2.8s var(--ease-expo) infinite;
+}
+
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.page-enter {
+  animation: page-fade 300ms var(--ease-expo) both;
+}
+
+@keyframes line-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.section-accent {
+  animation: line-in 640ms var(--ease-expo) both;
+  transform-origin: left center;
+}
+
+@keyframes gentle-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(1.2deg);
+  }
+}
+
+@utility animate-gentle-float {
+  animation: gentle-float 5.6s var(--ease-expo) infinite;
+}
+
+@keyframes path-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.progress-path-draw {
+  animation: path-fade 560ms var(--ease-expo) both;
 }
 
 @keyframes accordion-down {
@@ -254,23 +343,6 @@ html.theme-transition *::after {
 html[data-camera-active="true"] [data-decorative="true"],
 html[data-camera-active="true"] [data-decorative="true"] * {
   animation-play-state: paused !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-
-  html.theme-transition *,
-  html.theme-transition *::before,
-  html.theme-transition *::after {
-    transition-duration: 0.01ms !important;
-  }
 }
 
 @media (prefers-contrast: more) {

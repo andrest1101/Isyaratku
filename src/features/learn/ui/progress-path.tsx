@@ -20,6 +20,8 @@ import { formatCopy } from "@/lib/format";
 import { motionTokens } from "@/lib/motion/tokens";
 import { cn } from "@/lib/utils";
 
+import { ProgressPathArt } from "./progress-path-art";
+
 export interface ProgressPathProps {
   progress: LearnProgress;
   nextLesson: ReturnType<typeof getNextAvailableLesson>;
@@ -83,18 +85,20 @@ function UnitCard({
 
   return (
     <motion.li
-      initial={reduced ? false : { opacity: 0, y: 26 }}
-      whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+      initial={reduced ? false : { y: 22 }}
+      whileInView={reduced ? undefined : { y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
+      whileHover={
+        reduced ? undefined : { y: -4, transition: { duration: 0.22, ease: motionTokens.ease } }
+      }
       transition={{
         duration: 0.55,
         ease: motionTokens.ease,
         delay: (index % 3) * 0.06,
       }}
       className={cn(
-        "relative rounded-panel border bg-surface p-5 shadow-card transition-[border-color,transform,box-shadow] duration-300 ease-expo hover:-translate-y-1 hover:shadow-lift md:p-6",
+        "relative rounded-panel border bg-surface p-5 shadow-card transition-[border-color,box-shadow] duration-300 ease-expo hover:shadow-lift md:p-6",
         status === "complete" ? "border-success/60" : "border-border hover:border-border-strong",
-        "bg-surface",
         "md:col-span-1",
         isRight ? "md:col-start-2" : "md:col-start-1",
       )}
@@ -155,8 +159,8 @@ function UnitCard({
             className="mt-2 h-2 w-full overflow-hidden rounded-pill border border-border bg-surface-2"
           >
             <div
-              className="h-full rounded-pill bg-success"
-              style={{ width: `${unitProgress.percent}%` }}
+              className="h-full origin-left rounded-pill bg-success transition-transform duration-500 ease-expo"
+              style={{ transform: `scaleX(${unitProgress.percent / 100})` }}
             />
           </div>
 
@@ -255,42 +259,12 @@ export function ProgressPath({ progress, nextLesson }: ProgressPathProps) {
         </div>
       </div>
 
-      <div className="relative mt-6">
-        <svg
-          aria-hidden="true"
-          focusable="false"
-          viewBox="0 0 60 1000"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-y-0 left-0 h-full w-12 md:hidden"
-        >
-          <path
-            d="M 4 0 C 4 43 44 82 44 125 C 44 168 4 207 4 250 C 4 293 44 332 44 375 C 44 418 4 457 4 500 C 4 543 44 582 44 625 C 44 668 4 707 4 750 C 4 793 44 832 44 875 C 44 918 4 957 4 1000"
-            fill="none"
-            strokeWidth={2.5}
-            strokeLinecap="round"
-            className="stroke-border-strong"
-          />
-        </svg>
-
-        <svg
-          aria-hidden="true"
-          focusable="false"
-          viewBox="0 0 1000 1000"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-0 hidden h-full w-full md:block"
-        >
-          <path
-            d="M 474 0 C 474 48 526 94 526 143 C 526 191 474 238 474 286 C 474 334 526 380 526 429 C 526 477 474 524 474 571 C 474 620 526 666 526 714 C 526 763 474 810 474 857 C 474 905 526 952 526 1000"
-            fill="none"
-            strokeWidth={2.5}
-            strokeLinecap="round"
-            className="stroke-border-strong"
-          />
-        </svg>
+      <div className="relative mt-8">
+        <ProgressPathArt />
 
         <ol
           aria-label={copy.ariaLabel}
-          className="relative grid gap-5 md:grid-cols-2 md:gap-x-14 md:gap-y-8"
+          className="relative grid gap-5 pl-12 md:grid-cols-2 md:gap-x-14 md:gap-y-8 md:pl-0"
         >
           {learnConfig.units.map((unit, index) => (
             <UnitCard

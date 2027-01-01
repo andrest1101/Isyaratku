@@ -50,13 +50,12 @@ export function HeroSection() {
               id="hero-title"
               className="font-display text-[clamp(2.75rem,6.2vw,5.5rem)] leading-[0.95] font-extrabold tracking-[-0.035em] text-fg"
             >
-              <SplitText as="span" text={content.titleLead} className="block" immediate />
+              <SplitText as="span" text={content.titleLead} className="block" delay={0.04} />
               <SplitText
                 as="span"
                 text={content.titleEmphasis}
-                delay={0.14}
+                delay={0.18}
                 className="block pb-2 text-signal-text italic"
-                immediate
               />
             </h1>
 
@@ -89,7 +88,9 @@ export function HeroSection() {
             </p>
           </Reveal>
 
-          <HeroConstellation />
+          <Reveal variant="slide-left" delay={0.12} className="w-full">
+            <HeroConstellation />
+          </Reveal>
         </div>
 
         <div className="mt-14 hidden md:block">

@@ -4,6 +4,7 @@ import { ArrowLeft, Check, Lock } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { Reveal } from "@/components/motion/reveal";
 import { Container } from "@/components/ui/container";
 import { LetterTile } from "@/components/ui/letter-tile";
 import { learnConfig } from "@/config/learn.config";
@@ -41,7 +42,7 @@ export function LessonPlayer({ letter, letters }: LessonPlayerProps) {
   const stepIndex = step === "selesai" ? STEP_ORDER.length : STEP_ORDER.indexOf(step);
 
   const header = (
-    <div className="flex flex-wrap items-start justify-between gap-4">
+    <Reveal variant="slide-right" className="flex flex-wrap items-start justify-between gap-4">
       <div>
         <Link
           href="/learn"
@@ -66,7 +67,7 @@ export function LessonPlayer({ letter, letters }: LessonPlayerProps) {
           {formatCopy(copy.metaTitle, { letter: letter.letter })}
         </h1>
       </div>
-    </div>
+    </Reveal>
   );
 
   if (!hydrated) {
@@ -125,50 +126,52 @@ export function LessonPlayer({ letter, letters }: LessonPlayerProps) {
     <Container className="pt-28 pb-20 md:pt-32">
       {header}
 
-      <ol
-        className="mt-6 grid grid-cols-3 gap-2"
-        aria-label={formatCopy(copy.metaTitle, { letter: letter.letter })}
-      >
-        {STEP_ORDER.map((item, index) => {
-          const stepCopy = copy.steps[item];
-          const done = index < stepIndex;
-          const current = index === stepIndex;
-          return (
-            <li
-              key={item}
-              aria-current={current ? "step" : undefined}
-              aria-label={formatCopy(copy.stepAriaLabel, {
-                current: index + 1,
-                total: STEP_ORDER.length,
-                label: stepCopy.label,
-              })}
-              className={cn(
-                "flex min-h-14 items-center gap-2 rounded-card border-2 px-3 py-2 text-sm font-semibold",
-                done
-                  ? "border-success/60 bg-success/15 text-fg"
-                  : current
-                    ? "border-signal bg-surface text-fg"
-                    : "border-border bg-surface-2 text-fg-muted",
-              )}
-            >
-              <span
-                aria-hidden="true"
+      <Reveal variant="rise" delay={0.06}>
+        <ol
+          className="mt-6 grid grid-cols-3 gap-2"
+          aria-label={formatCopy(copy.metaTitle, { letter: letter.letter })}
+        >
+          {STEP_ORDER.map((item, index) => {
+            const stepCopy = copy.steps[item];
+            const done = index < stepIndex;
+            const current = index === stepIndex;
+            return (
+              <li
+                key={item}
+                aria-current={current ? "step" : undefined}
+                aria-label={formatCopy(copy.stepAriaLabel, {
+                  current: index + 1,
+                  total: STEP_ORDER.length,
+                  label: stepCopy.label,
+                })}
                 className={cn(
-                  "flex size-7 shrink-0 items-center justify-center rounded-full border font-mono text-xs",
+                  "flex min-h-14 items-center gap-2 rounded-card border-2 px-3 py-2 text-sm font-semibold",
                   done
-                    ? "border-success/60 bg-success/15 text-success"
+                    ? "border-success/60 bg-success/15 text-fg"
                     : current
-                      ? "border-signal bg-signal text-on-signal"
-                      : "border-border bg-surface text-fg-muted",
+                      ? "border-signal bg-surface text-fg"
+                      : "border-border bg-surface-2 text-fg-muted",
                 )}
               >
-                {done ? <Check className="size-4" strokeWidth={2.5} /> : index + 1}
-              </span>
-              <span>{stepCopy.label}</span>
-            </li>
-          );
-        })}
-      </ol>
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "flex size-7 shrink-0 items-center justify-center rounded-full border font-mono text-xs",
+                    done
+                      ? "border-success/60 bg-success/15 text-success"
+                      : current
+                        ? "border-signal bg-signal text-on-signal"
+                        : "border-border bg-surface text-fg-muted",
+                  )}
+                >
+                  {done ? <Check className="size-4" strokeWidth={2.5} /> : index + 1}
+                </span>
+                <span>{stepCopy.label}</span>
+              </li>
+            );
+          })}
+        </ol>
+      </Reveal>
 
       <div className="mt-8">
         {step === "kenali" ? (

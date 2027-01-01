@@ -8,7 +8,7 @@ import { ScrollProgress } from "@/components/motion/scroll-progress";
 import { SplitText } from "@/components/motion/split-text";
 
 describe("Reveal", () => {
-  it.each<RevealVariant>(["rise", "mask", "scale", "draw"])(
+  it.each<RevealVariant>(["rise", "fade", "slide-left", "slide-right", "mask", "scale", "draw"])(
     "renders the %s variant with its children",
     (variant) => {
       const { container } = render(
@@ -21,6 +21,19 @@ describe("Reveal", () => {
       expect(screen.getByText("Konten muncul")).toBeInTheDocument();
     },
   );
+
+  it("renders semantic list items when used as li", () => {
+    render(
+      <ul>
+        <Reveal as="li">
+          <span>Butir kartu</span>
+        </Reveal>
+      </ul>,
+    );
+
+    expect(screen.getByRole("listitem")).toBeInTheDocument();
+    expect(screen.getByText("Butir kartu")).toBeInTheDocument();
+  });
 });
 
 describe("SplitText", () => {

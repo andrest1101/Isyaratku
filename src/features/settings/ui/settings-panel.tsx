@@ -2,7 +2,7 @@
 
 import { Database, Eye, Monitor, SlidersHorizontal, Trash2 } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
@@ -16,15 +16,14 @@ import {
 } from "@/features/settings/data/settings-store";
 import { useSettingsHydrated } from "@/features/settings/hooks/use-settings-hydrated";
 import { formatCopy } from "@/lib/format";
-import { applyThemeChange } from "@/lib/theme/theme-transition";
+import { applyThemeChange, type ThemeOrigin } from "@/lib/theme/theme-transition";
 
 import { ClearDataDialog } from "./clear-data-dialog";
 import { SettingsChoiceGroup, type ChoiceOption } from "./settings-choice-group";
 import { SettingsToggle } from "./settings-toggle";
+import { ThemeChoiceGroup, type ThemeChoice } from "./theme-choice-group";
 
 const COPY = settingsContent;
-
-type ThemeChoice = "light" | "dark" | "system";
 
 function subscribeNoop(): () => void {
   return () => undefined;
@@ -38,7 +37,7 @@ function useMounted(): boolean {
   );
 }
 
-const THEME_OPTIONS: readonly ChoiceOption<ThemeChoice>[] = [
+const THEME_OPTIONS: readonly { value: ThemeChoice; label: string }[] = [
   { value: "light", label: COPY.theme.light },
   { value: "dark", label: COPY.theme.dark },
   { value: "system", label: COPY.theme.system },
@@ -72,6 +71,7 @@ export function SettingsPanel() {
   const [devicesChecked, setDevicesChecked] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
+  const themeOriginRef = useRef<ThemeOrigin | undefined>(undefined);
 
   const currentTheme: ThemeChoice =
     mounted && (theme === "light" || theme === "dark") ? theme : "system";
@@ -128,7 +128,7 @@ export function SettingsPanel() {
 
   return (
     <Container className="pt-28 pb-20 md:pt-32">
-      <header className="max-w-3xl">
+      <Reveal as="header" variant="slide-right" className="max-w-3xl">
         <p className="font-mono text-label font-medium tracking-[0.14em] text-fg-muted uppercase">
           {COPY.page.eyebrow}
         </p>
@@ -136,7 +136,7 @@ export function SettingsPanel() {
           {COPY.page.title}
         </h1>
         <p className="mt-4 max-w-xl text-lg leading-relaxed text-fg-muted">{COPY.page.subtitle}</p>
-      </header>
+      </Reveal>
 
       <p role="status" aria-live="polite" className="mt-4 min-h-6 text-sm text-success">
         {status}
@@ -147,8 +147,8 @@ export function SettingsPanel() {
           {COPY.page.loading}
         </p>
       ) : (
-        <div className="mt-2 grid gap-6">
-          <Reveal className="rounded-panel border border-border bg-surface p-5 shadow-card transition-[border-color,box-shadow] duration-300 hover:border-border-strong hover:shadow-lift md:p-6">
+        <div className="mt-2 grid gap-6 lg:grid-cols-12 lg:items-start">
+          <Reveal className="rounded-panel border border-border bg-surface p-5 shadow-card transition-[border-color,box-shadow] duration-300 hover:border-border-strong hover:shadow-lift md:p-6 lg:col-span-5">
             <h2
               id="settings-appearance"
               className="flex items-center gap-2 font-display text-2xl font-bold text-fg"
@@ -158,18 +158,25 @@ export function SettingsPanel() {
             </h2>
 
             <div className="mt-5 grid gap-6">
-              <SettingsChoiceGroup
-                legend={COPY.theme.label}
-                help={COPY.theme.hint}
-                name="settings-theme"
-                value={currentTheme}
-                options={THEME_OPTIONS}
-                disabled={!mounted}
-                onChange={(value) => {
-                  applyThemeChange(setTheme, value);
-                  setStatus(COPY.page.savedStatus);
+              <div
+                onPointerDownCapture={(event) => {
+                  themeOriginRef.current = { x: event.clientX, y: event.clientY };
                 }}
-              />
+              >
+                <ThemeChoiceGroup
+                  legend={COPY.theme.label}
+                  help={COPY.theme.hint}
+                  name="settings-theme"
+                  value={currentTheme}
+                  options={THEME_OPTIONS}
+                  disabled={!mounted}
+                  onChange={(value) => {
+                    applyThemeChange(setTheme, value, themeOriginRef.current);
+                    themeOriginRef.current = undefined;
+                    setStatus(COPY.page.savedStatus);
+                  }}
+                />
+              </div>
 
               <div className="border-t border-border pt-5">
                 <SettingsToggle
@@ -205,7 +212,7 @@ export function SettingsPanel() {
 
           <Reveal
             delay={0.06}
-            className="rounded-panel border border-border bg-surface p-5 shadow-card transition-[border-color,box-shadow] duration-300 hover:border-border-strong hover:shadow-lift md:p-6"
+            className="rounded-panel border border-border bg-surface p-5 shadow-card transition-[border-color,box-shadow] duration-300 hover:border-border-strong hover:shadow-lift md:p-6 lg:col-span-7"
           >
             <h2
               id="settings-translator"
@@ -271,7 +278,7 @@ export function SettingsPanel() {
 
           <Reveal
             delay={0.1}
-            className="rounded-panel border-2 border-danger/50 bg-surface p-5 shadow-card md:p-6"
+            className="rounded-panel border-2 border-danger/50 bg-surface p-5 shadow-card md:p-6 lg:col-span-12"
           >
             <h2
               id="settings-data"
@@ -294,7 +301,7 @@ export function SettingsPanel() {
             </Button>
           </Reveal>
 
-          <p className="flex items-start gap-2 text-sm text-fg-muted">
+          <p className="flex items-start gap-2 text-sm text-fg-muted lg:col-span-12">
             <Eye aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success" />
             <span>{COPY.page.privacyNote}</span>
           </p>

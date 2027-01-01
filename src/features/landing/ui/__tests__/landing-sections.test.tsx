@@ -3,10 +3,12 @@ import { describe, expect, it } from "vitest";
 
 import { landingContent } from "@/content/id/landing";
 import { EmergencyTeaser } from "@/features/landing/ui/emergency-teaser";
+import { LetterMarquee } from "@/features/landing/ui/letter-marquee";
 import { FaqSection } from "@/features/landing/ui/faq-section";
 import { FeaturesBento } from "@/features/landing/ui/features-bento";
 import { HeroSection } from "@/features/landing/ui/hero-section";
 import { LearnPreview } from "@/features/landing/ui/learn-preview";
+import { SiteNav } from "@/features/landing/ui/site-nav";
 
 describe("HeroSection", () => {
   it("renders the hero copy, CTAs, privacy note, and interactive constellation", () => {
@@ -31,6 +33,46 @@ describe("HeroSection", () => {
     for (const label of poseLabels) {
       expect(screen.getByRole("button", { name: label })).toBeInTheDocument();
     }
+  });
+});
+
+describe("LetterMarquee", () => {
+  it("runs the alphabet to the right with a duplicated draggable track and no pause control", () => {
+    const { container } = render(<LetterMarquee />);
+    const section = container.querySelector("section");
+    expect(section).toHaveAttribute("aria-label", landingContent.marquee.screenReaderLabel);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+
+    const track = container.querySelector(".marquee-track");
+    expect(track).toHaveAttribute("data-decorative", "true");
+    expect(track).toHaveAttribute("data-marquee-direction", "right");
+    expect(container.querySelectorAll("[data-decorative='true'] .flex.shrink-0")).toHaveLength(2);
+    expect(screen.getAllByText("A")).toHaveLength(2);
+  });
+});
+
+describe("SiteNav", () => {
+  it("opens grouped menus and lists every discoverable page", async () => {
+    render(<SiteNav pathname="/" />);
+
+    const learnTrigger = screen.getByRole("button", { name: "Belajar" });
+    expect(learnTrigger).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(learnTrigger);
+
+    await waitFor(() => {
+      expect(learnTrigger).toHaveAttribute("aria-expanded", "true");
+    });
+    expect(screen.getByRole("link", { name: "Game Kuis" })).toHaveAttribute("href", "/game");
+    expect(screen.getByRole("link", { name: "Panduan" })).toHaveAttribute("href", "/guide");
+
+    const moreTrigger = screen.getByRole("button", { name: "Lainnya" });
+    fireEvent.click(moreTrigger);
+
+    await waitFor(() => {
+      expect(moreTrigger).toHaveAttribute("aria-expanded", "true");
+    });
+    expect(screen.getByRole("link", { name: "Pengaturan" })).toHaveAttribute("href", "/settings");
+    expect(learnTrigger).toHaveAttribute("aria-expanded", "false");
   });
 });
 

@@ -3,6 +3,7 @@
 import { LockKeyhole } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { Reveal } from "@/components/motion/reveal";
 import { cameraContent } from "@/content/id/camera";
 import { translatorContent } from "@/content/id/translator";
 import type { CameraState } from "@/features/camera/domain/camera-state";
@@ -303,15 +304,17 @@ export function TranslatorWorkspace() {
       ref={workspaceRef}
       aria-labelledby="translator-title"
       className={cn(
-        "w-full",
+        "relative w-full",
         fullscreen
           ? "fixed inset-0 z-[60] overflow-y-auto bg-bg px-gutter py-4 md:px-8 md:py-6"
-          : "mx-auto max-w-7xl px-gutter py-8 md:px-8 md:py-14",
+          : "mx-auto max-w-7xl px-gutter pt-28 pb-14 md:px-8 md:pt-36 md:pb-20",
       )}
     >
-      <header
+      <Reveal
+        as="header"
+        variant="slide-right"
         className={cn(
-          "grid gap-5 border-b border-border md:grid-cols-[1fr_auto] md:items-end",
+          "relative grid gap-5 border-b border-border md:grid-cols-[1fr_auto] md:items-end",
           fullscreen ? "sr-only" : "mb-8 pb-8",
         )}
       >
@@ -325,42 +328,47 @@ export function TranslatorWorkspace() {
           </h1>
           <p className="mt-4 max-w-2xl text-base text-fg-muted">{page.note}</p>
         </div>
-        <div className="flex items-center gap-2 rounded-control border border-border bg-surface px-4 py-3 text-sm text-fg-muted">
-          <LockKeyhole aria-hidden="true" className="size-4 shrink-0 text-success" />
+        <div className="flex max-w-sm items-start gap-2.5 rounded-control border border-success/40 bg-success/10 px-4 py-3 text-sm text-fg-muted md:mb-1">
+          <LockKeyhole aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success" />
           <span>{page.privacy}</span>
         </div>
-      </header>
+      </Reveal>
+
+      {!fullscreen ? (
+        <div className="mb-6">
+          <ModelStatusNotice model={model} onRetry={retryModel} />
+        </div>
+      ) : null}
 
       <div
         className={cn(
           "grid gap-6",
-          fullscreen
-            ? "grid-cols-1"
-            : "lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start",
+          fullscreen ? "grid-cols-1" : "lg:grid-cols-12 lg:items-stretch lg:gap-6",
         )}
       >
-        <TranslatorStage
-          videoRef={camera.videoRef}
-          stream={camera.stream}
-          mirror={camera.mirror}
-          state={state}
-          stateTitle={stateContent.title}
-          stateText={stateText}
-          loadingModel={camera.loadingModel}
-          modelProgress={camera.modelProgress}
-          handSource={{ subscribe, getHands }}
-          handCount={handCount}
-          prediction={prediction}
-          fullscreen={fullscreen}
-          onStartRequest={handleStartRequest}
-          onStopCamera={camera.stopCamera}
-          onReload={() => window.location.reload()}
-          onShowTips={handleShowTips}
-          onToggleFullscreen={toggleFullscreen}
-        />
+        <div className={cn("min-w-0", !fullscreen && "lg:col-span-7")}>
+          <TranslatorStage
+            videoRef={camera.videoRef}
+            stream={camera.stream}
+            mirror={camera.mirror}
+            state={state}
+            stateTitle={stateContent.title}
+            stateText={stateText}
+            loadingModel={camera.loadingModel}
+            modelProgress={camera.modelProgress}
+            handSource={{ subscribe, getHands }}
+            handCount={handCount}
+            prediction={prediction}
+            fullscreen={fullscreen}
+            onStartRequest={handleStartRequest}
+            onStopCamera={camera.stopCamera}
+            onReload={() => window.location.reload()}
+            onShowTips={handleShowTips}
+            onToggleFullscreen={toggleFullscreen}
+          />
+        </div>
 
-        <aside className="flex min-w-0 flex-col gap-5">
-          <ModelStatusNotice model={model} onRetry={retryModel} />
+        <aside className={cn("flex min-w-0 flex-col gap-5", !fullscreen && "lg:col-span-5")}>
           <ResultPanel
             text={text}
             announcement={announcement}
@@ -374,6 +382,11 @@ export function TranslatorWorkspace() {
             onCopy={() => void copyText()}
             onRead={handleRead}
           />
+        </aside>
+      </div>
+
+      {!fullscreen ? (
+        <div className="mt-6">
           <TranslatorSettings
             sensitivity={settings.sensitivity}
             onSensitivityChange={handleSensitivityChange}
@@ -387,8 +400,8 @@ export function TranslatorWorkspace() {
             showShortcuts={showShortcuts}
             onToggleShortcuts={() => setShowShortcuts((current) => !current)}
           />
-        </aside>
-      </div>
+        </div>
+      ) : null}
 
       <CameraPermissionDialog
         open={permissionOpen}

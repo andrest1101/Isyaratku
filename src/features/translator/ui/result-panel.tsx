@@ -52,27 +52,31 @@ export function ResultPanel({
   return (
     <section
       aria-labelledby="translator-result-title"
-      className="rounded-panel border border-border bg-surface p-5 shadow-card md:p-6"
+      className="flex h-full min-w-0 flex-1 flex-col rounded-panel border border-border bg-surface p-5 shadow-card md:p-6"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2
           id="translator-result-title"
           className="font-mono text-label font-medium tracking-[0.14em] text-signal-text uppercase"
         >
           {copy.result.title}
         </h2>
-        <span className="font-mono text-xs text-fg-muted">{text.length}</span>
+        <span className="inline-flex min-w-9 items-center justify-center rounded-pill border border-border bg-surface-2 px-2.5 py-0.5 font-mono text-xs text-fg-muted">
+          {text.length}
+        </span>
       </div>
 
-      <p
-        className={
-          textEmpty
-            ? "mt-4 min-h-24 font-display text-2xl text-fg-muted"
-            : "translator-result-text mt-4 min-h-24 font-display font-bold text-fg"
-        }
-      >
-        {textEmpty ? copy.result.empty : text}
-      </p>
+      <div className="mt-4 flex min-h-40 flex-1 flex-col justify-center rounded-card border border-border bg-surface-2/60 p-4 md:min-h-52 md:p-5">
+        <p
+          className={
+            textEmpty
+              ? "font-display text-2xl leading-snug text-fg-muted"
+              : "translator-result-text font-display font-bold break-words whitespace-pre-wrap text-fg"
+          }
+        >
+          {textEmpty ? copy.result.empty : text}
+        </p>
+      </div>
 
       <div
         aria-live="polite"
@@ -85,41 +89,45 @@ export function ResultPanel({
         ) : null}
       </div>
 
-      <div className="sticky bottom-0 z-20 -mx-5 mt-4 flex flex-wrap gap-2 border-t border-border bg-surface/95 px-5 py-3 backdrop-blur-sm lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:py-0 lg:pt-4 lg:backdrop-blur-none">
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={onSpace}
-          disabled={textEmpty || text.endsWith(" ")}
-        >
-          <ArrowRight aria-hidden="true" className="size-4" />
-          {actions.space}
-        </Button>
-        <Button variant="secondary" size="sm" onClick={onBackspace} disabled={textEmpty}>
-          <Eraser aria-hidden="true" className="size-4" />
-          {actions.backspace}
-        </Button>
-        <Button variant="secondary" size="sm" onClick={onClear} disabled={textEmpty}>
-          <Trash2 aria-hidden="true" className="size-4" />
-          {actions.clear}
-        </Button>
-        <Button variant="secondary" size="sm" onClick={onCopy} disabled={textEmpty}>
-          {copied ? (
-            <Check aria-hidden="true" className="size-4 text-success" />
-          ) : (
-            <Copy aria-hidden="true" className="size-4" />
-          )}
-          {copied ? actions.copyDone : actions.copy}
-        </Button>
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={onRead}
-          disabled={textEmpty || speechUnavailable}
-        >
-          <Volume2 aria-hidden="true" className="size-4" />
-          {actions.read}
-        </Button>
+      <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={onSpace}
+            disabled={textEmpty || text.endsWith(" ")}
+          >
+            <ArrowRight aria-hidden="true" className="size-4" />
+            {actions.space}
+          </Button>
+          <Button variant="secondary" size="sm" onClick={onBackspace} disabled={textEmpty}>
+            <Eraser aria-hidden="true" className="size-4" />
+            {actions.backspace}
+          </Button>
+          <Button variant="secondary" size="sm" onClick={onClear} disabled={textEmpty}>
+            <Trash2 aria-hidden="true" className="size-4" />
+            {actions.clear}
+          </Button>
+        </div>
+        <div className="grid grid-cols-2 gap-2 sm:ml-auto sm:flex sm:flex-wrap">
+          <Button variant="secondary" size="sm" onClick={onCopy} disabled={textEmpty}>
+            {copied ? (
+              <Check aria-hidden="true" className="size-4 text-success" />
+            ) : (
+              <Copy aria-hidden="true" className="size-4" />
+            )}
+            {copied ? actions.copyDone : actions.copy}
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={onRead}
+            disabled={textEmpty || speechUnavailable}
+          >
+            <Volume2 aria-hidden="true" className="size-4" />
+            {actions.read}
+          </Button>
+        </div>
       </div>
 
       <div className="mt-4 grid gap-2 text-sm">

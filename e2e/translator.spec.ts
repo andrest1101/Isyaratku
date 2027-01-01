@@ -51,6 +51,19 @@ test("exposes accessible controls, sensitivity, shortcuts help, and TTS fallback
   await expect(page.getByText("Hapus huruf terakhir")).toBeVisible();
   await expect(page.getByText("Salin teks")).toBeVisible();
 
+  // Regresi: panel tips/pintasan yang memanjang tidak boleh ikut meregangkan
+  // tombol sensitivitas menjadi kapsul vertikal raksasa.
+  const sensitivityHeights = await Promise.all(
+    ["Rendah", "Sedang", "Tinggi"].map(async (name) => {
+      const box = await page.getByRole("button", { name, exact: true }).boundingBox();
+      return box?.height ?? 0;
+    }),
+  );
+  for (const height of sensitivityHeights) {
+    expect(height).toBeGreaterThan(0);
+    expect(height).toBeLessThan(80);
+  }
+
   for (const name of ["Spasi", "Hapus", "Bersihkan", "Salin", "Baca"]) {
     await expect(page.getByRole("button", { name, exact: true })).toBeDisabled();
   }

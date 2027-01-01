@@ -7,7 +7,7 @@ type LetterTileStatus = "default" | "learned" | "locked" | "active";
 type LetterTileSize = "sm" | "md" | "lg";
 
 const letterTileVariants = cva(
-  "relative flex aspect-[3/4] w-full select-none items-center justify-center rounded-card border-2 font-display font-extrabold leading-none text-fg shadow-card transition-transform duration-200 ease-expo",
+  "relative flex aspect-[3/4] w-full select-none flex-col rounded-card border-2 font-display font-extrabold leading-none text-fg shadow-card transition-transform duration-200 ease-expo",
   {
     variants: {
       status: {
@@ -60,23 +60,27 @@ export function LetterTile({
       aria-label={accessibleLabel}
       className={cn(letterTileVariants({ status, size, interactive: isInteractive }), className)}
     >
-      <span aria-hidden={accessibleLabel ? "true" : undefined}>{letter}</span>
-      {status === "learned" ? (
-        <span
-          aria-hidden="true"
-          className="absolute top-2 right-2 flex size-7 items-center justify-center rounded-pill bg-success/15 text-success"
-        >
-          <Check size={16} strokeWidth={2.25} />
-        </span>
-      ) : null}
-      {status === "locked" ? (
-        <span
-          aria-hidden="true"
-          className="absolute top-2 right-2 flex size-7 items-center justify-center rounded-pill bg-surface-2 text-fg-muted"
-        >
-          <Lock size={15} strokeWidth={1.75} />
-        </span>
-      ) : null}
+      <span className="relative flex h-4 w-full shrink-0 items-center justify-end px-1">
+        {status === "learned" ? (
+          <span aria-hidden="true" className="flex size-4 items-center justify-center text-success">
+            <Check size={13} strokeWidth={2.5} />
+          </span>
+        ) : null}
+        {status === "locked" ? (
+          <span
+            aria-hidden="true"
+            className="flex size-4 items-center justify-center text-fg-muted"
+          >
+            <Lock size={12} strokeWidth={1.9} />
+          </span>
+        ) : null}
+      </span>
+      <span
+        aria-hidden={accessibleLabel ? "true" : undefined}
+        className="flex min-h-0 flex-1 items-center justify-center"
+      >
+        {letter}
+      </span>
       {status === "active" ? (
         <span
           aria-hidden="true"

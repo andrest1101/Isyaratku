@@ -18,14 +18,31 @@ function subscribe(onStoreChange: () => void) {
   };
 }
 
-function getSnapshot() {
-  if (typeof window === "undefined") {
+/**
+ * Menentukan apakah gerak harus dimatikan. Preferensi aplikasi
+ * ("Kurangi animasi" di Pengaturan) menentukan bila atribut
+ * `data-reduce-motion` sudah dipasang; sebelum itu, fallback ke
+ * prefers-reduced-motion dari sistem.
+ */
+export function resolveReducedMotion(): boolean {
+  if (typeof window === "undefined" || typeof document === "undefined") {
     return false;
   }
 
-  return (
-    window.matchMedia(QUERY).matches || document.documentElement.dataset.reduceMotion === "true"
-  );
+  const attr = document.documentElement.dataset.reduceMotion;
+  if (attr !== undefined) {
+    return attr === "true";
+  }
+
+  try {
+    return typeof window.matchMedia === "function" && window.matchMedia(QUERY).matches;
+  } catch {
+    return false;
+  }
+}
+
+function getSnapshot() {
+  return resolveReducedMotion();
 }
 
 function getServerSnapshot() {

@@ -20,11 +20,9 @@ export function RuntimePreferences() {
 
   useEffect(() => {
     const root = document.documentElement;
-    if (reduceMotion) {
-      root.dataset.reduceMotion = "true";
-    } else {
-      delete root.dataset.reduceMotion;
-    }
+    // Selalu pasang atribut agar keputusan aplikasi ("Kurangi animasi")
+    // menentukan gerak, juga ketika bernilai false.
+    root.dataset.reduceMotion = reduceMotion ? "true" : "false";
   }, [reduceMotion]);
 
   useEffect(() => {

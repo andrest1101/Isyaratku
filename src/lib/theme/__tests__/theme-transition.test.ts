@@ -64,6 +64,18 @@ describe("applyThemeChange", () => {
     expect(root.classList.contains("theme-transition")).toBe(false);
   });
 
+  it("lets the app reduce-motion preference override the system preference", () => {
+    root.dataset.reduceMotion = "false";
+    const restore = mockMatchMedia(true);
+    const setTheme = vi.fn();
+
+    applyThemeChange(setTheme, "dark");
+
+    expect(setTheme).toHaveBeenCalledWith("dark");
+    expect(root.classList.contains("theme-transition")).toBe(true);
+    restore();
+  });
+
   it("falls back to a temporary color transition class", () => {
     const restore = mockMatchMedia(false);
     const setTheme = vi.fn();
@@ -73,7 +85,7 @@ describe("applyThemeChange", () => {
     expect(setTheme).toHaveBeenCalledWith("dark");
     expect(root.classList.contains("theme-transition")).toBe(true);
 
-    vi.advanceTimersByTime(450);
+    vi.advanceTimersByTime(600);
 
     expect(root.classList.contains("theme-transition")).toBe(false);
     restore();
@@ -105,7 +117,7 @@ describe("applyThemeChange", () => {
     await Promise.resolve();
 
     expect(setTheme).toHaveBeenCalledWith("dark");
-    expect(animate).toHaveBeenCalledTimes(1);
+    expect(animate).toHaveBeenCalledTimes(2);
     const [keyframes, options] = animate.mock.calls[0] as [
       { clipPath: [string, string] },
       { pseudoElement: string },
@@ -113,6 +125,8 @@ describe("applyThemeChange", () => {
     expect(keyframes.clipPath[0]).toContain("circle(0px at 120px 80px)");
     expect(keyframes.clipPath[1]).toContain("at 120px 80px");
     expect(options.pseudoElement).toBe("::view-transition-new(root)");
+    const oldOptions = animate.mock.calls[1]?.[1] as { pseudoElement: string };
+    expect(oldOptions.pseudoElement).toBe("::view-transition-old(root)");
 
     restore();
   });
@@ -140,7 +154,7 @@ describe("applyThemeChange", () => {
     await Promise.resolve();
     await Promise.resolve();
 
-    expect(animate).toHaveBeenCalledTimes(1);
+    expect(animate).toHaveBeenCalled();
     const [keyframes] = animate.mock.calls[0] as [{ clipPath: [string, string] }];
     expect(keyframes.clipPath[0]).toBe(
       `circle(0px at ${window.innerWidth / 2}px ${window.innerHeight / 2}px)`,

@@ -3,6 +3,7 @@
 import { AlertTriangle, Maximize2, Phone, Plus, ShieldCheck, Trash2, Volume2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
+import { Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { emergencyConfig } from "@/config/emergency.config";
@@ -62,7 +63,7 @@ export function EmergencyBoard() {
 
   return (
     <Container className="pt-28 pb-20 md:pt-32">
-      <header className="max-w-3xl">
+      <Reveal as="header" variant="slide-right" className="max-w-3xl">
         <p className="font-mono text-label font-medium tracking-[0.14em] text-fg-muted uppercase">
           {COPY.page.eyebrow}
         </p>
@@ -70,16 +71,19 @@ export function EmergencyBoard() {
           {COPY.page.title}
         </h1>
         <p className="mt-4 max-w-xl text-lg leading-relaxed text-fg-muted">{COPY.page.subtitle}</p>
-      </header>
+      </Reveal>
 
-      <div className="mt-6 flex flex-wrap items-center gap-3">
+      <Reveal variant="fade" delay={0.05} className="mt-6 flex flex-wrap items-center gap-3">
         <p className="flex items-center gap-2 rounded-pill border border-border bg-surface-2 px-4 py-2 text-sm text-fg-muted">
           <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-success" />
           {COPY.page.note}
         </p>
-      </div>
+      </Reveal>
 
-      <section
+      <Reveal
+        as="section"
+        variant="scale"
+        delay={0.08}
         aria-labelledby="emergency-number-heading"
         className="mt-8 flex flex-col gap-4 rounded-panel border-2 border-ink bg-signal p-5 text-on-signal shadow-hard sm:flex-row sm:items-center sm:justify-between md:p-6"
       >
@@ -105,20 +109,25 @@ export function EmergencyBoard() {
             </p>
           </div>
         </div>
-      </section>
+      </Reveal>
 
       <section className="mt-10" aria-labelledby="default-phrases-heading">
-        <h2
-          id="default-phrases-heading"
-          className="font-display text-2xl font-extrabold tracking-tight text-fg md:text-3xl"
-        >
-          {COPY.sections.defaultTitle}
-        </h2>
+        <Reveal variant="slide-right">
+          <h2
+            id="default-phrases-heading"
+            className="font-display text-2xl font-extrabold tracking-tight text-fg md:text-3xl"
+          >
+            {COPY.sections.defaultTitle}
+          </h2>
+        </Reveal>
 
         <ul className="mt-4 grid gap-4 sm:grid-cols-2">
-          {COPY.phrases.map((phrase) => (
-            <li
+          {COPY.phrases.map((phrase, index) => (
+            <Reveal
+              as="li"
               key={phrase.id}
+              variant="rise"
+              delay={Math.min(index, 6) * 0.05}
               className="flex flex-col justify-between gap-4 rounded-panel border border-border bg-surface p-5 shadow-card transition-[border-color,transform,box-shadow] duration-300 ease-expo hover:-translate-y-0.5 hover:border-border-strong hover:shadow-lift"
             >
               <p className="font-display text-xl leading-snug font-bold text-fg md:text-2xl">
@@ -145,7 +154,7 @@ export function EmergencyBoard() {
                   {COPY.actions.read}
                 </Button>
               </div>
-            </li>
+            </Reveal>
           ))}
         </ul>
 
@@ -158,61 +167,65 @@ export function EmergencyBoard() {
       </section>
 
       <section className="mt-12" aria-labelledby="custom-phrases-heading">
-        <h2
-          id="custom-phrases-heading"
-          className="font-display text-2xl font-extrabold tracking-tight text-fg md:text-3xl"
-        >
-          {COPY.sections.customTitle}
-        </h2>
-
-        <form
-          onSubmit={handleSubmit}
-          className="mt-4 rounded-panel border border-border bg-surface p-5 shadow-card"
-          noValidate
-        >
-          <h3 className="font-display text-xl font-bold text-fg">{COPY.custom.formTitle}</h3>
-          <label
-            htmlFor="custom-phrase-input"
-            className="mt-4 block font-mono text-label tracking-[0.14em] text-fg-muted uppercase"
+        <Reveal variant="slide-right">
+          <h2
+            id="custom-phrases-heading"
+            className="font-display text-2xl font-extrabold tracking-tight text-fg md:text-3xl"
           >
-            {COPY.custom.inputLabel}
-          </label>
-          <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-start">
-            <div className="flex-1">
-              <input
-                id="custom-phrase-input"
-                type="text"
-                value={draft}
-                onChange={(event) => {
-                  setDraft(event.target.value);
-                  if (formError) setFormError(null);
-                }}
-                placeholder={COPY.custom.placeholder}
-                disabled={!hydrated || limitReached}
-                aria-invalid={formError ? true : undefined}
-                aria-describedby="custom-phrase-help"
-                maxLength={emergencyConfig.customMaxLength}
-                className="min-h-12 w-full rounded-control border-2 border-border-strong bg-surface-2 px-3 text-base text-fg transition-[border-color,box-shadow] duration-200 placeholder:text-fg-muted hover:border-fg-muted focus-visible:border-signal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal disabled:opacity-60"
-              />
-              <p id="custom-phrase-help" className="mt-2 text-xs text-fg-muted">
-                {limitReached
-                  ? formatCopy(COPY.custom.limitReached, { max: emergencyConfig.customMaxCount })
-                  : formatCopy(COPY.custom.maxLengthNote, {
-                      max: emergencyConfig.customMaxLength,
-                    })}
-              </p>
-              {formError ? (
-                <p role="alert" className="mt-2 text-sm font-medium text-danger">
-                  {formError}
+            {COPY.sections.customTitle}
+          </h2>
+        </Reveal>
+
+        <Reveal variant="rise" delay={0.06}>
+          <form
+            onSubmit={handleSubmit}
+            className="mt-4 rounded-panel border border-border bg-surface p-5 shadow-card"
+            noValidate
+          >
+            <h3 className="font-display text-xl font-bold text-fg">{COPY.custom.formTitle}</h3>
+            <label
+              htmlFor="custom-phrase-input"
+              className="mt-4 block font-mono text-label tracking-[0.14em] text-fg-muted uppercase"
+            >
+              {COPY.custom.inputLabel}
+            </label>
+            <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-start">
+              <div className="flex-1">
+                <input
+                  id="custom-phrase-input"
+                  type="text"
+                  value={draft}
+                  onChange={(event) => {
+                    setDraft(event.target.value);
+                    if (formError) setFormError(null);
+                  }}
+                  placeholder={COPY.custom.placeholder}
+                  disabled={!hydrated || limitReached}
+                  aria-invalid={formError ? true : undefined}
+                  aria-describedby="custom-phrase-help"
+                  maxLength={emergencyConfig.customMaxLength}
+                  className="min-h-12 w-full rounded-control border-2 border-border-strong bg-surface-2 px-3 text-base text-fg transition-[border-color,box-shadow] duration-200 placeholder:text-fg-muted hover:border-fg-muted focus-visible:border-signal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal disabled:opacity-60"
+                />
+                <p id="custom-phrase-help" className="mt-2 text-xs text-fg-muted">
+                  {limitReached
+                    ? formatCopy(COPY.custom.limitReached, { max: emergencyConfig.customMaxCount })
+                    : formatCopy(COPY.custom.maxLengthNote, {
+                        max: emergencyConfig.customMaxLength,
+                      })}
                 </p>
-              ) : null}
+                {formError ? (
+                  <p role="alert" className="mt-2 text-sm font-medium text-danger">
+                    {formError}
+                  </p>
+                ) : null}
+              </div>
+              <Button type="submit" magnetic={false} disabled={!hydrated || limitReached}>
+                <Plus aria-hidden="true" className="size-4" />
+                {COPY.actions.add}
+              </Button>
             </div>
-            <Button type="submit" magnetic={false} disabled={!hydrated || limitReached}>
-              <Plus aria-hidden="true" className="size-4" />
-              {COPY.actions.add}
-            </Button>
-          </div>
-        </form>
+          </form>
+        </Reveal>
 
         <p aria-live="polite" className="mt-3 min-h-6 text-sm text-success">
           {status}
@@ -226,9 +239,12 @@ export function EmergencyBoard() {
           </p>
         ) : (
           <ul className="mt-4 grid gap-4 sm:grid-cols-2">
-            {customPhrases.map((phrase) => (
-              <li
+            {customPhrases.map((phrase, index) => (
+              <Reveal
+                as="li"
                 key={phrase.id}
+                variant="rise"
+                delay={Math.min(index, 6) * 0.05}
                 className="flex flex-col justify-between gap-4 rounded-panel border border-border bg-surface p-5 shadow-card"
               >
                 <p className="font-display text-xl leading-snug font-bold text-fg md:text-2xl">
@@ -265,7 +281,7 @@ export function EmergencyBoard() {
                     {COPY.actions.delete}
                   </Button>
                 </div>
-              </li>
+              </Reveal>
             ))}
           </ul>
         )}

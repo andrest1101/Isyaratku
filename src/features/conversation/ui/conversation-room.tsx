@@ -13,6 +13,7 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { useState, type FormEvent } from "react";
 
+import { Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { conversationConfig } from "@/config/conversation.config";
@@ -87,7 +88,7 @@ export function ConversationRoom() {
 
   return (
     <Container className="pt-28 pb-20 md:pt-32">
-      <header className="max-w-3xl">
+      <Reveal as="header" variant="slide-right" className="max-w-3xl">
         <p className="font-mono text-label font-medium tracking-[0.14em] text-fg-muted uppercase">
           {COPY.page.eyebrow}
         </p>
@@ -95,7 +96,7 @@ export function ConversationRoom() {
           {COPY.page.title}
         </h1>
         <p className="mt-4 max-w-xl text-lg leading-relaxed text-fg-muted">{COPY.page.subtitle}</p>
-      </header>
+      </Reveal>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <p className="flex items-center gap-2 rounded-pill border border-border bg-surface-2 px-4 py-2 text-sm text-fg-muted">

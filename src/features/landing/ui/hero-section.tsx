@@ -88,7 +88,9 @@ export function HeroSection() {
             </p>
           </Reveal>
 
-          <HeroConstellation />
+          <Reveal variant="slide-left" delay={0.12} className="w-full">
+            <HeroConstellation />
+          </Reveal>
         </div>
 
         <div className="mt-14 hidden md:block">

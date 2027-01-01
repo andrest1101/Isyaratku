@@ -3,6 +3,7 @@
 import { ArrowLeft, ArrowRight, BookOpenCheck, Check, Hand, Info, Sparkles } from "lucide-react";
 import Link from "next/link";
 
+import { Reveal } from "@/components/motion/reveal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -39,7 +40,7 @@ export function DictionaryDetail({ letter, similar }: DictionaryDetailProps) {
       </Link>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)] lg:items-start">
-        <div className="mx-auto w-full max-w-md">
+        <Reveal variant="slide-right" delay={0.04} className="mx-auto w-full max-w-md">
           <LetterReference
             letter={letter.letter}
             imageSrc={letter.imageSrc}
@@ -49,9 +50,13 @@ export function DictionaryDetail({ letter, similar }: DictionaryDetailProps) {
             ready={ready}
             priority
           />
-        </div>
+        </Reveal>
 
-        <div className="rounded-panel border border-border bg-surface p-5 shadow-card transition-[border-color,box-shadow] duration-300 hover:border-border-strong hover:shadow-lift md:p-7">
+        <Reveal
+          variant="slide-left"
+          delay={0.1}
+          className="rounded-panel border border-border bg-surface p-5 shadow-card transition-[border-color,box-shadow] duration-300 hover:border-border-strong hover:shadow-lift md:p-7"
+        >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="font-mono text-label tracking-[0.14em] text-fg-muted uppercase">
@@ -125,34 +130,36 @@ export function DictionaryDetail({ letter, similar }: DictionaryDetailProps) {
               {isLearned ? COPY.detail.markUnlearned : COPY.detail.markLearned}
             </Button>
           </div>
-        </div>
+        </Reveal>
       </div>
 
       <section className="mt-10" aria-labelledby="similar-heading">
-        <h2
-          id="similar-heading"
-          className="font-display text-2xl font-extrabold tracking-tight text-fg"
-        >
-          {COPY.detail.relatedTitle}
-        </h2>
-        {similar.length === 0 ? (
-          <p className="mt-3 text-sm text-fg-muted">{COPY.detail.noSimilar}</p>
-        ) : (
-          <ul className="mt-4 flex flex-wrap gap-3">
-            {similar.map((item) => (
-              <li key={item.slug}>
-                <Link
-                  href={`/dictionary/${item.slug}`}
-                  prefetch={false}
-                  className="inline-flex min-h-14 items-center gap-3 rounded-card border-2 border-border bg-surface px-4 text-fg shadow-card transition-[border-color,transform,box-shadow] duration-300 ease-expo hover:-translate-y-0.5 hover:border-signal hover:shadow-lift focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal"
-                >
-                  <span className="font-display text-2xl font-extrabold">{item.letter}</span>
-                  <span className="text-sm text-fg-muted">{item.description}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+        <Reveal variant="rise" delay={0.06}>
+          <h2
+            id="similar-heading"
+            className="font-display text-2xl font-extrabold tracking-tight text-fg"
+          >
+            {COPY.detail.relatedTitle}
+          </h2>
+          {similar.length === 0 ? (
+            <p className="mt-3 text-sm text-fg-muted">{COPY.detail.noSimilar}</p>
+          ) : (
+            <ul className="mt-4 flex flex-wrap gap-3">
+              {similar.map((item, index) => (
+                <Reveal as="li" key={item.slug} variant="scale" delay={Math.min(index, 6) * 0.05}>
+                  <Link
+                    href={`/dictionary/${item.slug}`}
+                    prefetch={false}
+                    className="inline-flex min-h-14 items-center gap-3 rounded-card border-2 border-border bg-surface px-4 text-fg shadow-card transition-[border-color,transform,box-shadow] duration-300 ease-expo hover:-translate-y-0.5 hover:border-signal hover:shadow-lift focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal"
+                  >
+                    <span className="font-display text-2xl font-extrabold">{item.letter}</span>
+                    <span className="text-sm text-fg-muted">{item.description}</span>
+                  </Link>
+                </Reveal>
+              ))}
+            </ul>
+          )}
+        </Reveal>
       </section>
     </Container>
   );

@@ -3,6 +3,7 @@
 import { useScroll, useMotionValueEvent } from "motion/react";
 import { useRef, useState } from "react";
 
+import { Reveal } from "@/components/motion/reveal";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { landingContent } from "@/content/id/landing";
@@ -41,49 +42,55 @@ export function HowItWorks() {
       <div className="lg:sticky lg:top-0 lg:flex lg:min-h-dvh lg:items-center">
         <Container className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
           <div>
-            <SectionHeading
-              id="cara-kerja-title"
-              eyebrow={content.eyebrow}
-              title={content.title}
-              description={content.description}
-            />
+            <Reveal variant="slide-right">
+              <SectionHeading
+                id="cara-kerja-title"
+                eyebrow={content.eyebrow}
+                title={content.title}
+                description={content.description}
+              />
+            </Reveal>
 
-            <ol className="mt-9 space-y-3">
-              {content.steps.map((step, index) => {
-                const active = index === activeStep;
+            <Reveal variant="rise" delay={0.08}>
+              <ol className="mt-9 space-y-3">
+                {content.steps.map((step, index) => {
+                  const active = index === activeStep;
 
-                return (
-                  <li
-                    key={step.number}
-                    aria-current={active ? "step" : undefined}
-                    className={cn(
-                      "rounded-card border-2 p-4 transition-[border-color,background-color,box-shadow] duration-300 md:p-5",
-                      active
-                        ? "border-signal bg-surface shadow-card"
-                        : "border-transparent lg:border-border lg:bg-surface/70",
-                    )}
-                  >
-                    <div className="flex items-start gap-4">
-                      <span
-                        className={cn(
-                          "mt-1 font-mono text-label font-semibold tracking-[0.14em]",
-                          active ? "text-signal-text" : "text-fg-muted",
-                        )}
-                      >
-                        {step.number}
-                      </span>
-                      <div>
-                        <h3 className="font-display text-h3 text-fg">{step.title}</h3>
-                        <p className="mt-1.5 max-w-[46ch] text-base text-fg-muted">{step.body}</p>
+                  return (
+                    <li
+                      key={step.number}
+                      aria-current={active ? "step" : undefined}
+                      className={cn(
+                        "rounded-card border-2 p-4 transition-[border-color,background-color,box-shadow] duration-300 md:p-5",
+                        active
+                          ? "border-signal bg-surface shadow-card"
+                          : "border-transparent lg:border-border lg:bg-surface/70",
+                      )}
+                    >
+                      <div className="flex items-start gap-4">
+                        <span
+                          className={cn(
+                            "mt-1 font-mono text-label font-semibold tracking-[0.14em]",
+                            active ? "text-signal-text" : "text-fg-muted",
+                          )}
+                        >
+                          {step.number}
+                        </span>
+                        <div>
+                          <h3 className="font-display text-h3 text-fg">{step.title}</h3>
+                          <p className="mt-1.5 max-w-[46ch] text-base text-fg-muted">{step.body}</p>
+                        </div>
                       </div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
+                    </li>
+                  );
+                })}
+              </ol>
+            </Reveal>
           </div>
 
-          <HowItWorksVisual activeStep={activeStep} drawProgress={drawProgress} />
+          <Reveal variant="slide-left" delay={0.12} className="min-w-0">
+            <HowItWorksVisual activeStep={activeStep} drawProgress={drawProgress} />
+          </Reveal>
         </Container>
       </div>
     </section>

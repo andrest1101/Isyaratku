@@ -204,14 +204,33 @@ html.theme-transition *,
 html.theme-transition *::before,
 html.theme-transition *::after {
   transition:
-    background-color 420ms var(--ease-expo),
-    border-color 420ms var(--ease-expo),
-    color 420ms var(--ease-expo),
-    fill 420ms var(--ease-expo),
-    stroke 420ms var(--ease-expo),
-    outline-color 420ms var(--ease-expo),
-    box-shadow 420ms var(--ease-expo) !important;
+    background-color 520ms var(--ease-expo),
+    border-color 520ms var(--ease-expo),
+    color 520ms var(--ease-expo),
+    fill 520ms var(--ease-expo),
+    stroke 520ms var(--ease-expo),
+    outline-color 520ms var(--ease-expo),
+    box-shadow 520ms var(--ease-expo),
+    text-decoration-color 520ms var(--ease-expo) !important;
   transition-delay: 0s !important;
+}
+
+/* Lapisan ripple untuk fallback transisi tema tanpa View Transitions. */
+.theme-reveal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--theme-origin-x, 50%) var(--theme-origin-y, 50%),
+    color-mix(in srgb, var(--bg) 58%, transparent) 0%,
+    transparent 62%
+  );
+  will-change: opacity, transform;
+}
+
+html[data-reduce-motion="true"] .theme-reveal-overlay {
+  display: none;
 }
 
 @keyframes decorative-pulse {
@@ -242,24 +261,6 @@ html.theme-transition *::after {
 
 @utility animate-letter-bob {
   animation: letter-bob 2.8s var(--ease-expo) infinite;
-}
-
-@keyframes marquee-slide {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.marquee-track {
-  animation: marquee-slide var(--marquee-duration, 42s) linear infinite;
-  will-change: transform;
-}
-
-.marquee-track[data-marquee-direction="right"] {
-  animation-direction: reverse;
 }
 
 @keyframes page-fade {
@@ -344,28 +345,6 @@ html[data-camera-active="true"] [data-decorative="true"] * {
   animation-play-state: paused !important;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-
-  html.theme-transition *,
-  html.theme-transition *::before,
-  html.theme-transition *::after {
-    transition-duration: 0.01ms !important;
-  }
-
-  .marquee-track {
-    animation: none !important;
-    transform: none !important;
-  }
-}
-
 @media (prefers-contrast: more) {
   :root,
   .light,
@@ -404,11 +383,6 @@ html[data-reduce-motion="true"] *::after {
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
-}
-
-html[data-reduce-motion="true"] .marquee-track {
-  animation: none !important;
-  transform: none !important;
 }
 
 /* Ukuran teks hasil translator sesuai Pengaturan (Normal/Besar/Sangat besar). */

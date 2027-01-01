@@ -11,7 +11,7 @@ export function LetterMarquee() {
       className="relative overflow-hidden py-10 md:py-14"
     >
       <div className="-mx-4 rotate-[-2deg] border-y-2 border-ink bg-signal py-4 shadow-[0_10px_0_-3px_var(--ink)] md:-mx-8 md:py-5">
-        <Marquee durationSeconds={52} ariaLabel={content.screenReaderLabel}>
+        <Marquee durationSeconds={30} direction="right" ariaLabel={content.screenReaderLabel}>
           <div className="flex items-center gap-3 pr-3 md:gap-4 md:pr-4">
             {letters.map((letter, index) => (
               <span

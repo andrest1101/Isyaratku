@@ -32,17 +32,23 @@ function getItem(id: FeatureCardId): FeatureCardItem | undefined {
 interface FeatureSlotProps {
   id: FeatureCardId;
   className?: string;
+  delay?: number;
+  variant?: "rise" | "scale" | "slide-left";
   render: (item: FeatureCardItem, index: string) => ReactNode;
 }
 
-function FeatureSlot({ id, className, render }: FeatureSlotProps) {
+function FeatureSlot({ id, className, delay = 0, variant = "rise", render }: FeatureSlotProps) {
   const item = getItem(id);
 
   if (!item) {
     return null;
   }
 
-  return <div className={cn("min-w-0", className)}>{render(item, numberFor(id))}</div>;
+  return (
+    <Reveal variant={variant} delay={delay} className={cn("h-full min-w-0", className)}>
+      {render(item, numberFor(id))}
+    </Reveal>
+  );
 }
 
 export function FeaturesBento() {
@@ -53,7 +59,7 @@ export function FeaturesBento() {
       className="relative border-y border-border bg-surface-2/60 py-20 md:py-28"
     >
       <Container>
-        <Reveal>
+        <Reveal variant="slide-right">
           <SectionHeading
             id="fitur-title"
             eyebrow={content.eyebrow}
@@ -67,16 +73,21 @@ export function FeaturesBento() {
             <FeatureSlot
               id="translator"
               className="lg:col-span-7"
+              variant="scale"
               render={(item, index) => <TranslatorCard item={item} index={index} />}
             />
 
             <div className="grid min-w-0 gap-5 md:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
               <FeatureSlot
                 id="learn"
+                delay={0.08}
+                variant="slide-left"
                 render={(item, index) => <LearnCard item={item} index={index} />}
               />
               <FeatureSlot
                 id="privacy"
+                delay={0.14}
+                variant="slide-left"
                 render={(item, index) => <PrivacyCard item={item} index={index} />}
               />
             </div>
@@ -85,14 +96,17 @@ export function FeaturesBento() {
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             <FeatureSlot
               id="dictionary"
+              delay={0.04}
               render={(item, index) => <DictionaryCard item={item} index={index} />}
             />
             <FeatureSlot
               id="emergency"
+              delay={0.1}
               render={(item, index) => <EmergencyCard item={item} index={index} />}
             />
             <FeatureSlot
               id="text-to-sign"
+              delay={0.16}
               className="md:col-span-2 lg:col-span-1"
               render={(item, index) => <TextToSignCard item={item} index={index} />}
             />

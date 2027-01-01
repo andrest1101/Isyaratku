@@ -128,7 +128,7 @@ export function SettingsPanel() {
 
   return (
     <Container className="pt-28 pb-20 md:pt-32">
-      <header className="max-w-3xl">
+      <Reveal as="header" variant="slide-right" className="max-w-3xl">
         <p className="font-mono text-label font-medium tracking-[0.14em] text-fg-muted uppercase">
           {COPY.page.eyebrow}
         </p>
@@ -136,7 +136,7 @@ export function SettingsPanel() {
           {COPY.page.title}
         </h1>
         <p className="mt-4 max-w-xl text-lg leading-relaxed text-fg-muted">{COPY.page.subtitle}</p>
-      </header>
+      </Reveal>
 
       <p role="status" aria-live="polite" className="mt-4 min-h-6 text-sm text-success">
         {status}

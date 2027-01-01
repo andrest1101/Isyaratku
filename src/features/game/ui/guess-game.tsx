@@ -16,6 +16,7 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { Reveal } from "@/components/motion/reveal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
@@ -134,7 +135,7 @@ export function GuessGame({ letters }: GuessGameProps) {
 
   return (
     <Container className="pt-28 pb-20 md:pt-32">
-      <header className="max-w-3xl">
+      <Reveal as="header" variant="slide-right" className="max-w-3xl">
         <p className="font-mono text-label font-medium tracking-[0.14em] text-fg-muted uppercase">
           {COPY.page.eyebrow}
         </p>
@@ -142,7 +143,7 @@ export function GuessGame({ letters }: GuessGameProps) {
           {COPY.page.title}
         </h1>
         <p className="mt-4 max-w-xl text-lg leading-relaxed text-fg-muted">{COPY.page.subtitle}</p>
-      </header>
+      </Reveal>
 
       {phase === "idle" ? (
         <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:items-start">

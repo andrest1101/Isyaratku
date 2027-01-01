@@ -271,8 +271,8 @@ export function SiteNav({ pathname, onMenuOpenChange }: SiteNavProps) {
                   >
                     <ul
                       className={cn(
-                        "grid gap-1 rounded-panel border-2 border-ink bg-surface p-2 shadow-lift dark:border-ink-soft",
-                        wide ? "w-[26rem] grid-cols-2" : "w-60",
+                        "grid gap-1 rounded-card border border-border bg-surface/95 p-2 shadow-card backdrop-blur-xl",
+                        wide ? "w-[25rem] grid-cols-2" : "w-60",
                       )}
                     >
                       {entry.items.map((item) => {
@@ -290,16 +290,16 @@ export function SiteNav({ pathname, onMenuOpenChange }: SiteNavProps) {
                                 "group flex min-h-12 items-center gap-3 rounded-control px-2.5 py-2 text-sm font-medium transition-colors",
                                 itemActive
                                   ? "bg-surface-2 text-fg"
-                                  : "text-fg-muted hover:bg-surface-2 hover:text-fg",
+                                  : "text-fg-muted hover:bg-surface-2/80 hover:text-fg",
                               )}
                             >
                               <span
                                 aria-hidden="true"
                                 className={cn(
-                                  "flex size-9 shrink-0 items-center justify-center rounded-control border-2 transition-[background-color,border-color,color,transform] duration-200 ease-expo group-hover:-rotate-3",
+                                  "flex size-9 shrink-0 items-center justify-center rounded-control border transition-[background-color,border-color,color] duration-200 ease-expo",
                                   itemActive
-                                    ? "border-ink bg-signal text-on-signal"
-                                    : "border-border bg-surface text-fg-muted group-hover:border-ink group-hover:bg-signal group-hover:text-on-signal",
+                                    ? "border-signal/60 bg-signal/15 text-signal-text"
+                                    : "border-border bg-surface-2/50 text-fg-muted group-hover:border-border-strong group-hover:bg-surface-2 group-hover:text-fg",
                                 )}
                               >
                                 <Icon className="size-4" strokeWidth={2} />

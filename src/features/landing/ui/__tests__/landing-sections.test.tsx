@@ -37,7 +37,7 @@ describe("HeroSection", () => {
 });
 
 describe("LetterMarquee", () => {
-  it("runs the alphabet continuously with a duplicated CSS track and no pause control", () => {
+  it("runs the alphabet to the right with a duplicated draggable track and no pause control", () => {
     const { container } = render(<LetterMarquee />);
     const section = container.querySelector("section");
     expect(section).toHaveAttribute("aria-label", landingContent.marquee.screenReaderLabel);
@@ -45,7 +45,7 @@ describe("LetterMarquee", () => {
 
     const track = container.querySelector(".marquee-track");
     expect(track).toHaveAttribute("data-decorative", "true");
-    expect(track).toHaveAttribute("data-marquee-direction", "left");
+    expect(track).toHaveAttribute("data-marquee-direction", "right");
     expect(container.querySelectorAll("[data-decorative='true'] .flex.shrink-0")).toHaveLength(2);
     expect(screen.getAllByText("A")).toHaveLength(2);
   });

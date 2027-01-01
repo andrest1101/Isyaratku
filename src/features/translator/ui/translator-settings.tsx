@@ -55,9 +55,9 @@ export function TranslatorSettings({
       </h2>
 
       <div className="mt-5 grid gap-6 lg:grid-cols-3 lg:gap-0">
-        <fieldset className="grid gap-3 border-0 p-0 lg:pr-6">
+        <fieldset className="grid content-start gap-3 border-0 p-0 lg:pr-6">
           <legend className="text-sm font-semibold text-fg">{settings.sensitivityLabel}</legend>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-start gap-2">
             {SENSITIVITIES.map((value) => (
               <Chip
                 key={value}

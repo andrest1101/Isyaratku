@@ -6,7 +6,9 @@ import { EmergencyTeaser } from "@/features/landing/ui/emergency-teaser";
 import { LetterMarquee } from "@/features/landing/ui/letter-marquee";
 import { FaqSection } from "@/features/landing/ui/faq-section";
 import { FeaturesBento } from "@/features/landing/ui/features-bento";
+import { FinalCta } from "@/features/landing/ui/final-cta";
 import { HeroSection } from "@/features/landing/ui/hero-section";
+import { HowItWorks } from "@/features/landing/ui/how-it-works";
 import { LearnPreview } from "@/features/landing/ui/learn-preview";
 import { SiteNav } from "@/features/landing/ui/site-nav";
 
@@ -52,17 +54,20 @@ describe("LetterMarquee", () => {
 });
 
 describe("SiteNav", () => {
-  it("opens grouped menus and lists every discoverable page", async () => {
+  it("opens grouped menus, lists every discoverable page, and highlights hover targets in signal yellow", async () => {
     render(<SiteNav pathname="/" />);
 
     const learnTrigger = screen.getByRole("button", { name: "Belajar" });
     expect(learnTrigger).toHaveAttribute("aria-expanded", "false");
+    expect(learnTrigger).toHaveClass("hover:bg-signal", "hover:text-on-signal");
     fireEvent.click(learnTrigger);
 
     await waitFor(() => {
       expect(learnTrigger).toHaveAttribute("aria-expanded", "true");
     });
-    expect(screen.getByRole("link", { name: "Game Kuis" })).toHaveAttribute("href", "/game");
+    const gameLink = screen.getByRole("link", { name: "Game Kuis" });
+    expect(gameLink).toHaveAttribute("href", "/game");
+    expect(gameLink).toHaveClass("hover:bg-signal", "hover:text-on-signal");
     expect(screen.getByRole("link", { name: "Panduan" })).toHaveAttribute("href", "/guide");
 
     const moreTrigger = screen.getByRole("button", { name: "Lainnya" });
@@ -73,6 +78,58 @@ describe("SiteNav", () => {
     });
     expect(screen.getByRole("link", { name: "Pengaturan" })).toHaveAttribute("href", "/settings");
     expect(learnTrigger).toHaveAttribute("aria-expanded", "false");
+  });
+});
+
+describe("HowItWorks", () => {
+  it("lets the visitor pick a step directly from the step cards without extra controls", async () => {
+    render(<HowItWorks />);
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: landingContent.howItWorks.title }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Langkah 01 / 03")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Izinkan kamera/ })).toHaveAttribute(
+      "aria-current",
+      "step",
+    );
+    expect(screen.getAllByRole("button")).toHaveLength(3);
+    expect(screen.queryByRole("group", { name: /langkah/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Jeda|Lanjutkan/ })).not.toBeInTheDocument();
+
+    const secondStep = screen.getByRole("button", { name: /Tunjukkan abjad jari/ });
+    expect(secondStep).not.toHaveAttribute("aria-current");
+    fireEvent.click(secondStep);
+
+    await waitFor(() => {
+      expect(secondStep).toHaveAttribute("aria-current", "step");
+    });
+    expect(screen.getByText("Langkah 02 / 03")).toBeInTheDocument();
+  });
+
+  it("keeps manual step selection under reduced motion", async () => {
+    document.documentElement.dataset.reduceMotion = "true";
+    try {
+      render(<HowItWorks />);
+
+      fireEvent.click(screen.getByRole("button", { name: /Baca hasilnya/ }));
+      await waitFor(() => {
+        expect(screen.getByText("Langkah 03 / 03")).toBeInTheDocument();
+      });
+    } finally {
+      delete document.documentElement.dataset.reduceMotion;
+    }
+  });
+});
+
+describe("FinalCta", () => {
+  it("keeps one link with the visible label Klik and a descriptive accessible name", () => {
+    render(<FinalCta />);
+
+    const cta = screen.getByRole("link", { name: landingContent.finalCta.ctaAriaLabel });
+    expect(cta).toHaveAttribute("href", "/translator");
+    expect(cta).toHaveTextContent(landingContent.finalCta.cta.label);
+    expect(screen.getAllByRole("link")).toHaveLength(1);
   });
 });
 

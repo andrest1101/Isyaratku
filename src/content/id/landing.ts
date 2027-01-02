@@ -227,7 +227,8 @@ export const landingContent: LandingContent = {
   finalCta: {
     titleLead: "Mulai sekarang.",
     titleEmphasis: "Cukup satu tautan.",
-    cta: { href: "/translator", label: "Mulai Terjemahkan" },
+    cta: { href: "/translator", label: "Klik" },
+    ctaAriaLabel: "Klik untuk membuka halaman Terjemahkan",
     constellationLabel: "Konstelasi tangan hias di latar",
   },
   footer: {

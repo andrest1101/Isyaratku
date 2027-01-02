@@ -88,6 +88,8 @@ describe("landing content", () => {
 
   it("has three how-it-works steps and six unique bento features", () => {
     expect(landingContent.howItWorks.steps.map((step) => step.number)).toEqual(["01", "02", "03"]);
+    expect(landingContent.finalCta.cta).toEqual({ href: "/translator", label: "Klik" });
+    expect(landingContent.finalCta.ctaAriaLabel).toBe("Klik untuk membuka halaman Terjemahkan");
     expect(landingContent.features.items).toHaveLength(6);
     expect(new Set(landingContent.features.items.map((item) => item.id)).size).toBe(6);
     expect(landingContent.features.items.find((item) => item.id === "text-to-sign")?.note).toBe(

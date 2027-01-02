@@ -14,7 +14,7 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     background_color: pwaConfig.backgroundColor,
-    theme_color: pwaConfig.themeColor,
+    theme_color: pwaConfig.themeColor.light,
     categories: ["education", "communication"],
     icons: [
       {

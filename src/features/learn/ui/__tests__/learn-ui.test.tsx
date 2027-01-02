@@ -111,7 +111,8 @@ describe("Learn UI", () => {
     const lockedBadge = screen.getByRole("listitem", {
       name: "Lencana Tiga Hari: Belum didapat",
     });
-    expect(lockedBadge).toHaveAttribute("tabindex", "0");
+    expect(lockedBadge).not.toHaveAttribute("tabindex");
+    expect(lockedBadge).toHaveAttribute("data-earned", "false");
     expect(
       within(lockedBadge).getByRole("heading", { level: 3, name: "Tiga Hari" }),
     ).toBeInTheDocument();
@@ -119,6 +120,9 @@ describe("Learn UI", () => {
       within(lockedBadge).getByText(learnContent.badges["tiga-hari"].description),
     ).toBeInTheDocument();
     expect(within(lockedBadge).getByText(learnContent.page.badgeLocked)).toBeInTheDocument();
+    expect(
+      document.querySelectorAll('[aria-labelledby="learn-badges-title"] li[data-earned="false"]'),
+    ).toHaveLength(6);
   });
 
   it("keeps a locked lesson closed and explains the unlock rule", async () => {
@@ -277,9 +281,11 @@ describe("Learn UI", () => {
       ).toBeInTheDocument();
     });
     expect(screen.getByText(learnContent.page.badgeEarned)).toBeInTheDocument();
-    expect(
-      screen.getByRole("listitem", { name: "Lencana Langkah Pertama: Sudah didapat" }),
-    ).toBeInTheDocument();
+    const earnedBadge = screen.getByRole("listitem", {
+      name: "Lencana Langkah Pertama: Sudah didapat",
+    });
+    expect(earnedBadge).toHaveAttribute("data-earned", "true");
+    expect(earnedBadge).not.toHaveAttribute("tabindex");
     const continueLinks = screen.getAllByRole("link", {
       name: learnContent.path.actionContinue,
     });

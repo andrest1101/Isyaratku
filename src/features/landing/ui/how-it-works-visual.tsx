@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 
 interface HowItWorksVisualProps {
   activeStep: number;
-  drawProgress: number;
 }
 
 const content = landingContent.howItWorks;
@@ -31,7 +30,7 @@ function cornerClass(position: "top-left" | "top-right" | "bottom-left" | "botto
   }
 }
 
-export function HowItWorksVisual({ activeStep, drawProgress }: HowItWorksVisualProps) {
+export function HowItWorksVisual({ activeStep }: HowItWorksVisualProps) {
   const reducedMotion = usePrefersReducedMotion();
   const scanning = activeStep === 0 && !reducedMotion;
   const currentStep = content.steps[activeStep] ?? content.steps[0];
@@ -74,7 +73,11 @@ export function HowItWorksVisual({ activeStep, drawProgress }: HowItWorksVisualP
       <div className="relative z-10 mt-4 h-[calc(100%-3rem)]">
         <motion.div
           initial={false}
-          animate={{ opacity: activeStep === 0 ? 1 : 0, scale: activeStep === 0 ? 1 : 0.96 }}
+          animate={{
+            opacity: activeStep === 0 ? 1 : 0,
+            scale: activeStep === 0 ? 1 : 0.96,
+            y: activeStep === 0 ? 0 : 12,
+          }}
           transition={layerTransition}
           className="absolute inset-0 flex flex-col items-center justify-center gap-5"
         >
@@ -103,20 +106,26 @@ export function HowItWorksVisual({ activeStep, drawProgress }: HowItWorksVisualP
             <motion.span
               data-decorative="true"
               aria-hidden="true"
-              animate={scanning ? { top: ["12%", "88%", "12%"] } : { top: "50%" }}
+              animate={
+                scanning ? { y: [-64, 64, -64], opacity: [0.55, 1, 0.55] } : { y: 0, opacity: 1 }
+              }
               transition={
                 scanning
                   ? { duration: 2.4, repeat: Infinity, ease: "easeInOut" }
                   : { duration: 0.2 }
               }
-              className="absolute inset-x-3 h-0.5 bg-signal"
+              className="absolute inset-x-3 top-1/2 h-0.5 bg-signal"
             />
           </div>
         </motion.div>
 
         <motion.div
           initial={false}
-          animate={{ opacity: activeStep === 1 ? 1 : 0, scale: activeStep === 1 ? 1 : 0.96 }}
+          animate={{
+            opacity: activeStep === 1 ? 1 : 0,
+            scale: activeStep === 1 ? 1 : 0.96,
+            y: activeStep === 1 ? 0 : 12,
+          }}
           transition={layerTransition}
           className="absolute inset-0 flex flex-col items-center justify-center gap-3"
         >
@@ -124,16 +133,16 @@ export function HowItWorksVisual({ activeStep, drawProgress }: HowItWorksVisualP
             <Hand aria-hidden="true" size={14} className="text-signal" />
             {visual.constellationLabel}
           </span>
-          <HandConstellation
-            pose="open"
-            draw={activeStep > 1 ? 1 : drawProgress}
-            className="w-36 md:w-44"
-          />
+          <HandConstellation pose="open" draw={activeStep >= 1 ? 1 : 0} className="w-36 md:w-44" />
         </motion.div>
 
         <motion.div
           initial={false}
-          animate={{ opacity: activeStep === 2 ? 1 : 0, scale: activeStep === 2 ? 1 : 0.96 }}
+          animate={{
+            opacity: activeStep === 2 ? 1 : 0,
+            scale: activeStep === 2 ? 1 : 0.96,
+            y: activeStep === 2 ? 0 : 12,
+          }}
           transition={layerTransition}
           className="absolute inset-0 flex flex-col items-center justify-center gap-4"
         >

@@ -86,6 +86,7 @@ export function FinalCta() {
                 href={content.cta.href}
                 size="lg"
                 withArrow
+                aria-label={content.ctaAriaLabel}
                 className="shadow-[4px_4px_0_0_var(--on-ink)] active:shadow-none"
               >
                 {content.cta.label}

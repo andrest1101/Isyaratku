@@ -93,6 +93,40 @@ export function isCorrectAnswer(question: GameQuestion, selectedLetter: string):
   return question.answerLetter === selectedLetter;
 }
 
+export type QuestionStatus = "correct" | "incorrect" | "current" | "unanswered";
+
+export interface QuestionProgress {
+  questionId: string;
+  status: QuestionStatus;
+}
+
+/**
+ * Status tiap soal untuk indikator kemajuan: jawaban terpilih menentukan
+ * benar/belum tepat, soal aktif yang belum dijawab ditandai `current`, dan
+ * sisanya `unanswered`. Warna tidak pernah menjadi satu-satunya penanda.
+ */
+export function resolveQuestionProgress(
+  questions: readonly GameQuestion[],
+  answers: readonly (string | null | undefined)[],
+  currentIndex: number,
+): QuestionProgress[] {
+  return questions.map((question, index) => {
+    const answer = answers[index];
+
+    if (answer !== null && answer !== undefined) {
+      return {
+        questionId: question.id,
+        status: answer === question.answerLetter ? "correct" : "incorrect",
+      };
+    }
+
+    return {
+      questionId: question.id,
+      status: index === currentIndex ? "current" : "unanswered",
+    };
+  });
+}
+
 /**
  * Menghitung skor dari daftar jawaban yang sejajar dengan soal.
  * Jawaban kosong/tidak dikenal dihitung salah.

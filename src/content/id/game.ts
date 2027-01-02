@@ -36,6 +36,10 @@ export const gameContent: GameContent = {
     scoreLabel: "Poin",
     correctLabel: "Benar",
     wrongLabel: "Belum tepat",
+    progressLabel: "Kemajuan soal",
+    progressItem: "Soal {current}: {status}",
+    currentLabel: "Sedang dikerjakan",
+    unansweredLabel: "Belum dijawab",
   },
   feedback: {
     correct: ["Tepat!", "Bagus sekali.", "Mantap, lanjut."],

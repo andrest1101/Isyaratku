@@ -5,6 +5,7 @@ import { motion, useInView } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { Counter } from "@/components/motion/counter";
 import { Reveal } from "@/components/motion/reveal";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -93,15 +94,20 @@ export function LearnPreview() {
   return (
     <section id="belajar" aria-labelledby="belajar-title" className="relative py-20 md:py-28">
       <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-        <Reveal>
+        <div>
           <SectionHeading
             id="belajar-title"
             eyebrow={content.eyebrow}
             title={content.title}
             description={content.body}
+            reveal
           />
 
-          <div className="mt-8 flex flex-wrap items-center gap-4 sm:gap-5">
+          <Reveal
+            variant="rise"
+            delay={0.18}
+            className="mt-8 flex flex-wrap items-center gap-4 sm:gap-5"
+          >
             <MagneticLink href={content.cta.href} size="lg" withArrow>
               {content.cta.label}
             </MagneticLink>
@@ -110,13 +116,13 @@ export function LearnPreview() {
               <Sparkles aria-hidden="true" size={18} strokeWidth={2} className="text-signal" />
               <div>
                 <p className="font-display text-lg leading-none font-extrabold">
-                  +{content.xpValue}
+                  +<Counter from={0} to={content.xpValue} />
                 </p>
                 <p className="mt-0.5 text-xs leading-tight font-medium">{content.xpLabel}</p>
               </div>
             </div>
-          </div>
-        </Reveal>
+          </Reveal>
+        </div>
 
         <Reveal variant="scale" delay={0.08} className="relative">
           <Card
@@ -178,8 +184,8 @@ export function LearnPreview() {
                       className="absolute -translate-x-1/2 -translate-y-1/2"
                     >
                       <motion.div
-                        initial={reduced ? false : { scale: 0.72 }}
-                        whileInView={reduced ? undefined : { scale: 1 }}
+                        initial={reduced ? false : { scale: 0.72, opacity: 0 }}
+                        whileInView={reduced ? undefined : { scale: 1, opacity: 1 }}
                         viewport={{ once: true, amount: 0.4 }}
                         transition={{
                           duration: 0.45,

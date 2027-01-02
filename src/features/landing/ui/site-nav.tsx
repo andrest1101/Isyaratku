@@ -167,8 +167,8 @@ export function SiteNav({ pathname, onMenuOpenChange }: SiteNavProps) {
                   prefetch={false}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative flex min-h-12 items-center rounded-control px-3 text-sm font-medium transition-colors",
-                    active ? "text-fg" : "text-fg-muted hover:text-fg",
+                    "group relative flex min-h-12 items-center rounded-control px-3 text-sm font-medium transition-colors hover:bg-signal hover:text-on-signal",
+                    active ? "text-fg" : "text-fg-muted",
                   )}
                 >
                   {entry.label}
@@ -176,7 +176,7 @@ export function SiteNav({ pathname, onMenuOpenChange }: SiteNavProps) {
                     <motion.span
                       layoutId="nav-active-indicator"
                       transition={{ duration: 0.3, ease: motionTokens.ease }}
-                      className="absolute inset-x-3 bottom-0 h-0.5 rounded-pill bg-signal"
+                      className="absolute inset-x-3 bottom-0 h-0.5 rounded-pill bg-signal group-hover:bg-on-signal"
                     />
                   ) : null}
                 </Link>
@@ -216,6 +216,7 @@ export function SiteNav({ pathname, onMenuOpenChange }: SiteNavProps) {
                 type="button"
                 aria-expanded={open}
                 aria-controls={open ? panelId : undefined}
+                aria-current={active ? "page" : undefined}
                 onClick={() => {
                   clearTimer();
                   setOpenId((current) => (current === entry.id ? null : entry.id));
@@ -231,8 +232,8 @@ export function SiteNav({ pathname, onMenuOpenChange }: SiteNavProps) {
                   }
                 }}
                 className={cn(
-                  "relative flex min-h-12 cursor-pointer items-center gap-1 rounded-control px-3 text-sm font-medium transition-colors",
-                  active || open ? "text-fg" : "text-fg-muted hover:text-fg",
+                  "group relative flex min-h-12 cursor-pointer items-center gap-1 rounded-control px-3 text-sm font-medium transition-colors hover:bg-signal hover:text-on-signal focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-signal",
+                  open ? "bg-signal text-on-signal" : active ? "text-fg" : "text-fg-muted",
                 )}
               >
                 {entry.label}
@@ -248,7 +249,10 @@ export function SiteNav({ pathname, onMenuOpenChange }: SiteNavProps) {
                   <motion.span
                     layoutId="nav-active-indicator"
                     transition={{ duration: 0.3, ease: motionTokens.ease }}
-                    className="absolute inset-x-3 bottom-0 h-0.5 rounded-pill bg-signal"
+                    className={cn(
+                      "absolute inset-x-3 bottom-0 h-0.5 rounded-pill",
+                      open ? "bg-on-signal" : "bg-signal group-hover:bg-on-signal",
+                    )}
                   />
                 ) : null}
               </button>
@@ -287,19 +291,17 @@ export function SiteNav({ pathname, onMenuOpenChange }: SiteNavProps) {
                               aria-current={itemActive ? "page" : undefined}
                               onClick={closeMenu}
                               className={cn(
-                                "group flex min-h-12 items-center gap-3 rounded-control px-2.5 py-2 text-sm font-medium transition-colors",
-                                itemActive
-                                  ? "bg-surface-2 text-fg"
-                                  : "text-fg-muted hover:bg-surface-2/80 hover:text-fg",
+                                "group flex min-h-12 items-center gap-3 rounded-control px-2.5 py-2 text-sm font-medium transition-colors hover:bg-signal hover:text-on-signal focus-visible:bg-signal focus-visible:text-on-signal",
+                                itemActive ? "bg-surface-2 text-fg" : "text-fg-muted",
                               )}
                             >
                               <span
                                 aria-hidden="true"
                                 className={cn(
-                                  "flex size-9 shrink-0 items-center justify-center rounded-control border transition-[background-color,border-color,color] duration-200 ease-expo",
+                                  "flex size-9 shrink-0 items-center justify-center rounded-control border transition-[background-color,border-color,color] duration-200 ease-expo group-hover:border-on-signal/30 group-hover:bg-on-signal/10 group-hover:text-on-signal group-focus-visible:border-on-signal/30 group-focus-visible:bg-on-signal/10 group-focus-visible:text-on-signal",
                                   itemActive
                                     ? "border-signal/60 bg-signal/15 text-signal-text"
-                                    : "border-border bg-surface-2/50 text-fg-muted group-hover:border-border-strong group-hover:bg-surface-2 group-hover:text-fg",
+                                    : "border-border bg-surface-2/50 text-fg-muted",
                                 )}
                               >
                                 <Icon className="size-4" strokeWidth={2} />

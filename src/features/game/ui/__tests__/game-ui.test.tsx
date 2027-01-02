@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/feedback/feedback", () => ({
   fireConfetti: vi.fn(),
@@ -9,11 +9,16 @@ vi.mock("@/lib/feedback/feedback", () => ({
 import { gameConfig } from "@/config/game.config";
 import { gameContent } from "@/content/id/game";
 import { lettersContent } from "@/content/id/letters";
+import { createGameQuestions } from "@/features/game/domain/quiz-game";
 import { GuessGame } from "@/features/game/ui/guess-game";
 
 const COPY = gameContent;
 
 describe("guess game UI", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("shows active and pending modes, then plays through all questions to the result", () => {
     render(<GuessGame letters={lettersContent} />);
 
@@ -58,5 +63,59 @@ describe("guess game UI", () => {
 
     fireEvent.click(screen.getByRole("button", { name: COPY.result.replay }));
     expect(screen.getByText(`Soal 1 dari ${gameConfig.questionCount}`)).toBeInTheDocument();
+  });
+
+  it("marks a past wrong answer as incorrect and a past correct answer as correct", () => {
+    const fixedNow = 123456;
+    vi.spyOn(Date, "now").mockReturnValue(fixedNow);
+    const expectedSeed = (1 + 1 + (fixedNow % 100_000)) % 2_147_483_647;
+    const questions = createGameQuestions(lettersContent, { seed: expectedSeed });
+
+    render(<GuessGame letters={lettersContent} />);
+    fireEvent.click(screen.getByRole("button", { name: COPY.start.action }));
+
+    const first = questions[0];
+    const second = questions[1];
+    expect(first).toBeDefined();
+    expect(second).toBeDefined();
+    if (!first || !second) {
+      return;
+    }
+
+    const wrong = first.options.find((option) => option.letter !== first.answerLetter);
+    expect(wrong).toBeDefined();
+    if (!wrong) {
+      return;
+    }
+
+    fireEvent.click(screen.getByRole("button", { name: `Pilih huruf ${wrong.letter}` }));
+
+    const progress = screen.getByRole("list", { name: COPY.question.progressLabel });
+    let segments = within(progress).getAllByRole("listitem");
+    expect(segments[0]).toHaveAttribute("data-status", "incorrect");
+    expect(segments[0]).toHaveAccessibleName("Soal 1: Belum tepat");
+    expect(segments[0]?.querySelector("span")).toHaveClass("bg-danger");
+    expect(segments[1]).toHaveAttribute("data-status", "unanswered");
+    expect(segments[1]?.querySelector("span")).toHaveClass("bg-border");
+
+    fireEvent.click(screen.getByRole("button", { name: COPY.feedback.next }));
+    segments = within(screen.getByRole("list", { name: COPY.question.progressLabel })).getAllByRole(
+      "listitem",
+    );
+    expect(segments[1]).toHaveAttribute("data-status", "current");
+    expect(segments[1]?.querySelector("span")).toHaveClass("bg-signal");
+
+    fireEvent.click(screen.getByRole("button", { name: `Pilih huruf ${second.answerLetter}` }));
+
+    segments = within(screen.getByRole("list", { name: COPY.question.progressLabel })).getAllByRole(
+      "listitem",
+    );
+    expect(segments[0]).toHaveAttribute("data-status", "incorrect");
+    expect(segments[0]?.querySelector("span")).toHaveClass("bg-danger");
+    expect(segments[1]).toHaveAttribute("data-status", "correct");
+    expect(segments[1]).toHaveAccessibleName("Soal 2: Benar");
+    expect(segments[1]?.querySelector("span")).toHaveClass("bg-success");
+    expect(screen.getByText(COPY.question.correctLabel)).toBeInTheDocument();
+    expect(screen.getByText(COPY.question.wrongLabel)).toBeInTheDocument();
   });
 });

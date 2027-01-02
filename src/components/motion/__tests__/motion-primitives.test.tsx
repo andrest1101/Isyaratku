@@ -40,7 +40,9 @@ describe("SplitText", () => {
   it("splits words while keeping one accessible label", () => {
     render(<SplitText as="h2" text="Tunjukkan tanganmu." emphasis={["tanganmu."]} />);
 
-    expect(screen.getByRole("heading", { name: "Tunjukkan tanganmu." })).toBeInTheDocument();
+    const heading = screen.getByRole("heading", { name: "Tunjukkan tanganmu." });
+    expect(heading).toBeInTheDocument();
+    expect(heading).toHaveTextContent("Tunjukkan tanganmu.");
     expect(screen.getByText("Tunjukkan")).toHaveClass("inline-block");
     expect(screen.getByText("tanganmu.")).toHaveClass("italic");
   });

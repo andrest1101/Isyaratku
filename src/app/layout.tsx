@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { OfflineIndicator } from "@/components/layout/offline-indicator";
 import { RuntimePreferences } from "@/components/layout/runtime-preferences";
 import { ServiceWorkerRegister } from "@/components/layout/service-worker-register";
+import { ThemeColorSync } from "@/components/layout/theme-color-sync";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { pwaConfig } from "@/config/pwa.config";
@@ -51,7 +52,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: pwaConfig.themeColor,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: pwaConfig.themeColor.light },
+    { media: "(prefers-color-scheme: dark)", color: pwaConfig.themeColor.dark },
+  ],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
@@ -64,6 +68,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       <body className="min-h-dvh bg-bg font-sans text-fg antialiased">
         <ThemeProvider>
           <MotionProvider>
+            <ThemeColorSync />
             <RuntimePreferences />
             <ServiceWorkerRegister />
             <OfflineIndicator />

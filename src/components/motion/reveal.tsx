@@ -40,7 +40,9 @@ export function Reveal({
   ...ariaProps
 }: RevealProps) {
   const reduced = usePrefersReducedMotion();
-  const viewport = { once, amount: 0.15, margin: "0px 0px -8% 0px" } as const;
+  // Elemen baru mulai bergerak setelah cukup masuk ke viewport, bukan saat
+  // masih menempel di tepi bawah layar, agar gerakannya sempat terlihat.
+  const viewport = { once, amount: 0.2, margin: "0px 0px -10% 0px" } as const;
   const StaticTag = as;
   const MotionTag = motion[as] as typeof motion.div;
 
@@ -111,11 +113,11 @@ export function Reveal({
   }
 
   const hidden = {
-    rise: { opacity: 0, y: 28 },
+    rise: { opacity: 0, y: 44 },
     fade: { opacity: 0 },
-    "slide-left": { opacity: 0, x: 36 },
-    "slide-right": { opacity: 0, x: -36 },
-    scale: { opacity: 0, scale: 0.94, y: 14 },
+    "slide-left": { opacity: 0, x: 56 },
+    "slide-right": { opacity: 0, x: -56 },
+    scale: { opacity: 0, scale: 0.9, y: 22 },
   }[variant];
   const visible = {
     rise: { opacity: 1, y: 0 },

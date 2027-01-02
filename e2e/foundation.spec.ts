@@ -32,6 +32,17 @@ test("renders the Indonesian landing page with security headers", async ({ page,
   await expect(page.getByText("Siap untuk saat mendesak.")).toBeVisible();
   await expect(page.getByText("Pertanyaan yang sering muncul.")).toBeVisible();
   await expect(page.getByText("Mulai sekarang.")).toBeVisible();
+  const finalCta = page.getByRole("link", {
+    name: "Klik untuk membuka halaman Terjemahkan",
+  });
+  await expect(finalCta).toBeVisible();
+  await expect(finalCta).toHaveText("Klik");
+  await expect(finalCta).toHaveAttribute("href", "/translator");
+
+  await expect(page.getByText("Langkah 01 / 03")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Jeda|Lanjutkan/ })).toHaveCount(0);
+  await page.getByRole("button", { name: /Tunjukkan abjad jari/ }).click();
+  await expect(page.getByText("Langkah 02 / 03")).toBeVisible();
 
   expect(pageErrors).toEqual([]);
 });

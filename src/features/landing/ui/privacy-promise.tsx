@@ -96,7 +96,11 @@ function renderNode(index: number): ReactNode {
     return null;
   }
 
-  return <DiagramNode icon={Icon} label={node.label} highlight={index === 0} />;
+  return (
+    <Reveal variant="scale" delay={0.06 + index * 0.2} className="min-w-0">
+      <DiagramNode icon={Icon} label={node.label} highlight={index === 0} />
+    </Reveal>
+  );
 }
 
 export function PrivacyPromise() {
@@ -107,17 +111,17 @@ export function PrivacyPromise() {
       className="relative border-y border-border bg-surface-2/60 py-20 md:py-28"
     >
       <Container className="flex flex-col items-center">
-        <Reveal className="w-full">
-          <SectionHeading
-            id="privasi-title"
-            eyebrow={content.eyebrow}
-            title={content.title}
-            description={content.body}
-            align="center"
-          />
-        </Reveal>
+        <SectionHeading
+          id="privasi-title"
+          eyebrow={content.eyebrow}
+          title={content.title}
+          description={content.body}
+          align="center"
+          reveal
+          className="w-full"
+        />
 
-        <Reveal delay={0.08}>
+        <Reveal variant="rise" delay={0.2}>
           <Link
             href={content.link.href}
             prefetch={false}
@@ -139,9 +143,9 @@ export function PrivacyPromise() {
             className="relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-1 md:gap-4"
           >
             {renderNode(0)}
-            <DrawnArrow label={content.arrowLabels[0] ?? ""} delay={0.15} />
+            <DrawnArrow label={content.arrowLabels[0] ?? ""} delay={0.25} />
             {renderNode(1)}
-            <DrawnArrow label={content.arrowLabels[1] ?? ""} delay={0.65} />
+            <DrawnArrow label={content.arrowLabels[1] ?? ""} delay={0.75} />
             {renderNode(2)}
           </div>
 
@@ -150,7 +154,7 @@ export function PrivacyPromise() {
               initial={{ scale: 0.85, y: 8 }}
               whileInView={{ scale: 1, y: 0 }}
               viewport={{ once: true, amount: 0.5 }}
-              transition={{ type: "spring", stiffness: 220, damping: 16, delay: 0.55 }}
+              transition={{ type: "spring", stiffness: 220, damping: 16, delay: 0.95 }}
               className="inline-flex min-h-10 items-center gap-2 rounded-pill border-2 border-ink bg-signal px-4 py-2 text-sm font-semibold text-on-signal shadow-hard"
             >
               <Lock aria-hidden="true" size={16} strokeWidth={2.25} />

@@ -165,6 +165,7 @@ const landingContentSchema = z.object({
     titleLead: z.string().trim().min(1),
     titleEmphasis: z.string().trim().min(1),
     cta: ctaSchema,
+    ctaAriaLabel: z.string().trim().min(1),
     constellationLabel: z.string().trim().min(1),
   }),
   footer: z.object({

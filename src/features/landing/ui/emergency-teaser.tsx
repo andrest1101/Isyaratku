@@ -22,29 +22,32 @@ export function EmergencyTeaser() {
   return (
     <section id="darurat" aria-labelledby="darurat-title" className="relative py-20 md:py-28">
       <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-        <Reveal>
+        <div>
           <SectionHeading
             id="darurat-title"
             eyebrow={content.eyebrow}
             title={content.title}
             description={content.body}
+            reveal
           />
 
-          <p className="mt-6 inline-flex items-center gap-2.5 text-base font-medium text-fg">
-            <span className="flex size-10 items-center justify-center rounded-pill border border-border bg-surface text-fg-muted">
-              <RotateCw aria-hidden="true" size={18} strokeWidth={2} />
-            </span>
-            {content.hint}
-          </p>
+          <Reveal variant="rise" delay={0.18}>
+            <p className="mt-6 inline-flex items-center gap-2.5 text-base font-medium text-fg">
+              <span className="flex size-10 items-center justify-center rounded-pill border border-border bg-surface text-fg-muted">
+                <RotateCw aria-hidden="true" size={18} strokeWidth={2} />
+              </span>
+              {content.hint}
+            </p>
 
-          <div className="mt-8">
-            <MagneticLink href={content.cta.href} size="lg" withArrow>
-              {content.cta.label}
-            </MagneticLink>
-          </div>
-        </Reveal>
+            <div className="mt-8">
+              <MagneticLink href={content.cta.href} size="lg" withArrow>
+                {content.cta.label}
+              </MagneticLink>
+            </div>
+          </Reveal>
+        </div>
 
-        <Reveal variant="scale" delay={0.08} className="mx-auto w-full max-w-md">
+        <Reveal variant="slide-left" delay={0.12} className="mx-auto w-full max-w-md">
           <div className="group relative [perspective:1400px]">
             <motion.div
               initial={false}

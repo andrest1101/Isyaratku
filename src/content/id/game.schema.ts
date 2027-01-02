@@ -34,6 +34,10 @@ export const gameContentSchema = z.object({
     scoreLabel: copyLine,
     correctLabel: copyLine,
     wrongLabel: copyLine,
+    progressLabel: copyLine,
+    progressItem: copyLine,
+    currentLabel: copyLine,
+    unansweredLabel: copyLine,
   }),
   feedback: z.object({
     correct: copyLines,

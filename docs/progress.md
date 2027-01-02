@@ -1529,3 +1529,122 @@ belum tersedia sampai data, tinjauan label, dan evaluasi yang layak tersedia.
   konten unit 7-8, kontak resmi `/privacy`, dan domain final.
 - Anggaran JS awal landing < 150 KB gzip (saat ini ~312-319 KiB transfer skrip).
 - Folder referensi `public/signs/bisindo/bisindo_content/` (~42 MB) belum dipindah/di-ignore.
+
+## 17. Polish UI/UX dan audit putaran kelima (2 Januari 2027)
+
+### 17.1 Ringkasan perubahan
+
+- **Cara Kerja auto-advance:** bagian "Dari kamera ke huruf." tidak lagi memakai
+  `lg:h-[300vh]`, sticky, atau `useScroll`. Tiga langkah berganti otomatis tiap 5 detik
+  lewat hook `useStepAutoplay` (sejak perbaikan bug putaran keenam, tanpa tombol
+  Jeda/Lanjutkan dan tanpa indikator langkah tambahan; kartu langkah 01-03 di kiri dapat
+  diklik langsung). Putaran berhenti hanya saat bagian di luar viewport, tab tersembunyi,
+  atau reduced-motion, dan klik manual memulai ulang interval. Panel visual di kanan
+  mengikuti langkah aktif; bilah tipis pada kartu aktif menunjukkan sisa waktu. Animasi
+  pindai memakai `transform`/`opacity`, bukan properti layout. Copy kontrol lama sudah
+  dihapus dari `src/content/id/landing.ts` + skemanya.
+- **Reveal bertahap:** `SectionHeading` mendapat prop opsional `reveal` (eyebrow -> judul
+  per kata -> deskripsi) dan diterapkan di Fitur, Belajar, Privasi, Darurat, Tanya Jawab,
+  serta Cara Kerja. Offset `Reveal` dibuat lebih terasa dan pemicunya diakhirkan (20%
+  terlihat, margin bawah -10%): `rise` 44 px, slide 56 px, scale 0.9. `SplitText` kini
+  menganimasikan opacity + geser per kata/letter, mempertahankan spasi sebagai teks asli
+  sehingga teks yang disalin/terbaca screen reader tetap benar. `body` diberi
+  `overflow-x: clip` agar animasi geser horizontal tidak memicu scrollbar samping di
+  halaman non-landing.
+- **CTA akhir:** tetap satu tautan ke `/translator`; label terlihat "Klik" dengan nama
+  aksesibel "Klik untuk membuka halaman Terjemahkan" (`ctaAriaLabel` di konten).
+- **Toolbar hasil translator:** Spasi, Hapus, Bersihkan, Salin, dan Baca kini berada dalam
+  satu kelompok rata kiri tepat di bawah kotak hasil (flex-wrap), bukan terpisah/terdorong
+  ke kanan.
+- **Navigasi desktop:** tautan biasa, pemicu dropdown, dan item dropdown memakai latar
+  `signal` + teks `on-signal` saat hover/fokus; pemicu yang terbuka juga berwarna kuning.
+  Indikator aktif menyesuaikan kontras di atas kuning.
+- **Lencana belajar:** kartu lencana didesain ulang menjadi kartu medali koleksi dengan
+  ikon lucide per lencana, bingkai putus-putus untuk terkunci, centang/gembok + teks status
+  (bukan warna saja), dan grid 1/2/3 kolom. `<li tabIndex={0}>` dihapus karena kartu bukan
+  kontrol interaktif; nama aksesibel "Lencana {nama}: {status}" tetap dipertahankan.
+- **Progres Game Kuis:** status tiap soal dihitung domain lewat `resolveQuestionProgress`
+  (bukan mengasumsikan semua soal yang sudah lewat benar). Hijau hanya untuk jawaban benar,
+  merah untuk jawaban belum tepat, kuning untuk soal aktif, dan netral untuk belum dijawab;
+  disertai legenda ikon + teks, label aksesibel per soal, dan penghapusan perhitungan skor
+  ganda (`liveScore`/`finalScore`).
+- **Mode gelap nyaman:** token gelap diganti dari biru dingin menjadi grafit hangat
+  (`--bg #14120F`, `--surface #1C1915`, `--surface-2 #26221C`, `--border #3D372E`,
+  `--fg #F5F1E8`, `--fg-muted #C7BFB2`); `--ink` diangkat menjadi `#221D17` agar panel
+  gelap tetap terbedakan dari latar, tautan menjadi hangat (`#FFD166`), dan kontras teks
+  utama/sekunder/status diperiksa >= 4,5:1 (hasil hitung: `fg`/`bg` 16,59; `fg-muted`/`bg`
+  10,26; `signal-text`/`bg` 12,97; `success`/`surface` 9,46; `danger`/`surface` 7,21).
+- **theme-color browser/PWA:** `pwaConfig.themeColor` menjadi pasangan `light`/`dark`
+  (`#F6F3EC`/`#14120F`), `viewport.themeColor` menghasilkan dua meta berbasis media query,
+  dan komponen klien `ThemeColorSync` memperbarui semua `meta[name="theme-color"]` saat
+  `resolvedTheme` berubah (mis. pengguna memilih tema berbeda dari sistem). Manifest PWA
+  hanya mendukung satu warna sehingga memakai warna terang; keterbatasan ini dicatat di
+  `pwa.config.ts` dan `UIUX.md`.
+- **Dokumen:** `UIUX.md`, `CONTENT.md`, dan `PRD.md` (berkas lokal yang di-ignore) sudah
+  diselaraskan dengan perilaku baru. `docs/progress.md` ini adalah catatan yang dilacak git.
+
+### 17.2 Asumsi dan keputusan
+
+- Interval putaran 5 detik adalah keputusan produk/visual, bukan hasil evaluasi.
+  Putaran tidak lagi berhenti saat hover/fokus; pengguna yang ingin membaca lebih lama
+  dapat mengklik langkah yang sama untuk memulai ulang interval, dan reduced-motion
+  mematikan putaran otomatis sepenuhnya (pemilihan manual tetap berfungsi).
+- Kuning hover navigasi memakai token `signal`/`on-signal` (bukan hex mentah) dan tetap
+  menyertakan fokus keyboard; status aktif tetap ditandai garis/atribut `aria-current`.
+- Tidak ada dependensi baru pada putaran ini; ikon lencana dan kontrol memakai
+  `lucide-react` yang sudah ada.
+- Pemilihan ikon lencana (`Footprints`, `Flame`, `CalendarCheck`, `Layers`,
+  `BookOpenCheck`, `PenLine`) adalah keputusan visual; makna/syarat lencana tidak diubah.
+- `overflow-x: clip` dipilih daripada `hidden` agar `position: sticky` di halaman lain
+  tetap bekerja.
+
+### 17.3 Verifikasi
+
+| Perintah / pemeriksaan | Hasil |
+| --- | --- |
+| `pnpm format:check` | Lulus |
+| `pnpm lint` | Lulus |
+| `pnpm typecheck` | Lulus |
+| `pnpm test` | **246/246 lulus** dalam 44 file (termasuk autoplay, HowItWorks reduced-motion, theme-color sync, lencana, progres kuis) |
+| `pnpm build` | Lulus |
+| `pnpm e2e` | **17/17 lulus** (termasuk label CTA Klik, pemilihan langkah Cara Kerja, dan axe WCAG A/AA 6 halaman) |
+| Guardrail `any`, hex di `src/components`/`src/features`, `console.log`, TODO/FIXME | 0 temuan |
+
+### 17.4 Perbaikan bug putaran keenam (2 Januari 2027)
+
+- **Cara Kerja:** kontrol "Jeda/Lanjutkan" dan grup indikator langkah tambahan dihapus
+  beserta copy/skema `howItWorks.controls`. Tiga kartu langkah 01–03 kini menjadi satu-satunya
+  kontrol pemilihan langkah. Putaran otomatis berjalan setiap 5 detik saat bagian terlihat
+  dan tab aktif; tidak lagi berhenti karena hover atau fokus, sehingga panel visual dan
+  kartu aktif tetap berganti otomatis bahkan setelah pengguna mengklik kartu langkah
+  (fokus tetap di tombol). Pilihan manual memulai ulang interval lewat `selectionNonce` di
+  `useStepAutoplay`; bilah tipis `scaleX` pada kartu aktif menunjukkan sisa waktu dan
+  dihilangkan saat reduced-motion.
+- **Tidak ada bug wiring pada reveal:** pemeriksaan browser production build menunjukkan
+  `Reveal` dan `SplitText` sudah berjalan, tetapi perubahan putaran sebelumnya terlalu
+  halus dan pemicunya terlalu awal sehingga terasa sama. Pemicu `Reveal` diakhirkan
+  (20% terlihat, margin bawah -10%) dengan offset lebih jelas (`rise` 44 px, slide 56 px,
+  scale 0.9). `SplitText` kini menganimasikan opacity + geser per kata/letter dan
+  dipicu oleh elemen pembungkus (`useInView`), bukan per kata di dalam wadah
+  `overflow-hidden`; versi per kata dengan offset 0,65em dan ambang 0,5 terbukti tidak
+  pernah terdeteksi IntersectionObserver dan kata judul tertutup selamanya.
+- **Koreografi tambahan:** bento memakai arah masuk berbeda (scale, geser kiri, geser
+  kanan, naik) dengan stagger lebih panjang; simpul diagram privasi muncul berurutan;
+  baris FAQ muncul bertahap; kartu darurat masuk dari kanan; simpul jalur belajar
+  memudar + membesar; badge XP memakai `Counter` yang menghitung naik saat terlihat.
+- **Dokumen dan tes:** `UIUX.md`, `CONTENT.md`, `PRD.md` (lokal, di-ignore) diselaraskan;
+  e2e `foundation.spec.ts` memilih langkah lewat kartu langkah dan memastikan tidak ada
+  tombol Jeda/Lanjutkan; tes hook autoplay ditambah kasus klik ulang langkah aktif.
+
+Verifikasi putaran keenam:
+
+| Perintah / pemeriksaan | Hasil |
+| --- | --- |
+| `pnpm format:check` | Lulus |
+| `pnpm lint` | Lulus |
+| `pnpm typecheck` | Lulus |
+| `pnpm test` | **247/247 lulus** dalam 44 file |
+| `pnpm build` | Lulus |
+| `pnpm e2e` | **17/17 lulus** (termasuk axe WCAG A/AA 6 halaman) |
+| Pemeriksaan browser Playwright (production build) | Putaran Cara Kerja 01 → 02 → 03 tetap berjalan saat kursor di atas panel dan setelah kartu 03 diklik (lalu kembali ke 01); hanya 3 tombol langkah, 0 tombol Jeda/Lanjutkan; semua elemen `[data-reveal]` mencapai opacity 1 setelah scroll dan kata judul beranimasi bertahap; 0 error halaman |
+| Guardrail `any`, hex di `src/components`/`src/features`, `console.log`, TODO/FIXME | 0 temuan |

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { ConfidenceMeter } from "../confidence-meter";
@@ -81,6 +81,23 @@ describe("ResultPanel", () => {
         "Perangkatmu belum mendukung suara. Kamu tetap bisa membaca teksnya di layar.",
       ),
     ).toBeInTheDocument();
+  });
+
+  it("keeps all result actions together, left-aligned directly under the result box", () => {
+    renderResultPanel();
+
+    const actions = screen.getByTestId("result-actions");
+    expect(actions).toHaveClass("flex", "flex-wrap");
+    expect(actions).not.toHaveClass("justify-end");
+    expect(actions.querySelector(".ml-auto")).not.toBeInTheDocument();
+    const buttons = within(actions).getAllByRole("button");
+    expect(buttons.map((button) => button.textContent?.trim())).toEqual([
+      "Spasi",
+      "Hapus",
+      "Bersihkan",
+      "Salin",
+      "Baca",
+    ]);
   });
 
   it("disables manual space when the text already ends with a space", () => {

@@ -89,45 +89,44 @@ export function ResultPanel({
         ) : null}
       </div>
 
-      <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4 sm:flex-row sm:flex-wrap sm:items-center">
-        <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={onSpace}
-            disabled={textEmpty || text.endsWith(" ")}
-          >
-            <ArrowRight aria-hidden="true" className="size-4" />
-            {actions.space}
-          </Button>
-          <Button variant="secondary" size="sm" onClick={onBackspace} disabled={textEmpty}>
-            <Eraser aria-hidden="true" className="size-4" />
-            {actions.backspace}
-          </Button>
-          <Button variant="secondary" size="sm" onClick={onClear} disabled={textEmpty}>
-            <Trash2 aria-hidden="true" className="size-4" />
-            {actions.clear}
-          </Button>
-        </div>
-        <div className="grid grid-cols-2 gap-2 sm:ml-auto sm:flex sm:flex-wrap">
-          <Button variant="secondary" size="sm" onClick={onCopy} disabled={textEmpty}>
-            {copied ? (
-              <Check aria-hidden="true" className="size-4 text-success" />
-            ) : (
-              <Copy aria-hidden="true" className="size-4" />
-            )}
-            {copied ? actions.copyDone : actions.copy}
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={onRead}
-            disabled={textEmpty || speechUnavailable}
-          >
-            <Volume2 aria-hidden="true" className="size-4" />
-            {actions.read}
-          </Button>
-        </div>
+      <div
+        data-testid="result-actions"
+        className="mt-4 flex flex-wrap gap-2 border-t border-border pt-4"
+      >
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={onSpace}
+          disabled={textEmpty || text.endsWith(" ")}
+        >
+          <ArrowRight aria-hidden="true" className="size-4" />
+          {actions.space}
+        </Button>
+        <Button variant="secondary" size="sm" onClick={onBackspace} disabled={textEmpty}>
+          <Eraser aria-hidden="true" className="size-4" />
+          {actions.backspace}
+        </Button>
+        <Button variant="secondary" size="sm" onClick={onClear} disabled={textEmpty}>
+          <Trash2 aria-hidden="true" className="size-4" />
+          {actions.clear}
+        </Button>
+        <Button variant="secondary" size="sm" onClick={onCopy} disabled={textEmpty}>
+          {copied ? (
+            <Check aria-hidden="true" className="size-4 text-success" />
+          ) : (
+            <Copy aria-hidden="true" className="size-4" />
+          )}
+          {copied ? actions.copyDone : actions.copy}
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={onRead}
+          disabled={textEmpty || speechUnavailable}
+        >
+          <Volume2 aria-hidden="true" className="size-4" />
+          {actions.read}
+        </Button>
       </div>
 
       <div className="mt-4 grid gap-2 text-sm">

@@ -7,6 +7,7 @@ import {
   createGameQuestions,
   isCorrectAnswer,
   pickFeedback,
+  resolveQuestionProgress,
   resolveResultTier,
   type GameLetter,
 } from "@/features/game/domain/quiz-game";
@@ -91,6 +92,34 @@ describe("quiz game domain", () => {
     expect(resolveResultTier(4, 10)).toBe("low");
     expect(resolveResultTier(0, 0)).toBe("low");
     expect(resolveResultTier(9, 10, { high: 0.95, mid: 0.6 })).toBe("mid");
+  });
+
+  it("derives per-question progress from answers instead of assuming every past question is correct", () => {
+    const questions = createGameQuestions(readyLetters, { seed: 5, count: 4 });
+    const wrong = questions[0]?.options.find(
+      (option) => option.letter !== questions[0]?.answerLetter,
+    )?.letter;
+    expect(wrong).toBeDefined();
+
+    const progress = resolveQuestionProgress(
+      questions,
+      [wrong, questions[1]?.answerLetter, null, undefined],
+      2,
+    );
+    expect(progress.map((item) => item.status)).toEqual([
+      "incorrect",
+      "correct",
+      "current",
+      "unanswered",
+    ]);
+
+    const currentAnswered = resolveQuestionProgress(
+      questions,
+      [questions[0]?.answerLetter, null, null, null],
+      0,
+    );
+    expect(currentAnswered[0]?.status).toBe("correct");
+    expect(currentAnswered[1]?.status).toBe("unanswered");
   });
 
   it("picks feedback cyclically", () => {

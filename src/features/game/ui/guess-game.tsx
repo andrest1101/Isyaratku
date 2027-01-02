@@ -30,9 +30,11 @@ import {
   createGameQuestions,
   isCorrectAnswer,
   pickFeedback,
+  resolveQuestionProgress,
   resolveResultTier,
   type GameLetter,
   type GameQuestion,
+  type QuestionStatus,
 } from "@/features/game/domain/quiz-game";
 import { LetterReference } from "@/features/learn/ui/letter-reference";
 import { fireConfetti, vibrate } from "@/lib/feedback/feedback";
@@ -43,6 +45,26 @@ import { cn } from "@/lib/utils";
 const COPY = gameContent;
 
 type Phase = "idle" | "playing" | "result";
+
+const QUESTION_STATUS_CLASS: Record<QuestionStatus, string> = {
+  correct: "bg-success",
+  incorrect: "bg-danger",
+  current: "bg-signal",
+  unanswered: "bg-border",
+};
+
+function questionStatusLabel(status: QuestionStatus): string {
+  switch (status) {
+    case "correct":
+      return COPY.question.correctLabel;
+    case "incorrect":
+      return COPY.question.wrongLabel;
+    case "current":
+      return COPY.question.currentLabel;
+    case "unanswered":
+      return COPY.question.unansweredLabel;
+  }
+}
 
 function createNextSeed(previous: number): number {
   const next = (previous + 1 + (Date.now() % 100_000)) % 2_147_483_647;
@@ -78,9 +100,9 @@ export function GuessGame({ letters }: GuessGameProps) {
   const selected = answers[questionIndex] ?? null;
   const answered = selected !== null;
   const isLast = questionIndex === questions.length - 1;
-  const liveScore = calculateScore(questions, answers);
-  const finalScore = calculateScore(questions, answers);
-  const resultTier = resolveResultTier(finalScore.correctCount, finalScore.total);
+  const score = calculateScore(questions, answers);
+  const questionProgress = resolveQuestionProgress(questions, answers, questionIndex);
+  const resultTier = resolveResultTier(score.correctCount, score.total);
   const resultMessage =
     resultTier === "high"
       ? COPY.result.messageHigh
@@ -123,7 +145,7 @@ export function GuessGame({ letters }: GuessGameProps) {
     }
     if (isLast) {
       setPhase("result");
-      if (resolveResultTier(finalScore.correctCount, finalScore.total) === "high") {
+      if (resolveResultTier(score.correctCount, score.total) === "high") {
         void fireConfetti();
       }
       return;
@@ -261,7 +283,7 @@ export function GuessGame({ letters }: GuessGameProps) {
               </p>
               <p className="font-mono text-xs text-fg-muted">
                 {COPY.question.scoreLabel}:{" "}
-                <span className="font-semibold text-fg">{liveScore.score}</span>
+                <span className="font-semibold text-fg">{score.score}</span>
               </p>
             </div>
 
@@ -395,20 +417,40 @@ export function GuessGame({ letters }: GuessGameProps) {
               {COPY.modes.activeTitle}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-fg-muted">{COPY.modes.activeText}</p>
-            <div className="mt-4 flex gap-1.5" aria-hidden="true">
-              {questions.map((item, index) => (
-                <span
-                  key={item.id}
-                  className={cn(
-                    "h-2 flex-1 rounded-pill transition-colors",
-                    index < questionIndex
-                      ? "bg-success"
-                      : index === questionIndex
-                        ? "bg-signal"
-                        : "bg-border",
-                  )}
-                />
+            <ol aria-label={COPY.question.progressLabel} className="mt-4 flex gap-1.5">
+              {questionProgress.map((item, index) => (
+                <li
+                  key={item.questionId}
+                  aria-label={formatCopy(COPY.question.progressItem, {
+                    current: index + 1,
+                    status: questionStatusLabel(item.status),
+                  })}
+                  data-status={item.status}
+                  className="flex flex-1"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "h-2 w-full rounded-pill transition-colors duration-300",
+                      QUESTION_STATUS_CLASS[item.status],
+                    )}
+                  />
+                </li>
               ))}
+            </ol>
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-fg-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <Check aria-hidden="true" className="size-3.5 text-success" strokeWidth={2.5} />
+                {COPY.question.correctLabel}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <AlertTriangle
+                  aria-hidden="true"
+                  className="size-3.5 text-danger"
+                  strokeWidth={2.25}
+                />
+                {COPY.question.wrongLabel}
+              </span>
             </div>
           </aside>
         </div>
@@ -444,14 +486,14 @@ export function GuessGame({ letters }: GuessGameProps) {
             </p>
             <p className="mt-1 font-display text-5xl font-extrabold text-signal md:text-6xl">
               {formatCopy(COPY.result.scoreValue, {
-                score: finalScore.score,
-                max: finalScore.maxScore,
+                score: score.score,
+                max: score.maxScore,
               })}
             </p>
             <p className="mt-3 text-base text-on-ink/80">
               {formatCopy(COPY.result.correctLabel, {
-                correct: finalScore.correctCount,
-                total: finalScore.total,
+                correct: score.correctCount,
+                total: score.total,
               })}
             </p>
             <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-on-ink/75">
